@@ -38,7 +38,7 @@ A target counts as broken only by code that runs against the repository and show
 - Replay protection is a caller-kept nonce set, held in memory and lost on restart. The signed manifest `time`
   is never checked (README limitation 9).
 - b0 is the textbook Laplacian component count (K5). The default thrusters cannot push −z (K3). No noise, delay
-  or packet loss is simulated.
+  or packet loss is simulated in `skn/` (K10 drops messages, in the separate eight-searchers example).
 
 ## Who controls what
 

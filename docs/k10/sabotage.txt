@@ -1,0 +1,32 @@
+
+all eight: targets of 80 (gain kept) | facts sent, confirmations; S alone 34.31
+lost   T                               ONCE                            THRICE                          ACK                             
+0%     40.60 ( 100%) | 8581, 0         40.60 ( 100%) | 8629, 0         40.60 ( 100%) | 25744, 0        40.60 ( 100%) | 8629, 2541
+20%    40.60 ( 100%) | 8581, 0         40.60 ( 100%) | 8629, 0         40.60 ( 100%) | 25744, 0        40.60 ( 100%) | 8629, 2541
+50%    40.60 ( 100%) | 8581, 0         40.60 ( 100%) | 8629, 0         40.60 ( 100%) | 25744, 0        40.60 ( 100%) | 8629, 2541
+80%    40.60 ( 100%) | 8581, 0         40.60 ( 100%) | 8629, 0         40.60 ( 100%) | 25744, 0        40.60 ( 100%) | 8629, 2541
+95%    40.60 ( 100%) | 8581, 0         40.60 ( 100%) | 8629, 0         40.60 ( 100%) | 25744, 0        40.60 ( 100%) | 8629, 2541
+
+two stop at tick 80: targets of 80 (gain kept) | facts sent, confirmations; S alone 31.00
+lost   T                               ONCE                            THRICE                          ACK                             
+0%     36.18 ( 100%) | 6890, 0         36.15 ( 100%) | 7288, 0         36.15 ( 100%) | 21724, 0        36.15 ( 100%) | 22855, 2033
+20%    36.18 ( 100%) | 6890, 0         36.15 ( 100%) | 7288, 0         36.15 ( 100%) | 21724, 0        36.15 ( 100%) | 22855, 2033
+50%    36.18 ( 100%) | 6890, 0         36.15 ( 100%) | 7288, 0         36.15 ( 100%) | 21724, 0        36.15 ( 100%) | 22855, 2033
+80%    36.18 ( 100%) | 6890, 0         36.15 ( 100%) | 7288, 0         36.15 ( 100%) | 21724, 0        36.15 ( 100%) | 22855, 2033
+95%    36.18 ( 100%) | 6890, 0         36.15 ( 100%) | 7288, 0         36.15 ( 100%) | 21724, 0        36.15 ( 100%) | 22855, 2033
+
+G1 S and T are those of search.py       PASS
+G2 without losses all four walk alike   PASS
+G3 there is a gain to keep              PASS
+ACK at 95% lost minus silence, uniform    6.83, standard error 0.38
+ACK at 95% lost minus silence, clustered  5.76, standard error 0.59
+THRICE minus ACK at 50% lost: 0.00, standard error 0.00
+
+P1  HELD
+P2  REFUTED
+P3  HELD
+P4  REFUTED
+P5  HELD
+P6  HELD
+VERDICT 4 of 6 as registered
+DIGEST 9f096581b4104b3c457ad27fb79bc26a32dba85c9dd373069ad1b6cdd533b9fd

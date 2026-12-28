@@ -1,0 +1,32 @@
+
+all eight: targets of 80 (gain kept) | facts sent, confirmations; S alone 34.31
+lost   T                               ONCE                            THRICE                          ACK                             
+0%     40.60 ( 100%) | 8581, 0         40.60 ( 100%) | 8629, 0         40.60 ( 100%) | 25744, 0        40.60 ( 100%) | 8629, 2541
+20%    40.43 (  97%) | 9939, 0         39.04 (  75%) | 7504, 0         40.55 (  99%) | 27513, 0        40.59 ( 100%) | 13327, 1994
+50%    40.23 (  94%) | 15345, 0        36.69 (  38%) | 4451, 0         39.95 (  90%) | 25372, 0        40.50 (  98%) | 32450, 1246
+80%    39.65 (  85%) | 35535, 0        34.53 (   4%) | 2931, 0         35.49 (  19%) | 12981, 0        39.26 (  79%) | 139818, 506
+95%    37.99 (  58%) | 110244, 0       34.41 (   2%) | 2499, 0         34.66 (   6%) | 8205, 0         35.84 (  24%) | 194748, 128
+
+two stop at tick 80: targets of 80 (gain kept) | facts sent, confirmations; S alone 31.00
+lost   T                               ONCE                            THRICE                          ACK                             
+0%     36.18 ( 100%) | 6890, 0         36.15 ( 100%) | 7288, 0         36.15 ( 100%) | 21724, 0        36.15 ( 100%) | 22855, 2033
+20%    36.15 (  99%) | 7921, 0         34.75 (  72%) | 5962, 0         36.14 (  99%) | 22525, 0        36.18 ( 100%) | 26509, 1610
+50%    36.13 (  99%) | 12185, 0        32.76 (  34%) | 3694, 0         35.66 (  90%) | 19992, 0        35.99 (  96%) | 41724, 1012
+80%    35.57 (  88%) | 28389, 0        31.16 (   3%) | 2532, 0         32.07 (  21%) | 10774, 0        35.11 (  79%) | 122724, 411
+95%    34.27 (  63%) | 88791, 0        31.08 (   2%) | 2184, 0         31.43 (   8%) | 7115, 0         32.28 (  25%) | 149690, 104
+
+G1 S and T are those of search.py       PASS
+G2 without losses all four walk alike   PASS
+G3 there is a gain to keep              PASS
+ACK at 95% lost minus silence, uniform    1.92, standard error 0.25
+ACK at 95% lost minus silence, clustered  1.14, standard error 0.45
+THRICE minus ACK at 50% lost: -0.55, standard error 0.28
+
+P1  HELD
+P2  HELD
+P3  REFUTED
+P4  HELD
+P5  HELD
+P6  HELD
+VERDICT 5 of 6 as registered
+DIGEST 51b959406e3b282e03324080dede55da43e970a3b8f608c6d717488a3f64de76

@@ -1,0 +1,35 @@
+
+the rule changes after mission 3: points of 100 per mission | all six, the last three | messages
+BLIND               39.40  38.44  39.43  39.00  39.32  38.29 | 38.98, 38.87 | 26013
+FRESH               63.36  63.00  62.75  63.90  62.75  62.06 | 62.97, 62.90 | 22891
+HUB RARE a tenth    57.07  59.89  59.34  49.90  59.71  59.62 | 57.59, 56.41 | 20402
+SOLO all            47.81  51.70  52.10  24.98  32.14  38.82 | 41.26, 31.98 | 0
+SOLO a tenth        47.81  50.58  50.52  43.05  49.40  50.15 | 48.58, 47.53 | 0
+RING all            61.06  64.02  64.22  33.11  46.42  53.46 | 53.71, 44.33 | 21750
+RING a tenth        61.06  63.11  63.27  56.61  62.81  63.39 | 61.71, 60.94 | 21800
+HUB all             63.36  65.90  65.90  34.59  46.04  54.66 | 55.07, 45.10 | 23010
+HUB a tenth         63.36  64.78  64.90  58.59  65.08  64.09 | 63.47, 62.59 | 23046
+HUB DIES all        63.36  65.90  61.53  17.93  18.93  20.79 | 41.41, 19.22 | 9587
+HUB DIES a tenth    63.36  64.78  60.88  35.38  48.00  50.61 | 53.84, 44.66 | 9688
+BACKUP all          63.36  65.90  65.18  33.11  45.61  52.53 | 54.28, 43.75 | 22270
+BACKUP a tenth      63.36  64.78  64.10  57.63  63.04  63.25 | 62.69, 61.30 | 22348
+
+the rule never changes: points of 100 per mission | all six, the last three | messages
+BLIND               39.40  38.44  39.43  39.77  38.53  38.51 | 39.01, 38.94 | 26007
+FRESH               63.36  63.00  62.75  63.90  62.93  62.92 | 63.14, 63.25 | 22908
+HUB all             63.36  65.90  65.90  67.13  66.71  65.90 | 65.82, 66.58 | 22478
+HUB a tenth         63.36  64.78  64.90  66.28  65.74  65.06 | 65.02, 65.69 | 22891
+
+G1 before the change it makes no difference     PASS
+G2 before the hub dies it makes no difference   PASS
+
+P1  HELD     +1.78, standard error 0.50, must be at least +1.5, close
+P2  HELD     +24.49, standard error 0.28, must be at least +20.0
+P3  HELD     -4.41, standard error 1.15, must be at most -2.0
+P4  HELD     -0.80, standard error 0.17, must be at least -1.0, close
+P5  HELD     -12.77, standard error 0.48, must be at most -5.0
+P6  REFUTED  -2.87, standard error 0.36, must be at least -2.0
+P7  HELD     -1.28, standard error 0.30, must be at least -2.0
+P8  HELD     +5.88, standard error 0.24, must be at least +3.0
+VERDICT 7 of 8 as registered
+DIGEST f33f7f1e826cd4fbb251e1f08eefeac00c2728d70d54b33c795143b037965d90

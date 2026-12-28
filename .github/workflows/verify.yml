@@ -54,5 +54,19 @@ jobs:
       - name: K9 sabotage must exit 1
         run: |
           if python3 scripts/k9_freshness.py --sabotage > /dev/null; then echo "sabotage passed: probe is vacuous"; exit 1; fi
+      - name: K10 eight searchers when messages get lost (docs/PREREG_2026-12-28.md)
+        run: python3 scripts/k10_lossy_links.py | diff - docs/k10/run.txt
+        shell: bash
+      - name: K10 without losses must give its own stored output and exit 1
+        run: |
+          code=0; python3 scripts/k10_lossy_links.py --sabotage > k10.txt 2> k10.err || code=$?
+          test "$code" -eq 1 && test ! -s k10.err && diff k10.txt docs/k10/sabotage.txt
+      - name: K11 searchers that learn, a hub that dies, a rule that changes (docs/PREREG_2026-12-28b.md)
+        run: python3 scripts/k11_learners.py | diff - docs/k11/run.txt
+        shell: bash
+      - name: K11 without the change must give its own stored output and exit 1
+        run: |
+          code=0; python3 scripts/k11_learners.py --sabotage > k11.txt 2> k11.err || code=$?
+          test "$code" -eq 1 && test ! -s k11.err && diff k11.txt docs/k11/sabotage.txt
       - name: package installs from pyproject.toml alone
         run: pip install . && python3 -c "import skn, dilithium_py; print('install ok')"
