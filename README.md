@@ -69,7 +69,8 @@ flowchart LR
   complex. Measured against the standard tools (K5, 2026-10-05): β₀ is the textbook Laplacian component
   count, and β₁ for coverage holes is prior work (de Silva & Ghrist 2007); the MST connectivity margin
   warns before a break where β₀ cannot. It replaced a graph cycle count (E − V + C) that reported 3 holes in a filled tetrahedron, which has none (K1b). It is checked
-  against a reference on 200 random point clouds.
+  against a second rank routine on 200 random point clouds. That routine uses the same edge list, so it is no
+  independent library check (narrowed 2026-12-28 after Grok's review; this said "against a reference").
 - **Signing alone would not refuse a replay.** The dock verifier also tracks nonces, so a genuine record
   sent twice is refused (line 7 above).
 - **The value is the combination, measured on a phone.** Each piece alone is standard.
@@ -99,13 +100,16 @@ tested on a phone. The long-term design target (deep-space and edge swarms on re
 | | where | checked by |
 |---|---|---|
 | Formation control: 4, 6 and 8 nodes to 10⁻⁵ m | `skn/simulation_v3.py` | tests, `scripts/demo_formation.py` |
-| Topology guard: exact β₀ (pieces) and β₁ (holes) of the swarm | `skn/topology.py` | 5 tests, incl. 200 random clouds against a reference |
+| Topology guard: exact β₀ (pieces) and β₁ (holes) of the swarm | `skn/topology.py` | 5 tests, incl. 200 random clouds against a second rank routine on the same edge list |
 | Docking signed with ML-DSA-65; tampered, wrong-key and replayed records refused | `skn/ccpl.py` | 3 tests |
 | Evidence vault: SHA3-512 chain that detects edits, forgeries and reordering | `skn/node.py` | 6 tests |
 | Pose consensus, propulsion allocator, ISRU filter | `skn/swarm.py`, `skn/node.py` | tests |
 | Standard connectivity signals beside the guard: Laplacian λ₂, MST connectivity margin (2026-10-05) | `skn/topology.py` | K5, `scripts/k5_guard_vs_rivals.py` |
 | Optional closed loop through the thrusters, optional paired (±z) thrusters; defaults unchanged | `skn/node.py` | K3, `scripts/k3_closed_loop.py` |
 | Optional vault file: every record appended, `verify_file` checks the full history | `skn/node.py` | K6, `scripts/k6_vault_file.py` |
+| Eight searchers on a grid, separate from the controller above: a ring that shares a map (2026-12-28) | `examples/eight-searchers/` | `search.py` |
+| ... when messages get lost: 98% of the gain kept at half lost, 5 of 6 predictions as registered | `scripts/k10_lossy_links.py` | K10, `docs/RESULTS_2026-12-28.md` |
+| ... that learn during a job, with a hub that dies: 7 of 8 as registered | `scripts/k11_learners.py` | K11, `docs/RESULTS_2026-12-28b.md` |
 | Live terminal dashboard | `python skn_orbital_tui.py` | every number from `skn` or the device |
 
 **Not built:** hardware of any kind, a ROS2 bridge, a web dashboard. **Known physics gaps:** the
@@ -428,7 +432,8 @@ skn-v1-/
     geometric_policy.py    not imported by __init__; unused
   skn_orbital_tui.py       live terminal dashboard (real data)
   scripts/                 demo_formation, demo_visual, bench_k1_k2, topology_guard_k1e, plot_formation_convergence,
-                           k3_closed_loop, k4_vault_window, k5_guard_vs_rivals, k6_vault_file, k8_nonce_store (registered harnesses)
+                           k3_closed_loop, k4_vault_window, k5_guard_vs_rivals, k6_vault_file, k8_nonce_store, k9_freshness,
+                           k10_lossy_links, k11_learners (registered harnesses)
   tests/run_tests.py       30 tests
   docs/                    PREREG/RESULTS 2026-09-27, 2026-10-05, 2026-10-05b and 2026-10-05c; external/ (outside input, verbatim); findings/
   CHALLENGE.md             the open challenge: targets, known limits, who controls what
@@ -436,6 +441,7 @@ skn-v1-/
   assets/  concept/        images (see Illustrations for which are not results)
   mockups/                 look-only dashboards with random data, labelled
   legacy/                  old generators, kept
+  examples/eight-searchers/  eight walkers sharing a map (own simulator, does not import skn; needs Python 3.10+, as do K10 and K11)
   DESIGN.md  setup.py  pyproject.toml  requirements.txt  LICENSE
 ```
 
@@ -506,7 +512,8 @@ the four withdrawn claims above word for word, directly under their withdrawal):
 7. **The default thrusters cannot push down.** All six point +0.3 in z and only push. With the closed-loop
    option a node never descended on any of 50 targets (K3). The paired option fixes this with 12
    thrusters; adopting it is an open design decision.
-8. **No noise, delay or packet loss is simulated.** The 10⁻⁵ m formation errors are for an ideal loop.
+8. **No noise, delay or packet loss is simulated in `skn/`.** The 10⁻⁵ m formation errors are for an ideal loop. K10
+   (2026-12-28) drops messages, but in the separate eight-searchers example, not in this controller.
 9. **Dock replay protection lives in memory.** `verify_dock` refuses a repeated nonce only if the caller
    passes the same `seen_nonces` set; the set is not persisted, so a genuine record replayed after a
    restart verifies again. Until K8 (2026-10-05) a call with no set at all skipped the replay check and
@@ -546,6 +553,9 @@ MIT License — see [LICENSE](LICENSE) for details.
 ---
 
 ## Implementation status (honest map, 2026-07-20)
+
+> **SUPERSEDED, kept as the record (2026-12-28).** What runs is listed in [What runs today](#what-runs-today-2026-09-27). Test
+> counts, planned scripts and the docking status below are those of July 2026.
 
 SKN-V1 is an active research framework. Some subsystems run and are tested today;
 others are designed and described above but not yet implemented. This section is
