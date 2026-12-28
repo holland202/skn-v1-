@@ -81,7 +81,7 @@ for name, how in (("SOLO", {"talk": None}), ("RING", {"talk": "ring"}), ("HUB", 
     ARMS[name + " all"], ARMS[name + " a tenth"] = how, {**how, "keep": 0.1}
 STILL = ("BLIND", "FRESH", "HUB all", "HUB a tenth")
 RUNS = range(100000, 100200)
-RECORDED = None
+RECORDED = "f33f7f1e826cd4fbb251e1f08eefeac00c2728d70d54b33c795143b037965d90"
 
 
 def job(a):
