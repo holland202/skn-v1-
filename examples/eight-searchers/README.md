@@ -44,6 +44,9 @@ Reliable links, free peer inventory comparison and automatic ring repair
 are assumptions. This is not evidence of bandwidth or energy savings.
 Next test: charge for inventory exchange and delay or drop updates.
 
+The first part of that test has been run: [K10](../../docs/RESULTS_2026-12-28.md) drops messages and forbids the
+look into a neighbour's memory. Delays are still open.
+
 ## Separate evidence: what should walkers share?
 
 The earlier [SWARM-SHARE-001 study](https://github.com/holland202/principia-artificialis/blob/8be29fba0ba33d7a532a2e62f4905b1419c20e53/docs/SWARM-SHARE-001_RESULTS.md)

@@ -9,7 +9,7 @@ import search
 LOSS = (0, 0.2, 0.5, 0.8, 0.95)
 ARMS = ("T", "ONCE", "THRICE", "ACK")
 MAPS = [*range(1000, 1256), *range(11000, 11256)]
-RECORDED = None
+RECORDED = "51b959406e3b282e03324080dede55da43e970a3b8f608c6d717488a3f64de76"
 nbr, VISIT = search.nbr, (1 << 1600) - 1
 
 
