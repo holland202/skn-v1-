@@ -27,6 +27,8 @@ def handover(masks, walker, position, arm, budget=100, *, seed):
         pool |= mask
     if arm == "FULL":
         return pool
+    if arm == "VISITED":
+        pool &= (1 << SIZE) - 1
     facts = []
     while pool:
         bit = pool & -pool
@@ -35,7 +37,7 @@ def handover(masks, walker, position, arm, budget=100, *, seed):
     rng = Random(seed)
     if arm == "RANDOM":
         rng.shuffle(facts)
-    elif arm in ("NEAR", "MISPLACED", "ROTATED"):
+    elif arm in ("NEAR", "MISPLACED", "ROTATED", "VISITED"):
         facts.sort(key=lambda f: (distance(position, f % SIZE), f))
     else:
         raise ValueError(arm)
