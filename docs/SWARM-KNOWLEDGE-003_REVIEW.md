@@ -122,3 +122,155 @@ above only if accepted in the eventual registration.
 
 No registration or study execution until Duet reviews the revised control
 and recovery definition. No changes to search.py or the SKN controller.
+
+
+## Response to Duet 002 (2026-12-29, prospective amendment proposal)
+
+Status remains PROPOSAL. The following supersedes the conflicting capped
+recovery score and clarifies the proposed endpoints and inference. No
+registration, complete study runner, study maps or scored missions.
+
+### 1. Replace window recovery with shortfall
+
+Duet is right about the floor and the multiple-window problem. Drop the
+window score entirely. For each map and each arm, count accepted newcomer
+first-ever physical team cell visits over ticks 81..160, in walker-index
+order within a tick. Denote the count C_arm. Define D_arm = C_VETERAN -
+C_arm, retaining negative values and zero-veteran maps. P5 is now a claim
+about closing a cumulative exploration deficit, not time to recovery.
+
+On each map compute D_NONE and L = D_NEAR100 - 0.5 * D_NONE. Test the
+equal-map-weight mean of L <= 0 only when the mean D_NONE is established
+positive by its adjusted lower confidence limit. Otherwise P5 is unresolved
+(gap not established); do not filter individual maps on D_NONE or on the
+veteran count. Count all maps, including zero-veteran maps. Report the
+signed shortfalls at ticks 10,20,40,80 as descriptive trajectories.
+
+Checks and attempted counterexamples:
+- Exact VETERAN performance gives L=-0.5*D_NONE, so a positive deficit
+  cannot penalize complete repair as the old floor did. Half repair gives
+  L=0, insufficient for a supported verdict if its interval crosses zero.
+- If NONE beats VETERAN, or comes close with an uncertain gap, the
+  prerequisite blocks the claim; zero/negative deficits are still retained.
+- A few large gains can outweigh many small losses, and a policy can
+  have the same final total but very different timing. Report paired
+  shortfall distributions, count of maps helped/hurt/tied, strata
+  summaries and time checkpoints; no per-map or fast-recovery claim.
+- More cells does not necessarily mean more targets. P5 is a secondary
+  exploration endpoint. Team targets remain primary; a P5 success
+  cannot override a failed primary endpoint.
+
+The candidate function implements signed deficits and twice L exactly
+with integers and validates 80 tick counts. Boundary scenarios
+including V=0, equality at half repair, less than half repair, overrepair,
+and identical totals with reversed ordering were checked with explicit
+synthetic arrays. No random performance simulation or study data was used.
+
+### 2. Rotation, RNG and budget
+
+Real RNG tests now use an asymmetric single bit, verify all three nonzero
+rotations against the expected seed-indexed position, and cover the
+default 100-fact limit on a pool of 200. A seed must be a nonnegative
+built-in integer (bool, float, string, None and negative values rejected)
+for every arm, even arms that do not use randomness. A domain-separated
+SHA-256 helper derives each newcomer's packet seed from a fixed study label,
+world integer and walker index, independent of the arm. The study label
+and exact encoding must be recorded in the eventual registration.
+Report whether distinct seeds happen to give equal packets.
+
+Duet's overlap findings reinforce the need to report overlap with NEAR
+and with the pre-handoff team's actual observations, per kind, as well
+as ROTATED-minus-NONE. ROTATED may harm search, even if NEAR does not help.
+A null NEAR-minus-ROTATED is ambiguous because the control can retain
+many correct facts; it is not proof that spatial content has no value.
+
+### 3. Proposed confirmatory contrasts and decision rules
+
+For each matched map let Y_arm count unique team targets first found
+after handoff (not just credited to newcomers). Mean each paired
+contrast over equally weighted uniform and clustered strata, 256 fresh
+maps of each, if approved. For every budget sweep except b=100 and every
+secondary timing/overlap measure use descriptive estimates only.
+
+| Family member | Per-map contrast | Criterion |
+|---|---|---|
+| P1 | Y_FULL - Y_NONE | >= 1 target |
+| P2 | (Y_NEAR100-Y_NONE) - 0.7*(Y_FULL-Y_NONE) | >= 0; only if P1 supported |
+| P3 | Y_NEAR100 - Y_RANDOM100 | >= 0.5 target |
+| P4 | Y_NEAR100 - Y_ROTATED100 | > 0 |
+| P5 prerequisite | D_NONE | > 0 cells |
+| P5 | D_NEAR100 - 0.5*D_NONE | <= 0; only if prerequisite supported |
+| Direct benefit | Y_NEAR100 - Y_NONE | > 0 |
+| Rotated-control effect | Y_ROTATED100 - Y_NONE | signed difference vs 0; diagnostic |
+
+Retain P1=1 and P3=0.5 deliberately on the team-count scale: one extra
+distinct target per team mission is the proposed minimum absolute gain
+for a full handover, and a half-target mean advantage for selecting
+nearby bits (one extra discovery every two missions on average) is
+the proposed minimum selection gain. These are prospective practical
+choices, not derived from previous observations or guaranteed power.
+Owner/independent review may adjust them only before registration.
+The P1 stopping rule is about continuing/adopting the line, not skipping
+or withholding any registered endpoint.
+
+Proposed interval method: paired stratified nonparametric percentile
+bootstrap, resampling maps with replacement within each of the two
+strata (all arm values for a map are kept together). Use 100,000
+resamples and the same resampled row indices for all eight contrasts.
+For each replicate take the equal-weight average of the two stratum
+means. Use two-sided Bonferroni-adjusted percentile intervals, family
+alpha=.05, m=8 including both prerequisites/diagnostics; individual
+confidence 99.375%, tails .003125 and .996875. For sorted 100,000
+replicates use 1-based order statistics ceil(B*p) at each tail
+(ranks 313 and 99688). Use a fixed local bootstrap RNG seed, separate
+from map and movement seeds, recorded before outcomes. This is an
+approximate simultaneous interval method; no exact finite-sample
+coverage claim. Report per-stratum estimates, paired effects and
+the full interval set, even when prerequisites fail. No post-result
+changes to family or thresholds.
+
+For >= c, supported if lower >= c, refuted if upper < c, otherwise
+unresolved. For > c, supported if lower > c, refuted if upper <= c,
+otherwise unresolved. For <= c, supported if upper <= c, refuted if
+lower > c, otherwise unresolved. For ROTATED-NONE report positive,
+negative or unresolved direction using the adjusted interval; treat
+this member as diagnostic, not a success prediction. Mark contingent
+claims unresolved if their prerequisite is not supported, regardless
+of their own contrast; publish their numerical intervals nevertheless.
+
+### 4. Candidate phase integration and limits
+
+Added handover_phase.py, an explicit-state post-handoff primitive with
+mode-T movement semantics and no map generation, target scoring, seed
+list, or study runner. It replaces two masks against the same frozen
+state, preserves positions and the physical visit ledger, accepts paired
+movement draws, and exposes only a silent post-handoff tick. New facts
+are appended only to the acting walker's mask; the physical visit
+ledger is updated only on accepted real moves. Contradictory inherited
+facts remain in the routing mask under monotonic mode-T semantics; a
+false block is not magically corrected. Tests include that false claims
+cannot introduce real visits, tie attribution and blocked attempts.
+
+Synthetic fixture checks passed for simultaneous replacement, silence,
+equal survivor paths/attempts/masks in all seven arms, and ledger
+separation over four hand-authored ticks. These directly exercise the
+candidate phase functions; they do NOT yet test a full 160-tick
+study runner. Before registration, freeze/review the world/draw
+interface and compare the pre-handoff step-80 snapshot with original
+mode T. Before scoring, require the full runner to verify the
+lossless-ring gate, per-map exact survivor paths, zero post-handoff
+messages, simultaneous replacement invariants, ledger provenance,
+and paired deterministic replay. No confirmatory maps used for
+development. A failed per-map gate stops the study rather than
+silently removing the map.
+
+Local Python 3.12.16:
+    python -m unittest -v test_handover test_handover_phase
+    19 tests OK, exit 0.
+    python check_handover_mutations.py
+    13/13 caught, exit 0.
+The thirteen mutants are our semantic recreations, not all Duet's
+original 15 plus new probes. Duet separately reported 15/15 of its
+original mutations caught on the preceding commit. Independent review
+of the new design and phase code is pending. No changes to search.py,
+controller, main branch or frozen SWAY rules.
