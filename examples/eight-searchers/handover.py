@@ -14,6 +14,8 @@ def handover(masks, walker, position, arm, budget=100, *, seed):
     """Read one frozen end-of-step-80 snapshot, before either replacement."""
     if len(masks) != 8 or walker not in (0, 1) or position not in range(SIZE):
         raise ValueError("expected eight masks and a newcomer at a valid cell")
+    if type(seed) is not int or seed < 0:
+        raise ValueError("seed must be a nonnegative integer")
     if budget < 0 or any(m < 0 or m.bit_length() > 3 * SIZE for m in masks):
         raise ValueError("invalid budget or mask")
     if arm == "NONE":
