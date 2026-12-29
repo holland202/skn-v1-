@@ -93,6 +93,22 @@ class PhaseTests(unittest.TestCase):
         known = sum(1<<z for z in (0,40,1,1560,39))
         self.assertEqual(choose(0,known | 1<<1640,0,0.0),1)
 
+    def test_false_block_hides_frontier(self):
+        # Only east (2) is an unknown reachable frontier. South has
+        # no unknown neighbor. Every other cell is marked visited.
+        visited = ((1 << 1600) - 1) ^ (1 << 2)
+        self.assertEqual(choose(0, visited, 0, 0.0), 1)
+        # A false block at the only frontier forces tie-draw fallback.
+        self.assertEqual(choose(0, visited | (1 << 1602), 0, 0.0), 40)
+
+    def test_newcomer_observation_not_broadcast(self):
+        state = State((0, 10, 20, 30, 400, 410, 420, 430), (0,)*8, frozenset())
+        after, trace, fresh = silent_tick(state, self.requirements, (0.0,)*8)
+        self.assertEqual(trace, (40,50,60,70,440,450,460,470))
+        self.assertEqual(fresh, tuple(enumerate(trace)))
+        self.assertEqual(after.masks, tuple(1 << z for z in trace))
+        self.assertFalse(any(m & (1 << 40) for m in after.masks[1:]))
+
     def test_budget_passthrough(self):
         state = replace_newcomers(self.base,"NEAR",1,(4,5))
         self.assertEqual(tuple(m.bit_count() for m in state.masks[:2]),(1,1))
