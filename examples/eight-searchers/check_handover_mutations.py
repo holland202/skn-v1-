@@ -1,4 +1,4 @@
-"""Exercise nine semantic mutations on synthetic tests only."""
+"""Exercise thirteen semantic mutations on synthetic tests only."""
 from pathlib import Path
 import subprocess
 import sys
@@ -18,6 +18,10 @@ MUTATIONS = [
     ("random no shuffle", "rng.shuffle(facts)", "pass"),
     ("random ignores seed", "rng.shuffle(facts)", "Random(0).shuffle(facts)"),
     ("distance ignores newcomer", "distance(position, f % SIZE)", "distance(0, f % SIZE)"),
+    ("zero rotation allowed", "rng.randrange(1, 4)", "rng.randrange(0, 4)"),
+    ("rotation ignores seed", "rng.randrange(1, 4)", "Random(0).randrange(1, 4)"),
+    ("default budget 99", "budget=100", "budget=99"),
+    ("accepts invalid seed", "if type(seed) is not int or seed < 0:", "if False:"),
 ]
 
 
