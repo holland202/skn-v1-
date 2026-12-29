@@ -1,0 +1,58 @@
+"""Candidate SWARM-KNOWLEDGE-003 handover. No study runner or map seeds."""
+from random import Random
+
+SIZE = 1600
+
+
+def distance(a, b):
+    dx = abs(a % 40 - b % 40)
+    dy = abs(a // 40 - b // 40)
+    return min(dx, 40 - dx) + min(dy, 40 - dy)
+
+
+def handover(masks, walker, position, arm, budget=100, seed=0):
+    """Read one frozen end-of-step-80 snapshot, before either replacement."""
+    if len(masks) != 8 or walker not in (0, 1) or position not in range(SIZE):
+        raise ValueError("expected eight masks and a newcomer at a valid cell")
+    if budget < 0 or any(m < 0 or m.bit_length() > 3 * SIZE for m in masks):
+        raise ValueError("invalid budget or mask")
+    if arm == "NONE":
+        return 0
+    if arm == "VETERAN":
+        return masks[walker]
+    pool = 0
+    for mask in masks[2:]:
+        pool |= mask
+    if arm == "FULL":
+        return pool
+    facts = []
+    while pool:
+        bit = pool & -pool
+        facts.append(bit.bit_length() - 1)
+        pool -= bit
+    rng = Random(seed)
+    if arm == "RANDOM":
+        rng.shuffle(facts)
+    elif arm in ("NEAR", "MISPLACED"):
+        facts.sort(key=lambda f: (distance(position, f % SIZE), f))
+    else:
+        raise ValueError(arm)
+    dx, dy = divmod(rng.randrange(1, SIZE), 40) if arm == "MISPLACED" else (0, 0)
+    result = 0
+    for fact in facts[:budget]:
+        kind, cell = divmod(fact, SIZE)
+        shifted = (cell % 40 + dx) % 40 + 40 * ((cell // 40 + dy) % 40)
+        result |= 1 << (kind * SIZE + shifted)
+    return result
+
+
+def unpack(mask, walker):
+    """Replace all three routing sets, including when the packet is empty."""
+    visited, blocked, gap = set(), set(), set()
+    while mask > 0:
+        bit = mask & -mask
+        mask -= bit
+        kind, cell = divmod(bit.bit_length() - 1, SIZE)
+        target = visited if kind == 0 else blocked if kind == 1 + walker % 2 else gap
+        target.add(cell)
+    return visited, blocked, gap
