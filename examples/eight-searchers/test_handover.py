@@ -105,13 +105,17 @@ class HandoverTests(unittest.TestCase):
             seen.add(actual)
         self.assertEqual(seen, set(expected.values()))
 
+    def test_visited_only(self):
+        self.assertEqual(bits(self.packet("VISITED", 100)), {39,40,1560,4,5,41,1599})
+        self.assertEqual(bits(self.packet("VISITED", 2)), {39,40})
+
     def test_default_budget(self):
         masks = (0, 0, mask(*range(200)), 0, 0, 0, 0, 0)
         self.assertEqual(handover(masks, 0, 0, "NEAR", seed=1).bit_count(), 100)
 
     def test_seed_validation(self):
         for seed in (None, -5, 0.0, "5", True):
-            for arm in ("NONE", "FULL", "VETERAN", "NEAR", "RANDOM", "ROTATED", "MISPLACED"):
+            for arm in ("NONE", "FULL", "VETERAN", "NEAR", "RANDOM", "ROTATED", "MISPLACED", "VISITED"):
                 with self.subTest(seed=seed, arm=arm), self.assertRaises(ValueError):
                     self.packet(arm, seed=seed)
         self.assertEqual(self.packet("NONE", seed=0), 0)
