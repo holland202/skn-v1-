@@ -12,11 +12,13 @@ def distance(a, b):
 
 def handover(masks, walker, position, arm, budget=100, *, seed):
     """Read one frozen end-of-step-80 snapshot, before either replacement."""
-    if len(masks) != 8 or walker not in (0, 1) or position not in range(SIZE):
+    if (len(masks) != 8 or type(walker) is not int or walker not in (0, 1)
+            or type(position) is not int or position not in range(SIZE)):
         raise ValueError("expected eight masks and a newcomer at a valid cell")
     if type(seed) is not int or seed < 0:
         raise ValueError("seed must be a nonnegative integer")
-    if budget < 0 or any(m < 0 or m.bit_length() > 3 * SIZE for m in masks):
+    if (type(budget) is not int or not 0 <= budget <= 3 * SIZE or
+            any(type(m) is not int or m < 0 or m.bit_length() > 3 * SIZE for m in masks)):
         raise ValueError("invalid budget or mask")
     if arm == "NONE":
         return 0
@@ -59,7 +61,8 @@ def handover(masks, walker, position, arm, budget=100, *, seed):
 
 def unpack(mask, walker):
     """Replace all three routing sets, including when the packet is empty."""
-    if walker not in range(8) or mask < 0 or mask.bit_length() > 3 * SIZE:
+    if (type(walker) is not int or walker not in range(8) or
+            type(mask) is not int or mask < 0 or mask.bit_length() > 3 * SIZE):
         raise ValueError("invalid walker or mask")
     visited, blocked, gap = set(), set(), set()
     while mask > 0:
