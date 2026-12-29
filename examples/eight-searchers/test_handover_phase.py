@@ -1,5 +1,7 @@
 """Hand-authored fixtures, no study seed, target, map generator or scoring run."""
 import unittest
+import random
+import search
 from unittest.mock import patch
 
 from handover_phase import (State, choose, double_half_gap_contrast, packet_seed,
@@ -68,11 +70,39 @@ class PhaseTests(unittest.TestCase):
         self.assertEqual(choose(0, packet, 0, 0.0), 1)
         self.assertEqual(choose(0, 0, 0, 0.0), 40)
 
+    def test_silent_tick_is_search_mode_s(self):
+        req = [(-1, -1, 0, 1)[(3*(z%40)+5*(z//40)+(z%40)*(z//40)%7)%4] for z in range(1600)]
+        start = [z for z in range(1600) if req[z]<0][:16:2]
+        rng = random.Random("fixture")
+        draws = [rng.random() for _ in range(1280)]
+        class Fake:
+            def __init__(self, seed): self.feed = iter(draws)
+            def shuffle(self, out): out[:] = req
+            def sample(self, pool,k): return start[:] if k==8 else pool[:k]
+            def random(self): return next(self.feed)
+        with patch("search.random.Random", Fake):
+            _, trace = search.run(0,"S",False)
+        state, mine = State(tuple(start),(0,)*8,frozenset()), []
+        for t in range(160):
+            state, attempts, _ = silent_tick(state,req,draws[8*t:8*t+8])
+            mine += attempts
+        self.assertEqual(mine,trace)
+
+    def test_gap_first_and_blocked_beats_known(self):
+        self.assertEqual(choose(0,1<<3201,0,0.0),1)
+        known = sum(1<<z for z in (0,40,1,1560,39))
+        self.assertEqual(choose(0,known | 1<<1640,0,0.0),1)
+
+    def test_budget_passthrough(self):
+        state = replace_newcomers(self.base,"NEAR",1,(4,5))
+        self.assertEqual(tuple(m.bit_count() for m in state.masks[:2]),(1,1))
+
     def test_seed_domain_separation(self):
         seed = packet_seed("synthetic", 0, 0)
         self.assertEqual(seed, packet_seed("synthetic", 0, 0))
         self.assertNotEqual(seed, packet_seed("synthetic", 0, 1))
         self.assertNotEqual(seed, packet_seed("synthetic", 1, 0))
+        self.assertNotEqual(seed, packet_seed("different", 0, 0))
         for bad in (None, -1, "0", True):
             with self.assertRaises(ValueError):
                 packet_seed("synthetic", bad, 0)
