@@ -1,0 +1,54 @@
+Replay: 6400 moves checked against terrain, personal visits, first finds, uplinks and path fingerprints
+Complete paired panel, prefix and accounting checks passed
+Planted fault refused: finds
+Planted fault refused: p80
+Planted fault refused: down
+P1 mix interaction            +2.460 [ -0.131, +5.050] unresolved
+P2 fixed - generalist        +14.520 [ +9.097,+19.942] support
+P3 adaptive - fixed post      +2.344 [ -1.589, +6.277] unresolved
+P4 self - generalist post     +7.895 [ +3.760,+12.029] support
+P5 fixed - random             +0.059 [ -5.259, +5.376] unresolved
+P6 adaptive GPT - off         +0.637 [ -5.083, +6.356] unresolved
+P7 adaptive - switch post     +3.730 [ +0.167, +7.294] support
+P8 fixed - generalist both   +11.449 [ +6.225,+16.673] support
+Fixed minus homogeneous average, post (stable then shifted): -1.310546875 1.1494140625
+Clean hub with GPT, shift = 0
+              finds     post  coverage      dup  transfers  changes  final
+team                                                                      
+adaptive    274.074  131.668    25.846  305.898   9651.062   17.855  5.254
+analyst     267.500  127.887    24.583  353.477   9566.375    0.000  1.000
+fixed       271.172  128.887    25.548  317.145   9630.500    0.000  8.000
+generalist  261.297  125.695    24.567  354.078   9622.375    0.000  1.000
+hunter      260.613  122.875    23.377  398.961   9385.250    0.000  1.000
+mapper      306.137  146.902    28.465  207.184   9642.312    0.000  1.000
+observer    262.141  126.121    24.730  347.957   9616.562    0.000  1.000
+pioneer     263.094  126.723    25.452  320.738   9714.094    0.000  1.000
+random      273.219  130.027    25.681  312.109   9631.906    0.000  5.223
+scout       292.578  140.391    28.140  219.465   9818.250    0.000  1.000
+self        268.824  130.199    25.348  324.633   9628.219   18.801  5.086
+skeptic     261.629  124.984    24.936  340.215   9561.188    0.000  1.000
+switch      272.391  129.516    25.526  318.000   9616.844   49.152  5.223
+Clean hub with GPT, shift = 1
+              finds     post  coverage      dup  transfers  changes  final
+team                                                                      
+adaptive    267.402  124.996    26.019  299.367   9660.250   18.273  5.242
+analyst     269.000  129.387    24.927  340.531   9523.688    0.000  1.000
+fixed       264.938  122.652    25.770  308.742   9640.750    0.000  8.000
+generalist  250.418  114.816    24.763  346.715   9602.375    0.000  1.000
+hunter      247.336  109.598    23.604  390.402   9425.188    0.000  1.000
+mapper      288.117  128.883    28.399  209.684   9650.000    0.000  1.000
+observer    268.309  132.289    24.770  346.465   9524.719    0.000  1.000
+pioneer     252.578  116.207    25.678  312.246   9727.250    0.000  1.000
+random      264.879  121.688    25.911  303.410   9603.500    0.000  5.223
+scout       278.926  126.738    28.349  211.566   9847.562    0.000  1.000
+self        261.336  122.711    25.560  316.672   9641.969   19.645  4.992
+skeptic     250.750  114.105    25.161  331.695   9568.625    0.000  1.000
+switch      264.141  121.266    25.656  313.074   9606.375   49.152  5.223
+Shifted, moves 97-160: matched removal of two searchers
+generalist 94.80078125 71.8984375 75.84 % retained
+fixed 100.859375 74.6484375 74.01 % retained
+random 99.25390625 74.02734375 74.58 % retained
+adaptive 102.80859375 78.76171875 76.61 % retained
+self 101.23828125 76.6171875 75.68 % retained
+Shifted adaptive hub, loss only, fail only, both, silent, ring
+[np.float64(267.4023), np.float64(263.9453), np.float64(243.3555), np.float64(238.0898), np.float64(236.7148), np.float64(248.4102)]

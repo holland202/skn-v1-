@@ -1,0 +1,4 @@
+predictions.csv 8 paired estimates, interval coverages and verdicts verified
+followup_scores.csv 5 paired estimates, interval coverages and verdicts verified
+trace.csv 6400 agent moves checked for role timing and adaptive choices
+confirm_trace.csv 10240 agent moves checked for role timing and adaptive choices

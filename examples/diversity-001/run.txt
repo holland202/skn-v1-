@@ -1,0 +1,4 @@
+3.12.16 2.3.5 1.17.0 2.2.3 x86_64
+OpenMP threads 4
+256 seeds x 220 conditions = 56320 scored runs. Collapse, restart and first role gates passed.
+Simulator elapsed seconds 2.633, user CPU seconds 10.421, Linux peak RSS KiB 76584
