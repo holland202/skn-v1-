@@ -79,7 +79,7 @@ def replay(d):
             sent+=int(r.cell not in own[i])
             seen.add(r.cell); own[i].add(r.cell)
             sig=((sig^(2*(r.cell+1)+r.hit))*1099511628211)%(1<<64)
-        assert (count,len(seen),sent,format(sig,'x'))==(rec.finds,rec.unique,rec.up,rec.path)
+        assert (count,len(seen),sent,format(sig,'x'))==(rec.finds,rec["unique"],rec.up,rec.path)
     print("Replay: 6400 moves checked against terrain, personal visits, first finds, uplinks and path fingerprints")
 
 def score(d):
