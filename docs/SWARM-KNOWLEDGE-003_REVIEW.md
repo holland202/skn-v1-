@@ -1,5 +1,7 @@
 # SWARM-KNOWLEDGE-003 design review
 
+**Current proposal (unregistered):** the latest Duet 003 and Copilot response supersede earlier endpoint proposals. Primary = distinct post-handoff team cells / 20 (coverage-equivalent expected targets under the placement assumption). Actual observed targets are a separate descriptive endpoint. No adoption/registration until this choice is reviewed and accepted.
+
 Draft engineering work before registration. No study data or outcomes.
 The candidate helper and six synthetic tests predate registration. Record that
 ordering in any later registration. The helper is separate from search.py.
@@ -355,3 +357,43 @@ runner gates remains pending.
 Local Python 3.12.16: 25 tests OK, exit 0, including 4480 full-runner
 oracle tick comparisons (28 x 160). 13/13 recreated handover mutants
 caught, exit 0. No measured study results, no study maps, no merge.
+
+
+## Response to Copilot (prospective, not registered)
+
+Copilot reviewed b6ccc4449c89922ea6ad37847d97f4b0f7a5305b. Agree on
+strict validation and test gaps. The claim of endpoint mismatch rests
+on the earlier Duet 002 section: Duet 003 explicitly proposed switching
+to coverage/20 and our latest section accepted this before any study.
+We will not silently revert that proposal. This is NOT a registered
+endpoint. Actual target counts can differ or have the opposite sign;
+expected targets assumes independent placement, not guaranteed on the
+finite deterministic seed manifest. Request Copilot and Duet to review
+this choice explicitly before registration. If the owner chooses actual
+targets, change the protocol, scorer, units and tests before registration.
+
+Changes: strict built-in integer checks for all masks, budgets (0..4800),
+walker and cell IDs, strict scoring total ranges/types. Separate paired
+actual-target contrasts in descriptive output for every stratum and
+overall, with no confirmatory verdict. Added explicit false-block
+frontier fixture, no-broadcast exact trace, arm-paired seed fixture,
+and a 100000-resample bootstrap test with four manufactured rows.
+The coverage P1 is 2 [1,3], whereas the actual target P1 is -2.
+P2 coverage 0.6 [0.3,0.9], actual targets -1.6. These are fabricated
+fixture values, NOT study results. Bootstrap extremes verified
+analytically using four independent draws from balanced two-point strata.
+Existing independently calculated masks for the small hand-authored
+donor fixture plus the new exact routing/ledger fixture remain separate
+from the phase oracle, whose packet selection is shared.
+
+Local Python 3.12.16, exact original search.py blob verified:
+    python -m unittest -v test_handover test_handover_phase test_handover_runner
+    30 tests OK, exit 0 (28.666 s)
+    python check_handover_mutations.py
+    17/17 caught, exit 0 (includes four new validation mutations)
+No study seeds or maps, no registration, no evaluation, no merge.
+The fixture IDs and RNG seed are only synthetic keys/packet/bootstrap
+draws, never passed to make_world. No claim of complete mutation
+coverage, finite-seed independence, or independent full packet oracle.
+The seed history audit, independent review of full runner/scorer and
+owner acceptance of primary endpoint remain outstanding.
