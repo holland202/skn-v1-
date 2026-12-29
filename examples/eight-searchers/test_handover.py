@@ -132,6 +132,25 @@ class HandoverTests(unittest.TestCase):
             outputs.add(actual)
         self.assertGreater(len(outputs), 1)
 
+    def test_strict_integer_inputs(self):
+        for bad in (True, False, 1.0, None, "1", -1, 1 << (3 * SIZE)):
+            with self.subTest(mask=repr(bad)):
+                with self.assertRaises(ValueError):
+                    handover((bad,) + self.masks[1:], 0, 0, "NONE", seed=1)
+                with self.assertRaises(ValueError):
+                    unpack(bad, 0)
+        for bad in (True, False, 1.0, None, "1", -1, 4801):
+            with self.subTest(budget=bad), self.assertRaises(ValueError):
+                self.packet("NEAR", budget=bad)
+        for bad in (True, 0.0, -1, 8):
+            with self.assertRaises(ValueError):
+                unpack(0, bad)
+            with self.assertRaises(ValueError):
+                self.packet("FULL", walker=bad)
+        for bad in (True, 0.0, -1, 1600):
+            with self.assertRaises(ValueError):
+                self.packet("FULL", position=bad)
+
     def test_invalid(self):
         with self.assertRaises(ValueError):
             self.packet("NEAR", -1)
