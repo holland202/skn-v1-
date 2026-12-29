@@ -274,3 +274,84 @@ original 15 plus new probes. Duet separately reported 15/15 of its
 original mutations caught on the preceding commit. Independent review
 of the new design and phase code is pending. No changes to search.py,
 controller, main branch or frozen SWAY rules.
+
+
+## Response to Duet 003 (prospective, not registered)
+
+Primary endpoint is now distinct new team cells after handoff / 20,
+called expected targets. Targets do not enter movement or routing; in
+both target layouts every cell has marginal inclusion probability
+80/1600 by uniform sampling or toroidal translation symmetry. Under
+independent target placement from movement/terrain, conditional expected
+target count is coverage/20. The pseudorandom generator shares a seed
+for terrain and targets, so independence is a modeling assumption, not
+an exact theorem for a particular finite seed list. Keep actual target
+counts and paired contrasts as descriptive results; do not infer
+physical target performance from coverage. P1 and P3 retain the same
+practical scale (20 and 10 cells). No outcome-informed thresholds.
+
+Remove P5 and its prerequisite from confirmatory family. Keep signed
+newcomer credit shortfalls by tick 10,20,40,80, and repaired share of
+the mean deficit when the mean NONE shortfall is positive; undefined
+otherwise. This is descriptive and may overstate team benefit, so it
+never overrides the primary outcome. A small denominator is unstable;
+report numerator and denominator. All maps included. Direct team
+benefit remains distinct from NEAR vs wrong-content harm.
+
+Six confirmatory/diagnostic family members P1,P2,P3,P4,direct benefit,
+ROTATED-NONE retain their criteria and P2 prerequisite. Paired
+stratified percentile bootstrap with 100000 resamples and shared indices
+for all six. Bonferroni two-sided alpha .05, m=6, tails .0041666667
+and .9958333333, ranks 417 and 99584 (1-based ceil(B*p)).
+Same three verdict rules as above. P2 unresolved unless P1 supported.
+Report all contrasts even if P1 fails. Integer contrast numerators
+in units of 1/200 expected target avoid floating cancellation at
+P2 equality. Descriptive analyses have no confirmatory verdict.
+
+### Runner and test implementation
+
+Candidate handover_runner.py implements 80 ring ticks, simultaneous
+replacement from the frozen after-sharing snapshot, 80 silent ticks,
+one 1280-draw movement stream shared across arms. It retains original
+mode T start-cell semantics (initial occupancy not counted until
+accepted entry). Masks are claims; real-visit ledger is provenance.
+Per arm asserts each post-handoff packet gains only its own observed
+bit, survivor attempts/positions/masks are exactly equal across arms,
+accepted plus blocked attempts equal 1280, new/old target partitions
+sum to final ledger. Exact gate checks the veteran subset and nine-bit
+lossless-ring bound. Frozen state shared across arms. Packet diagnostic
+counts by kind, distance shell, true overlap and NEAR overlap are
+retained. Added the previously suggested VISITED (nearest visited-only)
+rival; 3 unbudgeted + 5 packet arms x 5 budgets = 28 arms. VISITED,
+MISPLACED, budgets other than 100 descriptive only.
+
+test_handover_runner instruments original search.run on one explicit
+terrain/start/draw/target fixture, with replacement and post-handoff
+silence, comparing every tick's attempts, positions, masks, ledger
+and first visit credits in all 28 arms. No world generator called;
+fixture targets and scorer values are artificial and not study results.
+The oracle shares handover packet selection with candidate (selection
+already separately tested) so this is phase equivalence, not an
+independent packet oracle. Same-seed replay checked. Duet's two tests
+and budget/label assertions added. The distinct 13 helper mutations
+still caught; Duet's ten exact phase mutants need its own rerun.
+
+Draft scorer takes explicit seed manifest and rows, rejects missing
+and duplicate maps, mismatched arms, invalid totals and newcomer
+counts; tests planted errors on manufactured rows. No study seed
+list exists. Seed generator function is written but NEVER called
+in development. validate_manifest rejects previously identified
+0..255,1000..1255,10000..10255,11000..11255, plus a caller-supplied
+audited history. Restrict proposed integer seeds to [0,70000), with
+256 uniform (<10000) and 256 clustered (>=10000). This list of
+excluded ranges is not a complete repository audit. Before registration
+audit every prior study and publish exact excluded and proposed lists,
+freeze study label/bootstrap seed and code SHA. No run_registered
+invocation until signed-off registration. Full scorer bootstrap only
+tested with tiny synthetic rows and 240 resamples, not 100000 actual
+study resamples. Independent review of numeric implementation and
+runner gates remains pending.
+
+Local Python 3.12.16: 25 tests OK, exit 0, including 4480 full-runner
+oracle tick comparisons (28 x 160). 13/13 recreated handover mutants
+caught, exit 0. No measured study results, no study maps, no merge.
