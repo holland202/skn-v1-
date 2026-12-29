@@ -13,6 +13,16 @@ def contrasts(row):
     return (10*(f-n), 10*(a-n)-7*(f-n), 10*(a-r), 10*(a-t), 10*(a-n), 10*(t-n))
 
 
+def target_contrasts(row):
+    """Descriptive actual post-handoff target contrasts, in tenths of a target.
+
+    Kept separate from the prospective coverage-primary inference.
+    """
+    def y(arm,b=0): return row[(arm,b)]["targets"]
+    n,f,a,r,t = y("NONE"),y("FULL"),y("NEAR",100),y("RANDOM",100),y("ROTATED",100)
+    return (10*(f-n), 10*(a-n)-7*(f-n), 10*(a-r), 10*(a-t), 10*(a-n), 10*(t-n))
+
+
 def validate_rows(rows, seeds, used, per_stratum=256):
     validate_manifest(seeds,used,per_stratum)
     require(len(rows)==len(seeds), "missing or repeated row")
@@ -24,7 +34,9 @@ def validate_rows(rows, seeds, used, per_stratum=256):
             require(type(v["cells"]) is int and 0<=v["cells"]<=640 and
                     type(v["targets"]) is int and 0<=v["targets"]<=min(80,v["cells"]),
                     "invalid coverage")
-            require(v["accepted"]+v["blocked"]==1280 and
+            require(all(type(v[k]) is int and 0<=v[k]<=1280 for k in ("accepted","blocked")) and
+                    all(type(v[k]) is int and 0<=v[k]<=80 for k in ("pre_targets","final_targets")) and
+                    v["accepted"]+v["blocked"]==1280 and
                     v["pre_targets"]+v["targets"]==v["final_targets"], "invalid totals")
             require(len(v["newcomer"])==80 and all(type(n) is int and 0<=n<=2 for n in v["newcomer"]),
                     "invalid newcomer counts")
@@ -39,7 +51,7 @@ def verdict(lo,hi,threshold,direction):
 
 def score(rows,seeds,used,*,bootstrap_seed,replicates=100000,per_stratum=256):
     validate_rows(rows,seeds,used,per_stratum)
-    require(type(bootstrap_seed) is int and bootstrap_seed>=0 and replicates>=240, "bad bootstrap")
+    require(type(bootstrap_seed) is int and bootstrap_seed>=0 and type(replicates) is int and replicates>=240, "bad bootstrap")
     groups=[[contrasts(row) for s,row in rows if (s<10000)==uniform] for uniform in (True,False)]
     rng=Random(bootstrap_seed)
     draws=[[] for _ in NAMES]
@@ -84,5 +96,7 @@ def descriptive(rows, seeds, used, *, per_stratum=256):
                              newcomer_shortfalls=tuple(deficits))
         base = arms[("NONE",0)]["newcomer_shortfalls"][-1]
         near = arms[("NEAR",100)]["newcomer_shortfalls"][-1]
-        out[label] = dict(arms=arms, shortfall_repaired=1-near/base if base>0 else None)
+        out[label] = dict(arms=arms, shortfall_repaired=1-near/base if base>0 else None,
+                          actual_target_contrasts={name:sum(target_contrasts(r)[i] for _,r in group)/(10*n)
+                                                   for i,name in enumerate(NAMES)})
     return out
