@@ -1,0 +1,16 @@
+1280 unchanged arm rows identical to the reference build
+Planted total refused
+Arm, finds, duplicated moves, post-shift finds
+generalist 248.44140625 350.48046875 111.53125
+fixed 262.3515625 309.4140625 120.78125
+adaptive 265.62109375 302.625 122.4140625
+mapper 286.69140625 208.1328125 127.78515625
+gentle_mapper 263.86328125 318.00390625 119.2265625
+fixed_map 280.4765625 231.41796875 127.6953125
+adaptive_map 283.34765625 224.2421875 129.6328125
+mapper_nogpt 289.66015625 208.66796875 127.09765625
+F1 mapper - adaptive: +21.070 [+15.590, +26.551] support
+F2 mapper - gentle_mapper: +22.828 [+17.775, +27.882] support
+F3 adaptive_map - adaptive: +17.727 [+12.986, +22.467] support
+F4 mapper - adaptive_map: +3.344 [-1.728, +8.415] unresolved
+F5 mapper - mapper_nogpt: -2.969 [-8.135, +2.198] unresolved

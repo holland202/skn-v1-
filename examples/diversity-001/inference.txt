@@ -1,0 +1,2 @@
+parameters 989520 table (128, 4) unique rows 128
+table SHA256 1cef1b7560356c182a325859a50587c1f0a6d220c0cb75e823a39e6d3f4150eb
