@@ -91,6 +91,31 @@ class HandoverTests(unittest.TestCase):
             shells = lambda facts: sorted((f // SIZE, distance(position, f % SIZE)) for f in facts)
             self.assertEqual(shells(actual), shells(near))
 
+    def test_rotated_real_rng(self):
+        # Off-centre singleton with three distinct, nonidentity rotations.
+        donor = mask(41)
+        masks = (0, 0, donor, 0, 0, 0, 0, 0)
+        expected = {1: mask(79), 2: mask(1599), 3: mask(1561)}
+        seen = set()
+        for seed in range(32):
+            turn = Random(seed).randrange(1, 4)
+            actual = handover(masks, 0, 0, "ROTATED", 1, seed=seed)
+            self.assertEqual(actual, expected[turn])
+            self.assertNotEqual(actual, donor)
+            seen.add(actual)
+        self.assertEqual(seen, set(expected.values()))
+
+    def test_default_budget(self):
+        masks = (0, 0, mask(*range(200)), 0, 0, 0, 0, 0)
+        self.assertEqual(handover(masks, 0, 0, "NEAR", seed=1).bit_count(), 100)
+
+    def test_seed_validation(self):
+        for seed in (None, -5, 0.0, "5", True):
+            for arm in ("NONE", "FULL", "VETERAN", "NEAR", "RANDOM", "ROTATED", "MISPLACED"):
+                with self.subTest(seed=seed, arm=arm), self.assertRaises(ValueError):
+                    self.packet(arm, seed=seed)
+        self.assertEqual(self.packet("NONE", seed=0), 0)
+
     def test_random_exact_and_seed(self):
         full = sorted(bits(self.packet("FULL")))
         outputs = set()
