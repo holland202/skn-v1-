@@ -5,9 +5,9 @@ import unittest
 from unittest.mock import patch
 import search
 from handover import handover, unpack
-from handover_phase import State
+from handover_phase import State, packet_seed
 from handover_runner import World, ARMS, run_fixture, validate_manifest
-from handover_score import score, validate_rows
+from handover_score import score, validate_rows, descriptive
 
 
 def fixture():
@@ -63,6 +63,41 @@ class FullRunnerTests(unittest.TestCase):
             self.assertEqual(row["accepted"]+row["blocked"],1280)
         self.assertEqual(run_fixture(world,(21,22))[0],results)
 
+    def test_packet_seeds_paired_across_all_arms(self):
+        seed_pair=tuple(packet_seed("fixture-label",999, i) for i in (0,1))
+        seen=[]
+        import handover_runner as runner
+        real=runner.replace_newcomers
+        def observe(state,arm,b,seeds):
+            seen.append((arm,b,tuple(seeds)))
+            return real(state,arm,b,seeds)
+        with patch("handover_runner.replace_newcomers", side_effect=observe):
+            run_fixture(fixture(),seed_pair)
+        self.assertEqual(seen,[(a,b,seed_pair) for a,b in ARMS])
+        self.assertEqual(seed_pair,tuple(packet_seed("fixture-label",999,i) for i in (0,1)))
+
+    def test_full_bootstrap_and_distinct_outcomes(self):
+        # Synthetic IDs only. Two maps per stratum, paired increments
+        # 20 or 60 cells in each. The 4-draw binomial has 1/16 of mass at
+        # either extreme, so adjusted percentile endpoints must be 1,3.
+        keys=[5000,5001,15000,15001]
+        rows=[]
+        for i,s in enumerate(keys):
+            base=dict(cells=200,targets=10,pre_targets=2,final_targets=12,
+                      accepted=1200,blocked=80,newcomer=(1,)*80,packets=(0,0))
+            arms={a:dict(base) for a in ARMS}
+            inc=20 if i%2==0 else 60
+            arms[("FULL",0)].update(cells=200+inc,targets=8,final_targets=10)
+            arms[("NEAR",100)].update(cells=200+inc,targets=7,final_targets=9)
+            rows.append((s,arms))
+        result=score(rows,keys,[],bootstrap_seed=1,per_stratum=2)
+        self.assertEqual(result["P1"],(2.,1.,3.,"SUPPORTED"))
+        self.assertEqual(result["P2"],(.6,.3,.9,"SUPPORTED"))
+        d=descriptive(rows,keys,[],per_stratum=2)["all"]["actual_target_contrasts"]
+        self.assertEqual(d["P1"],-2.)
+        self.assertEqual(d["direct"],-3.)
+        self.assertEqual(d["P2"],-1.6)
+
     def test_manifest_and_scorer_faults(self):
         # IDs are artificial scorer keys; make_world is never called.
         keys=[5000,15000]
@@ -76,6 +111,7 @@ class FullRunnerTests(unittest.TestCase):
             rows.append((s,arms))
         validate_rows(rows,keys,[],1)
         result=score(rows,keys,[],bootstrap_seed=1,replicates=240,per_stratum=1)
+        self.assertEqual(descriptive(rows,keys,[],per_stratum=1)["all"]["actual_target_contrasts"]["P1"],0.)
         self.assertEqual(result["P1"],(2.,2.,2.,"SUPPORTED"))
         self.assertEqual(result["P2"][-1],"SUPPORTED")
         for bad in (rows[:1],[rows[0],rows[0]],[(5001,rows[0][1]),rows[1]]):
@@ -83,7 +119,7 @@ class FullRunnerTests(unittest.TestCase):
         for bad in ([5000,5000],[0,15000],[5000,70000],[5000,5001]):
             with self.assertRaises(ValueError): validate_manifest(bad,[],1)
         with self.assertRaises(ValueError): validate_manifest(keys,[5000],1)
-        for field,value in (("cells",-1),("targets",81),("accepted",1199),
+        for field,value in (("cells",-1),("targets",81),("targets",True),("accepted",1199),("blocked",-1),("pre_targets",2.0),
                             ("final_targets",13),("newcomer",(2,)*79)):
             mutated={k:dict(v) for k,v in rows[0][1].items()}
             mutated[("NONE",0)][field]=value
