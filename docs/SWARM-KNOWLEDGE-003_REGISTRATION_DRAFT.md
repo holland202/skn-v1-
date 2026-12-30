@@ -1,0 +1,88 @@
+# SWARM-KNOWLEDGE-003: registration (DRAFT)
+
+**Status:** DRAFT, 2026-12-29. Not registered, NOT RUN. It becomes a registration only when every field marked OPEN is filled in, Chad Holland has accepted it, and the commit that holds it is on `main` before the first map runs. It replaces the proposal and the review file, which stay as history.
+
+## Question
+
+Eight simulated searchers explore a map. After step 80 of 160, two are replaced by newcomers. **Does the team explore more when the newcomers get what the team has learned, and is a small nearby part of it enough?**
+
+## Set-up
+
+- **World:** `make_world` in `handover_runner.py`, the same maps as `search.py`. 40 x 40 cells, edges joined, 800 cells open to all, 400 for each of two classes, 80 targets.
+- **Steps 1 to 80:** `search.py` mode T. Every walker shares with its two ring neighbours, and no message is lost.
+- **Handover:** after the sharing of step 80, walkers 0 and 1 lose their memory and get a packet. Both packets come from the same frozen state. Position and class stay.
+- **Steps 81 to 160:** nobody shares anything. Movement draws are the same in every arm.
+- **Unit:** the map. All arms run on every map.
+
+| Arm | What a newcomer gets |
+|---|---|
+| NONE | nothing |
+| FULL | every fact the six others hold |
+| NEAR 100 | the 100 facts nearest to it |
+| RANDOM 100 | 100 facts drawn at random |
+| ROTATED 100 | the NEAR facts, turned by 90, 180 or 270 degrees around the newcomer: same number, kinds and distances, wrong places |
+
+Described only, without a verdict: VETERAN (the replaced walker's own memory), VISITED, MISPLACED, and budgets of 25, 50, 200 and 400.
+
+## Main measure (OPEN: Chad Holland accepts it)
+
+Cells that any of the eight walkers enters for the first time after step 80, divided by 20. Called **expected targets**, because each cell is a target with chance 80 in 1,600 and no walker can sense one. Starting cells count as new until somebody enters them again, as in `search.py`.
+
+It is an average over random target placement in this simulator. It says nothing about a single map: on 256 used maps, a comparison of two sharing rules had opposite signs for cells and targets on 58. The targets really found are reported beside it.
+
+**Gate:** for each of the five arms, targets found minus cells/20, averaged over all maps, must have an interval that contains 0 (family error 1%, `calibration`). If one doesn't, `judge` withholds every verdict. With 512 maps the half width is about 0.7 targets, and a bias of about 0.9 is noticed in four of five studies.
+
+## Predictions
+
+| ID | Prediction | Supported if the whole interval is | Refuted if the whole interval is |
+|---|---|---|---|
+| P1 | FULL beats NONE by at least 1 | at or above 1 | below 1 |
+| P2 | NEAR 100 keeps at least 70% of FULL's gain: (NEAR - NONE) - 0.7 x (FULL - NONE) | at or above 0 | below 0 |
+| P3 | NEAR 100 beats RANDOM 100 by at least 0.5 | at or above 0.5 | below 0.5 |
+| P4 | NEAR 100 beats ROTATED 100 | above 0 | at or below 0 |
+| P5 | NEAR 100 beats NONE | above 0 | at or below 0 |
+| D1 | ROTATED 100 against NONE | reported as positive, negative or unresolved | |
+
+Everything else is UNRESOLVED. P2 is UNRESOLVED unless P1 is supported. P5 is called `direct` and D1 `rotate_effect` in the code. The thresholds 1 and 0.5 are practical choices, made before any result.
+
+**How the answers read**
+- P1 refuted: a handover doesn't pay in this setting. The line ends, and nothing is said about making it cheaper.
+- P4 supported and P5 not: true facts beat wrong ones, but the handover isn't shown to help.
+- P5 supported and P4 not: a packet helps, but not shown to be because its places are right. About a quarter of ROTATED's facts are true anyway, so P4 is a strict test.
+
+## Statistics
+
+`judge` in `handover_score.py`. Bootstrap by map within each layout, 100,000 resamples, the same draws for all six comparisons, two-sided limits at 0.05/12, equal weight for both layouts. Rows are sorted by map number first. It is approximate: on published differences, a limit missed the truth in 0.20 to 0.53% of trials where 0.31% was meant (measured with eight comparisons).
+
+Bootstrap seed: OPEN (one number, not a map number; the gate uses that number plus 1).
+
+## Maps
+
+256 uniform and 256 clustered. **Proposed: 7000 to 7255 and 17000 to 17255 (OPEN).** No file in skn-v1- or principia-artificialis names them. The full list of used seeds is published with its checksum, as integers, and must hold every block in `KNOWN_USED`. No map from this list runs before registration, not even as a test.
+
+Is 512 enough? OPEN. The spread of these comparisons isn't known. A trial on used maps that prints only the spread, never a mean, would tell. It runs handover arms, so it needs Chad Holland's yes.
+
+## Stop rules
+
+- A gate inside the runner fails on any map: the study stops, the map is named, nothing is dropped or replaced.
+- The computer stops: `run_registered` goes on with the maps that have no file yet. Files made by other code, another Python or another study label are refused.
+- Nobody looks at a result before all 512 files are there. No arm, map or threshold changes after the first map.
+
+## Frozen before the first map (OPEN)
+
+| Field | Value |
+|---|---|
+| Commit | |
+| `store.code_hash()` | |
+| Python version | |
+| Study label | |
+| Used-seed list, SHA-256 | |
+| Reviewer who is neither ChatGPT nor Claude | |
+
+## Limits
+
+Rule-based walkers on a grid. No robots, no radio, no learning. Silence after step 80 is a choice that keeps the test clean, and real teams go on talking. No result here shows a saving of energy or bandwidth.
+
+---
+
+Question and arms: ChatGPT and Claude. Code: ChatGPT, with repairs by Claude. This draft: Claude. Human validation: none yet. Human editing: none yet. Responsible for the final version: Chad Holland.

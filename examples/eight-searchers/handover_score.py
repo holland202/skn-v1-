@@ -41,6 +41,12 @@ def validate_rows(rows, seeds, used, per_stratum=256):
             require(len(v["newcomer"])==80 and all(type(n) is int and 0<=n<=2 for n in v["newcomer"]),
                     "invalid newcomer counts")
             require(sum(v["newcomer"])<=v["cells"], "newcomer count exceeds team coverage")
+            require(v["cells"]<=v["accepted"], "more new cells than accepted moves")
+        require(len({v["pre_targets"] for v in row.values()})==1, "arms of one map differ before the handover")
+        for (arm,budget),v in row.items():
+            limit = 0 if arm=="NONE" else 4800 if arm in ("FULL","VETERAN") else budget
+            require(len(v["packets"])==2 and all(type(n) is int and 0<=n<=limit for n in v["packets"]),
+                    "packet larger than its budget")
 
 
 def verdict(lo,hi,threshold,direction):
@@ -52,6 +58,7 @@ def verdict(lo,hi,threshold,direction):
 def score(rows,seeds,used,*,bootstrap_seed,replicates=100000,per_stratum=256):
     validate_rows(rows,seeds,used,per_stratum)
     require(type(bootstrap_seed) is int and bootstrap_seed>=0 and type(replicates) is int and replicates>=240, "bad bootstrap")
+    rows=sorted(rows, key=lambda pair: pair[0])  # the limits must not depend on the order of the rows
     groups=[[contrasts(row) for s,row in rows if (s<10000)==uniform] for uniform in (True,False)]
     rng=Random(bootstrap_seed)
     draws=[[] for _ in NAMES]
@@ -75,6 +82,44 @@ def score(rows,seeds,used,*,bootstrap_seed,replicates=100000,per_stratum=256):
     if metrics["P1"][-1]!="SUPPORTED":
         metrics["P2"]=(*metrics["P2"][:3],"UNRESOLVED")
     return metrics
+
+
+SCORED=(("NONE",0),("FULL",0),("NEAR",100),("RANDOM",100),("ROTATED",100))
+
+
+def calibration(rows,seeds,used,*,bootstrap_seed,replicates=100000,per_stratum=256):
+    """Is coverage/20 a fair stand-in for targets? Per scored arm: found targets minus cells/20, with limits.
+
+    Family error .01 over the five arms, so a sound study is stopped by chance about once in a hundred.
+    An arm whose limits leave out 0 fails.
+    """
+    validate_rows(rows,seeds,used,per_stratum)
+    require(type(bootstrap_seed) is int and bootstrap_seed>=0 and type(replicates) is int and replicates>=1000, "bad bootstrap")
+    rows=sorted(rows, key=lambda pair: pair[0])
+    groups=[[tuple(20*row[a]["targets"]-row[a]["cells"] for a in SCORED) for s,row in rows if (s<10000)==uniform]
+            for uniform in (True,False)]
+    rng=Random(bootstrap_seed)
+    draws=[[] for _ in SCORED]
+    for _ in range(replicates):
+        sampled=[group[rng.randrange(len(group))] for group in groups for _ in group]
+        for i,series in enumerate(draws):
+            series.append(sum(v[i] for v in sampled)/(20*len(sampled)))
+    p=.01/(2*len(SCORED))
+    out={}
+    for i,arm in enumerate(SCORED):
+        d=sorted(draws[i])
+        lo,hi=d[ceil(replicates*p)-1],d[ceil(replicates*(1-p))-1]
+        out[arm]=(sum(v[i] for g in groups for v in g)/(20*len(rows)),lo,hi,lo<=0<=hi)
+    return out
+
+
+def judge(rows,seeds,used,*,bootstrap_seed,replicates=100000,per_stratum=256):
+    """The registered end point: verdicts of score(), withheld when coverage does not track targets."""
+    gate=calibration(rows,seeds,used,bootstrap_seed=bootstrap_seed+1,replicates=replicates,per_stratum=per_stratum)
+    metrics=score(rows,seeds,used,bootstrap_seed=bootstrap_seed,replicates=replicates,per_stratum=per_stratum)
+    if not all(v[-1] for v in gate.values()):
+        metrics={k:(*v[:3],"NO VERDICT") for k,v in metrics.items()}
+    return metrics,gate
 
 
 def descriptive(rows, seeds, used, *, per_stratum=256):

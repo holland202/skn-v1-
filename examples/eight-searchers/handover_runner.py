@@ -48,6 +48,7 @@ def make_world(seed):
 
 def validate_manifest(seeds, used, per_stratum=256):
     require(all(type(s) is int and 0 <= s < 70000 for s in seeds), "bad map seed")
+    require(all(type(s) is int for s in used), "used seeds must be integers")
     require(len(seeds) == len(set(seeds)) == 2*per_stratum, "missing/repeated map")
     require(sum(s < 10000 for s in seeds) == per_stratum, "unbalanced strata")
     require(not set(seeds) & (set(used) | KNOWN_USED), "past map seed reused")
@@ -64,9 +65,10 @@ def run_fixture(world, seeds, arms=ARMS, capture=False):
     """Run documented full paired mission on explicit input. No seed generator here."""
     require(len(world.requirements)==1600 and len(world.start)==8 and
             len(set(world.start))==8 and len(world.draws)==1280, "bad fixture dimensions")
-    require(all(x in (-1,0,1) for x in world.requirements), "bad terrain")
-    require(all(0<=z<1600 and world.requirements[z]==-1 for z in world.start), "bad start")
-    require(len(world.targets)==80 and all(0<=z<1600 for z in world.targets), "bad targets")
+    require(all(type(x) is int and x in (-1,0,1) for x in world.requirements), "bad terrain")
+    require(all(type(z) is int and 0<=z<1600 and world.requirements[z]==-1 for z in world.start), "bad start")
+    require(len(world.targets)==80 and all(type(z) is int and 0<=z<1600 for z in world.targets), "bad targets")
+    require(all(type(u) is float and 0<=u<1 for u in world.draws), "bad movement draws")
     require(len(arms)==len(set(arms)), "duplicate arms")
     state = State(world.start, (0,)*8, frozenset())
     prefix = []
@@ -151,8 +153,16 @@ def run_fixture(world, seeds, arms=ARMS, capture=False):
     return results, tuple(prefix), histories
 
 
-def run_registered(seeds, used, study, *, per_stratum=256):
-    """Future registered entry point; caller must publish frozen manifest first."""
+def run_registered(seeds, used, study, folder, *, per_stratum=256):
+    """Future registered entry point; caller must publish frozen manifest first.
+
+    Writes one file per map into folder. Started again, it goes on with the maps that are missing.
+    """
+    import handover_store as store
     validate_manifest(seeds,used,per_stratum)
-    return [(s,run_fixture(make_world(s), tuple(packet_seed(study,s,i) for i in (0,1)))[0])
-            for s in seeds]
+    require(KNOWN_USED <= set(used), "the published list of used seeds must hold every known one")
+    for s in seeds:
+        if not store.exists(folder, s):
+            arms = run_fixture(make_world(s), tuple(packet_seed(study,s,i) for i in (0,1)))[0]
+            store.save(folder, s, study, arms)
+    return store.load(folder, seeds, study)
