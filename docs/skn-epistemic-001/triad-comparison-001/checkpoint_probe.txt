@@ -1,0 +1,8 @@
+false trace hash accepted: True
+changed sensor config accepted: True
+resume suffix plus in-memory prefix equals full: True
+standalone resumed trace digest == full: False
+standalone resumed query count 960 full 1280
+exact t 3.232609850789002
+STAT01 {'n': 100, 'mean': 0.016400000000000005, 'sd': 0.02, 'half': 0.0064652197015780035, 'low': 0.009934780298422001, 'high': 0.02286521970157801}
+STAT04 {'n': 100, 'mean': 0.01645, 'sd': 0.02, 'half': 0.0064652197015780035, 'low': 0.009984780298421996, 'high': 0.022915219701578005}
