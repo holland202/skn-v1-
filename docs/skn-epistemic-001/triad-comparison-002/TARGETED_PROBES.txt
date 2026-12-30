@@ -1,0 +1,21 @@
+no channel HARNESS_ERROR HARNESS_ERROR DROPPED_FRAMES {'REPLAY_STEP_MISMATCH': 46}
+pass-through observation channel RETURNED strict False dropped {'REPLAY_STEP_MISMATCH': 46} fitness 0.5664493552390589
+pass-through plus explicit strict HARNESS_ERROR HARNESS_ERROR DROPPED_FRAMES {'REPLAY_STEP_MISMATCH': 46}
+FRAME_LENGTH actual {'FRAME_LENGTH': 1} rx 3
+STATE_BITS_INVALID actual {'STATE_BITS_INVALID': 1} rx 46
+VALUE_INVALID actual {'VALUE_INVALID': 1} rx 46
+MEASUREMENT_STEP_INVALID actual {'MEASUREMENT_STEP_INVALID': 1} rx 46
+MEASURER_INVALID actual {'MEASURER_INVALID': 1} rx 46
+zero variance INVALID_ZERO_VARIANCE
+checkpoint fake trace accepted True changed config accepted True prefix+suffix match True standalone digest match False query counts 960 1280
+PendingLeftOut hook omits pending at steps 18 actual trace identical True actual f_bar identical True actual step_sums identical True
+A3-A1 mean +0.00910089 SE 0.00275797 forecasts -0.002 -0.013 0.004
+A3-A2 mean +0.00180002 SE 0.00232362 forecasts -0.005 -0.014 -0.002
+A3-A5 mean -0.00683132 SE 0.00179502 forecasts -0.01 -0.028 -0.009
+A4-A3 mean +0.00214130 SE 0.00045274 forecasts 0.002 0 0.001
+A3-A0 mean +0.00138252 SE 0.00096196 forecasts 0.002 0.002 0.02
+interaction mean -0.00515957 SE 0.00276040 forecasts -0.001 -0.001 -0.005
+A5-A1 mean +0.01593221 SE 0.00195024 forecasts 0.008 0.012 0.013
+MAEs (descriptive, not independent ranking) 0.00484573639274283 0.009988593535599973 0.00484573639274283
+NEW production pending omission AT hits [] trace identical True actual f_bar delta -0.006010507254675113
+NEW production pending omission broader scan alarms ['ENDPOINT']

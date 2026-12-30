@@ -1,0 +1,11 @@
+{
+  "intact_vectors": 30,
+  "mutants": 51,
+  "mutants_with_actual_mismatch": 51,
+  "mutants_with_harness_error_only": 0,
+  "uncaught": [],
+  "crashes": [],
+  "coverage_set_differences": [],
+  "exact_v2_episodes": 240,
+  "trace_lines": 776640
+}
