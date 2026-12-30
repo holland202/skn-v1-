@@ -1,0 +1,8 @@
+comparison      spread uniform  spread clustered  half width at 512 maps
+P1                        1.05              1.09                  0.125
+P2                        0.61              0.58                  0.069
+P3                        1.10              0.88                  0.116
+P4                        1.17              1.07                  0.131
+direct                    1.06              1.04                  0.122
+rotate_effect             1.11              1.11                  0.129
+512 maps are enough by the rule set beforehand: P1 at most 0.5, P3 at most 0.25

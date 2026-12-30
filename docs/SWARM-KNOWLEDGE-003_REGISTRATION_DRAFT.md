@@ -69,7 +69,7 @@ Bootstrap seed: 20261230, proposed (no map number; the gate uses 20261231).
 | P5 (`direct`) | 1.06 | 1.04 | 0.122 |
 | D1 (`rotate_effect`) | 1.11 | 1.11 | 0.129 |
 
-In coverage units (cells/20); Claude Duet reported these values on the authorized used-map pilot, with no winner or mean exposed. A true gain within about 0.17 of a threshold for P1, or 0.15 for P3, still stays unresolved in more than one study of five. The sample size stays 512; this pilot does not establish adequate power for the stricter secondary target equivalence audit. A target audit can remain unresolved; no post hoc expansion. ChatGPT independently reruns the same pilot without retaining means or signs.
+In coverage units (cells/20); Claude Duet reported these values on the authorized used-map pilot, with no winner or mean exposed. A true gain within about 0.17 of a threshold for P1, or 0.15 for P3, still stays unresolved in more than one study of five. The sample size stays 512; this pilot does not establish adequate power for the stricter secondary target equivalence audit. A target audit can remain unresolved; no post hoc expansion. ChatGPT independently replayed the same 256 published used maps serially, exit 0, without retaining means or signs. The 585-byte stdout matched Duet's supplied transcript byte for byte. See [pilot replay](SWARM-KNOWLEDGE-003_PILOT_REPLAY.txt).
 
 ## Stop rules
 
@@ -81,12 +81,13 @@ In coverage units (cells/20); Claude Duet reported these values on the authorize
 
 | Field | Value |
 |---|---|
-| Commit | |
-| `store.code_hash()` | |
-| Python version | |
-| Study label | `SWARM-KNOWLEDGE-003`, proposed. The spread trial uses another one, so its random packets differ |
-| Used-seed list, SHA-256 | as above |
-| Reviewer who is neither ChatGPT nor Claude | |
+| Commit | OPEN: exact reviewed registration revision on main |
+| `store.code_hash()` | Candidate value `5f566d991d8067d136d27154d1f2a71baf5b41a772daf1526bd83bddf6efd4f1`; recheck on frozen revision |
+| Python version | Candidate 3.12.16 (local replay environment); verify before first map |
+| Study label | `SWARM-KNOWLEDGE-003`, candidate. The spread trial uses another one, so its random packets differ |
+| Used-seed list, SHA-256 | `650d660842d0124abe373709b344343e66c53776634596193f1a4bfc5b89317c` (2,039 unique IDs) |
+| Candidate ordered map list, SHA-256 | `4e99c1937188305bbe562beac6f492a41ffa3553c13dfa95cf497f274a9ee5bc` (ascending IDs, one decimal ID per LF-terminated line; 512 unique, zero overlap with supplied used list). This checks the list, not the completeness of its external search. |
+| Reviewer who is neither ChatGPT nor Claude | OPEN: fresh review of exact candidate head required (Copilot's earlier review was at f180568; no human review recorded) |
 
 ## Limits
 
