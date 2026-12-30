@@ -29,16 +29,17 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: Handover controls (constructed fixtures and two already-used baseline maps)
+      - name: Handover controls (constructed fixtures and a few already-used maps)
         run: |
           python - <<'PY'
           import unittest
           suite = unittest.defaultTestLoader.loadTestsFromNames([
               'test_handover', 'test_handover_phase', 'test_handover_runner',
               'test_handover_strict', 'test_handover_spread', 'test_handover_calibration',
+              'test_handover_targets',
           ])
           result = unittest.TextTestRunner(verbosity=2).run(suite)
-          if result.testsRun < 56 or result.skipped or not result.wasSuccessful():
+          if result.testsRun < 67 or result.skipped or not result.wasSuccessful():
               raise SystemExit(1)
           PY
       - name: Packet mutation controls

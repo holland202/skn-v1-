@@ -38,6 +38,31 @@ class TestEquivalence(unittest.TestCase):
         self.assertEqual(audit["uniform",("NONE",0)], (0,-1,1,"UNRESOLVED"))
         self.assertEqual(audit["uniform","P1"], (0,0,0,"EQUIVALENT"))
 
+    def test_contrast_bias_takes_the_cells_away(self):
+        data, keys, per = rows(per=2, all=200)
+        for _, row in data:
+            for a in row:
+                row[a].update(targets=10, final_targets=19)
+            row["FULL",0].update(cells=240, targets=12, final_targets=21)
+        audit = hs.calibration_equivalence(data, keys, [], bootstrap_seed=5, per_stratum=per)
+        self.assertTrue(all(v == (0, 0, 0, "EQUIVALENT") for v in audit.values()), audit)
+
+    def test_a_bias_exactly_on_the_margin_is_not_equivalent(self):
+        data, keys, per = rows(per=2, all=195)
+        for _, row in data:
+            for a in row:
+                row[a].update(targets=10, final_targets=19)
+        audit = hs.calibration_equivalence(data, keys, [], bootstrap_seed=5, per_stratum=per)
+        self.assertEqual(audit["uniform",("NONE",0)], (.25, .25, .25, "NON_EQUIVALENT"))
+
+    def test_family_and_bootstrap_seeds(self):
+        data, keys, per = rows(per=2, all=200)
+        with patch.object(hs, "ceil", wraps=hs.ceil) as rank, patch.object(hs, "Random", wraps=hs.Random) as rng:
+            hs.judge_coverage(data, keys, [], bootstrap_seed=5, per_stratum=per)
+        self.assertEqual([call.args for call in rng.call_args_list], [(5,), (6,)])
+        lowest = {round(call.args[0], 6) for call in rank.call_args_list if call.args[0] < 1000}
+        self.assertEqual(lowest, {round(100000*.05/12, 6), round(100000*.01/44, 6)})  # six contrasts; 22 intervals, two sides
+
     def test_invalid_pilot(self):
         good = pilot_rows(lambda s: [100,100,100,100,100])
         for bad in (good[:-1], good[:-1]+good[:1]):
