@@ -1,0 +1,96 @@
+ok      a correct file passes every gate
+ok      refused: a row is missing
+ok      refused: a row appears twice
+ok      refused: a row twice, another missing
+ok      refused: a seed from outside
+ok      refused: a whole seed too many
+ok      refused: an unknown arm
+ok      refused: more finds than cells
+ok      refused: negative finds
+ok      refused: finds with a fraction
+ok      refused: finds as nan
+ok      refused: empty field
+ok      refused: leading zero
+ok      refused: expected as inf
+ok      refused: more expected than cells
+ok      refused: more lost than sent
+ok      refused: something arrives at total loss
+ok      refused: something lost at no loss
+ok      refused: a report missing at no loss
+ok      refused: an own arm learned from others
+ok      refused: a shared arm learned too little
+ok      refused: too many stored numbers
+ok      refused: too much work
+ok      refused: own and shared differ without messages: all-learned
+ok      refused: own and shared differ without messages: all-near
+ok      refused: own and shared differ without messages: all-near-8-3
+ok      refused: own and shared differ without messages: own-told-16
+ok      refused: more heard than delivered to seven
+ok      refused: no counted work claimed
+ok      refused: one operation below the least possible
+ok      refused: nothing expected on a visited map
+ok      refused: more expected than the best kind pays
+ok      refused: same path but other finds without messages
+ok      refused: path beyond 64 bits
+ok      refused: walk beyond 64 bits
+ok      refused: the blind arm did counted work
+ok      refused: the blind arm learned outcomes, everywhere alike
+ok      refused: the blind arm walks elsewhere, all counts the same
+ok      refused: told borders matter where there are none
+ok      refused: the blind arm depends on the borders
+ok      interval of 0 to 9 worked out by hand: 4.5 -+ 3.016
+ok      pairs are matched by seed, not by order
+ok      nearness +9, learned +0: YES, by a useful amount: a shared memory beats the best sing
+ok      nearness +0, learned +9: YES, by a useful amount: a shared memory beats the best sing
+ok      nearness +2.5, learned +0: YES, but by less than the useful amount of 5 finds
+ok      nearness +0, learned +2.5: YES, but by less than the useful amount of 5 finds
+ok      nearness +5, learned +0: YES, but whether it reaches the useful amount of 5 finds is 
+ok      nearness +0, learned +0: NO useful advantage: neither shared memory is shown to be be
+ok      nearness -3, learned -3: NO: sharing outcomes does harm
+ok      nearness -3, learned +0: NO useful advantage: neither shared memory is shown to be be
+ok      nearness +3, learned +3 {'noise': 40.0, 'extra': {'all-told': 60, ('single', '0', 'all-one'): 60}}: NOT SETTLED: the intervals hold both nothing and a useful am
+ok      nearness +9, learned +9 {'extra': {'all-told': 0}}: NO VERDICT: a control failed, so the study could not have se
+ok      nearness +0, learned +0 {'extra': {('single', '0', 'all-one'): 0}}: NO VERDICT: a control failed, so the study could not have se
+ok      effects in other cells do not change the answer
+ok      command --development 1000 3 good.csv gives 0
+ok      command --development 1000 3 bad.csv gives 2
+ok      command --development 1000 4 good.csv gives 2
+ok      command --development 1000 3 good.csv good.csv gives 2
+ok      command --registered good.csv gives 2
+ok      command --development 73400000 3 good.csv gives 4
+ok      command good.csv gives 2
+ok      command (empty) gives 2
+noticed statistics.stdev(d) / math.sqrt(len(d))  ->  statistics.stdev(d) / len(d)   [interval of 0 to 9 worked out by hand: 4.5 -+ 3.016]
+noticed Z * statistics.stdev  ->  10 * statistics.stdev   [interval of 0 to 9 worked out by hand: 4.5 -+ 3.016]
+noticed m, m - h, m + h  ->  m, m, m   [interval of 0 to 9 worked out by hand: 4.5 -+ 3.016]
+noticed d = [x[s] - y[s] for s in sorted(x)]  ->  d = [y[s] - x[s] for s in sorted(x)]   [interval of 0 to 9 worked out by hand: 4.5 -+ 3.016]
+noticed d = [x[s] - y[s] for s in sorted(x)]  ->  d = [a - b for a, b in zip(sorted(x.values(), reverse=True), y.values(   [pairs are matched by seed, not by order]
+noticed if max(lows) > USEFUL  ->  if min(lows) > USEFUL   [nearness +9, learned +0: YES, but whether it reaches the use]
+noticed if max(lows) > 0  ->  if min(lows) > 0   [nearness +2.5, learned +0: NO useful advantage: neither shar]
+noticed max(highs) < USEFUL else  ->  min(highs) < USEFUL else   [nearness +5, learned +0: YES, but by less than the useful am]
+noticed if max(highs) < 0  ->  if min(highs) < 0   [nearness -3, learned +0: NO: sharing outcomes does harm]
+noticed if max(highs) < USEFUL: return 'NO  ->  if True: return 'NO   [nearness +3, learned +3 {'noise': 40.0, 'extra': {'all-told']
+noticed if wrong: return 'INVALID  ->  if False: return 'INVALID   ['K1']
+noticed results['K1'][3] != 'SUPPORTED' or  ->  (removed)   [nearness +9, learned +9 {'extra': {'all-told': 0}}: YES, by ]
+noticed or results['K2'][3] != 'SUPPORTED'  ->  (removed)   [nearness +0, learned +0 {'extra': {('single', '0', 'all-one']
+noticed USEFUL, TOUCH_LIMIT, WALKERS, STEPS = 3.15, 5.0  ->  USEFUL, TOUCH_LIMIT, WALKERS, STEPS = 3.15, 1.0   [nearness +2.5, learned +0: YES, but whether it reaches the u]
+noticed 'hidden', '30', 'all-near', 'own-near', 'above', 0)  ->  'hidden', '0', 'all-near', 'own-near', 'above', 0)   [effects in other cells do not change the answer]
+noticed 'hidden', '30', 'all-learned', 'own-near', 'above', 0)  ->  'guess', '30', 'all-learned', 'own-near', 'above', 0)   [effects in other cells do not change the answer]
+noticed or heard > (WALKERS - 1) * (sent - lost)  ->  (removed)   [refused: more heard than delivered to seven]
+noticed not .02 * unique - 1e-6 <= expected <=  ->  not expected <=   [refused: nothing expected on a visited map]
+noticed <= .55 * unique + 1e-6  ->  <= unique   [refused: more expected than the best kind pays]
+noticed or path >= 2**64 or  ->  or   [refused: path beyond 64 bits]
+noticed or walk >= 2**64  ->  (removed)   [refused: walk beyond 64 bits]
+noticed not minimum <= touched <= TOUCH_LIMIT  ->  touched > TOUCH_LIMIT   [refused: no counted work claimed]
+noticed 96 if arm.endswith('learned') else 2  ->  2   [refused: one operation below the least possible]
+noticed or (arm == 'blind' and touched != 0)  ->  (removed)   [refused: the blind arm did counted work]
+noticed 0 if arm == 'blind' else sent +  ->  learned if arm == 'blind' else sent +   [refused: the blind arm learned outcomes, everywhere alike]
+noticed part=range(9)  ->  part=(5,)   [refused: same path but other finds without messages]
+noticed (1, 2, 3, 4, 7, 8))  ->  (1, 2, 3, 4, 7))   [refused: the blind arm walks elsewhere, all counts the same]
+noticed , ('own-near-16-2', 'all-near')  ->  (removed)   [refused: own and shared differ without messages: all-near]
+noticed , ('own-near', 'all-near-8-3')  ->  (removed)   [refused: own and shared differ without messages: all-near-8-]
+noticed , ('own-told-16', 'all-told')  ->  (removed)   [refused: own and shared differ without messages: own-told-16]
+noticed if set(cell) != wanted:  ->  if not set(cell) >= wanted:   [refused: a whole seed too many]
+noticed if seed in cell:  ->  if False:   [refused: a row appears twice]
+noticed low > bound else 'REFUTED' if high < bound  ->  high > bound else 'REFUTED' if high < bound   [nearness +0, learned +0 {'extra': {('single', '0', 'all-one']
+0 tests failed, an unbroken copy passes, 33 of 33 planted scorer faults noticed
