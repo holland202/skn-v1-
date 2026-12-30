@@ -1,0 +1,91 @@
+--- a/score7.py
++++ b/score7.py
+@@ -21,7 +21,7 @@
+  c('P2', 'sharing outcomes with learned borders beats the best single memory', 'hidden', '30', 'all-learned', 'own-near', 'above', 0),
+  c('K1', 'control: with the true borders told, sharing wins by a useful amount', 'hidden', '30', 'all-told', 'own-near', 'above', USEFUL),
+  c('K2', 'control: with one region for the whole map, one shared map wins', 'single', '0', 'all-one', 'own-near', 'above', 0),
+- c('S1', 'messages about where, without what, against silence', 'hidden', '30', 'own-near', 'own-plain', 'above', USEFUL, '100'),
++ c('S1', 'messages about where, without what, against silence', 'hidden', '30', 'own-near', 'own-near', 'above', USEFUL, '100'),
+  c('S2', 'remembering outcomes at all, against remembering places only', 'hidden', '30', 'own-near', 'blind', 'above', USEFUL),
+  c('S3', 'one shared map for everything loses to the single memory', 'hidden', '30', 'all-one', 'own-near', 'below', 0),
+  c('S4', 'fixed borders in the wrong place lose to the single memory', 'hidden', '30', 'all-fixed', 'own-near', 'below', 0),
+@@ -53,7 +53,7 @@
+ 
+ def gates(rows, seeds):
+     """Reads the rows once. Returns (number of rows, list of what is wrong, table, use). Anything wrong makes the run INVALID.
+-    table[borders, condition, arm][seed] = (finds, unique, sent, lost, heard, path); use[arm] = sums of missions, outcomes learned, numbers touched."""
++    table[borders, condition, arm][seed] = (finds, unique, sent, lost, heard, path, expected, learned); use[arm] = sums of missions, outcomes learned, numbers touched."""
+     wrong, seeds, count = [], list(seeds), 0
+     table = {(b, q, a): {} for b in CELLS for q in CELLS[b] for a in ARMS}; use = {a: [0, 0, 0] for a in ARMS}
+     def bad(text, r=None):
+@@ -66,17 +66,29 @@
+         if cell is None: bad('row is not in the plan', r); continue
+         seed, finds, unique, sent, lost, heard, learned, numbers, touched, path = (int(r[k]) for k in WHOLE)
+         if seed in cell: bad('row appears twice', r)
+-        cell[seed] = finds, unique, sent, lost, heard, path
++        expected = float(r['expected'])
++        cell[seed] = finds, unique, sent, lost, heard, path, expected, learned
+         for i, v in enumerate((1, learned, touched)): use[arm][i] += v
+-        if not finds <= unique <= sent <= STEPS or lost > sent or not float(r['expected']) <= unique: bad('counts do not fit together', r)
++        # Expected discoveries sum probabilities for unique first visits (0.02..0.55).
++        # Tolerance covers decimal serialization; it cannot hide a whole visit.
++        if (not finds <= unique <= sent <= STEPS or lost > sent
++            or heard > (WALKERS - 1) * (sent - lost)
++            or not .02 * unique - 1e-6 <= expected <= .55 * unique + 1e-6
++            or path >= 2**64): bad('counts do not fit together', r)
+         if learned != sent + (heard if arm in ALL else 0): bad('learned from a wrong number of outcomes', r)
+-        if numbers != NUMBERS[arm] or touched > TOUCH_LIMIT: bad('outside the budget', r)
++        # This is the original counter-operation proxy, NOT hardware reads/writes.
++        # Every walker fades its complete table at every tick. Each nonblind
++        # update adds at least the fixed operation count in Memory::learn.
++        per_update = 0 if arm == 'blind' else 96 if arm.endswith('learned') else 2
++        minimum = NUMBERS[arm] * STEPS + per_update * learned
++        if numbers != NUMBERS[arm] or not minimum <= touched <= TOUCH_LIMIT or (arm == 'blind' and touched != 0):
++            bad('outside the budget or below the mandatory counter work', r)
+         if condition == '100' and (lost != sent or heard): bad('something arrived at total loss', r)
+         if condition == '0' and (lost or sent + heard != WALKERS * unique): bad('something is missing at no loss', r)
+     wanted = set(seeds)
+     for key, cell in table.items():
+         if set(cell) != wanted: bad('%s: %d seeds missing, %d not asked for' % (' '.join(key), len(wanted - set(cell)), len(set(cell) - wanted)))
+-    def same(a, b, what, part=slice(5, 6)):
++    def same(a, b, what, part=slice(None)):
+         for s in seeds:
+             x, y = table[a].get(s), table[b].get(s)
+             if x and y and x[part] != y[part]: bad('%s, seed %d' % (what, s)); return
+--- a/test_score7.py
++++ b/test_score7.py
+@@ -15,7 +15,7 @@
+                     base = 'all-one' if b == 'single' and a == 'all-told' else {'own-plain': 'all-one', 'own-fixed': 'all-fixed', 'own-learned': 'all-learned'}.get(a, a) if q == '100' else a
+                     if base not in twin: twin[base] = max(0, round(280 + hard + effect.get((b, q, base), effect.get(base, 0)) + rng.gauss(0, noise)))
+                     sent = 1000; lost = {'0': 0, '30': 300, 'burst30': 310, '60': 600, '90': 900, '100': 1000}[q]; heard = 7 * 1000 if q == '0' else 7 * (1000 - lost)
+-                    rows.append(dict(zip(score7.HEADER, map(str, (b, q, a, s, twin[base], 250.5, 1000, sent, lost, heard, sent + (heard if a in score7.ALL else 0), score7.NUMBERS[a], 1000, twin[base] + 10**6)))))
++                    rows.append(dict(zip(score7.HEADER, map(str, (b, q, a, s, twin[base], 250.5, 1000, sent, lost, heard, sent + (heard if a in score7.ALL else 0), score7.NUMBERS[a], score7.NUMBERS[a] * score7.STEPS + (0 if a == 'blind' else 96 if a.endswith('learned') else 2) * (sent + (heard if a in score7.ALL else 0)), twin[base] + 10**6)))))
+     return rows
+ REAL = {'all-told': 13, ('single', '0', 'all-one'): 7, ('hidden', '100', 'all-one'): -20, 'blind': -25}
+ def answer(near, learned, n=400, noise=6.0, extra=None, scorer=score7):
+--- a/run7.sh
++++ b/run7.sh
+@@ -22,6 +22,8 @@
+ pids=; for part in 0 1 2 3 4 5 6 7; do "$work/search7" $first $count $part 8 $flag > "$out/part$part.csv" & pids="$pids $!"; done
+ for pid in $pids; do wait "$pid" || { echo "a part failed: the run is INVALID and stays as it is"; exit 5; }; done
+ for part in 0 1 2 3 4 5 6 7; do gzip -9n "$out/part$part.csv"; done
+-python3 score7.py $label "$out"/part?.csv.gz > "$out/results.txt" || true
++status=0
++python3 score7.py $label "$out"/part?.csv.gz > "$out/results.txt" || status=$?
+ (cd "$out" && sha256sum machine.txt part?.csv.gz results.txt > SHA256SUMS)
+ cat "$out/results.txt"
++exit "$status"
+--- a/reference7.py
++++ b/reference7.py
+@@ -31,7 +31,11 @@
+             j = self.pick(last + 1); items[last], items[j] = items[j], items[last]
+         return items
+ 
++def development(seed):
++    return type(seed) is int and (72500000 <= seed < 72500512 or 72600000 <= seed < 72600256)
++
+ def make_world(seed, borders):
++    if not development(seed): raise ValueError('reference restricted to published development seeds')
+     s = Stream(seed); rates = s.shuffled([.55, .25, .10, .02]); kind, lottery = {}, {}
+     cells = [(x, y) for y in range(SIDE) for x in range(SIDE)]
+     for c in cells:
