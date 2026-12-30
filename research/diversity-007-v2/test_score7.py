@@ -27,7 +27,7 @@ def answer(near, learned, n=400, noise=6.0, extra=None, scorer=score7):
 
 CASES = [  # what is true in the made-up data, and the only acceptable start of the answer
  ((9, 0), {}, 'YES, by a useful amount'), ((0, 9), {}, 'YES, by a useful amount'), ((2.5, 0), {}, 'YES, but by less'), ((0, 2.5), {}, 'YES, but by less'),
- ((5, 0), {}, 'YES, but whether'), ((0, 0), {}, 'NO useful advantage'), ((-3, -3), {}, 'NO: sharing outcomes does harm'), ((-3, 0), {}, 'NO useful advantage'),
+ ((5, 0), {}, 'YES, but whether'), ((0, 0), {}, 'NO useful advantage'), ((-3, -3), {}, 'NO: both tested shared packages underperform'), ((-3, 0), {}, 'NO useful advantage'),
  ((3, 3), {'noise': 40.0, 'extra': {'all-told': 60, ('single', '0', 'all-one'): 60}}, 'NOT SETTLED'), ((9, 9), {'extra': {'all-told': 0}}, 'NO VERDICT'), ((0, 0), {'extra': {('single', '0', 'all-one'): 0}}, 'NO VERDICT')]
 
 def broken(rows):
@@ -62,6 +62,11 @@ def broken(rows):
     yield edit('own and shared differ without messages: all-near', lambda r: put(r, dict(condition='100', arm='all-near'), path='1'))
     yield edit('own and shared differ without messages: all-near-8-3', lambda r: put(r, dict(condition='100', arm='all-near-8-3'), path='1'))
     yield edit('own and shared differ without messages: own-told-16', lambda r: put(r, dict(condition='100', arm='own-told-16'), path='1'))
+    # Two faults found in the v2 review; each stays within the work bounds.
+    def one_extra_work(r, **want):
+        x = first(r, **want); x['touched'] = str(int(x['touched']) + 1)
+    yield edit('matched arms differ by one operation without messages', lambda r: one_extra_work(r, borders='hidden', condition='100', arm='all-near'))
+    yield edit('single-region control has one excess operation beyond fixed overhead', lambda r: one_extra_work(r, borders='single', condition='30', arm='all-told'))
     # found by ChatGPT's review of 30 December 2026 (skn-v1- pull request 25)
     yield edit('more heard than delivered to seven', lambda r: put(r, dict(condition='30', arm='all-near'), heard='4901', learned='5901', touched='1000000'))
     yield edit('no counted work claimed', lambda r: put(r, dict(condition='30', arm='all-near'), touched='0'))
@@ -86,7 +91,7 @@ SCORER_FAULTS = [  # old text, new text; each must change one of the answers abo
  ("'hidden', '30', 'all-near', 'own-near', 'above', 0)", "'hidden', '0', 'all-near', 'own-near', 'above', 0)"), ("'hidden', '30', 'all-learned', 'own-near', 'above', 0)", "'guess', '30', 'all-learned', 'own-near', 'above', 0)"),
  ("            or heard > (WALKERS - 1) * (sent - lost)\n", ""), ("not .02 * unique - 1e-6 <= expected <=", "not expected <="), ("<= .55 * unique + 1e-6", "<= unique"), ("            or path >= 2**64 or", "            or"), (" or walk >= 2**64", ""),
  ("not minimum <= touched <= TOUCH_LIMIT", "touched > TOUCH_LIMIT"), ("96 if arm.endswith('learned') else 2", "2"), (" or (arm == 'blind' and touched != 0)", ""), ("0 if arm == 'blind' else sent +", "learned if arm == 'blind' else sent +"),
- ("part=range(9)", "part=(5,)"), ("(1, 2, 3, 4, 7, 8))", "(1, 2, 3, 4, 7))"), (", ('own-near-16-2', 'all-near')", ""), (", ('own-near', 'all-near-8-3')", ""), (", ('own-told-16', 'all-told')", ""),
+ ("part=range(10)", "part=(5,)"), ("part=range(10)", "part=range(9)"), ("if x and y and y[9] - x[9] != overhead:", "if False:"), ("(1, 2, 3, 4, 7, 8))", "(1, 2, 3, 4, 7))"), (", ('own-near-16-2', 'all-near')", ""), (", ('own-near', 'all-near-8-3')", ""), (", ('own-told-16', 'all-told')", ""),
  ("if set(cell) != wanted:", "if not set(cell) >= wanted:"), ("if seed in cell:", "if False:"), ("low > bound else 'REFUTED' if high < bound", "high > bound else 'REFUTED' if high < bound")]
 
 class Noticed(Exception): pass
@@ -100,6 +105,10 @@ def run_all(scorer, loud=False, stop=False):
     rows = made_up(6, REAL); check(not scorer.gates(rows, range(1000, 1006))[1], 'a correct file passes every gate')
     for name, r in broken(rows):
         n, wrong, results, _, text = scorer.score(r, range(1000, 1006)); check(wrong and not results and text.startswith('INVALID'), 'refused: ' + name)
+        if name == 'matched arms differ by one operation without messages':
+            check(len(wrong) == 1 and wrong[0].startswith('without messages'), 'isolated matched-arm work gate')
+        if name == 'single-region control has one excess operation beyond fixed overhead':
+            check(len(wrong) == 1 and wrong[0].startswith('single-region control work'), 'isolated fixed-overhead gate')
     x = {s: s for s in range(10)}; y = {s: 0 for s in range(10)}; m, low, high = scorer.interval(x, y)
     check(abs(m - 4.5) < 1e-12 and abs(low - (4.5 - 3.15 * (55 / 6) ** .5 / 10 ** .5)) < 1e-9 and abs(high + low - 9) < 1e-9, 'interval of 0 to 9 worked out by hand: 4.5 -+ 3.016')
     flipped = dict(reversed(list(x.items()))); check(scorer.interval(flipped, x) == (0, 0, 0), 'pairs are matched by seed, not by order')

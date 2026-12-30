@@ -56,7 +56,7 @@ def read(paths):
 
 def gates(rows, seeds):
     """Reads the rows once. Returns (number of rows, list of what is wrong, table, use). Anything wrong makes the run INVALID.
-    table[borders, condition, arm][seed] = (finds, unique, sent, lost, heard, path, expected, learned, walk); use[arm] = sums of missions, outcomes learned, numbers touched."""
+    table[borders, condition, arm][seed] = (finds, unique, sent, lost, heard, path, expected, learned, walk, touched); use[arm] = sums of missions, outcomes learned, numbers touched."""
     wrong, seeds, count = [], list(seeds), 0
     table = {(b, q, a): {} for b in CELLS for q in CELLS[b] for a in ARMS}; use = {a: [0, 0, 0] for a in ARMS}
     def bad(text, r=None):
@@ -70,7 +70,7 @@ def gates(rows, seeds):
         seed, finds, unique, sent, lost, heard, learned, numbers, touched, path, walk = (int(r[k]) for k in WHOLE)
         if seed in cell: bad('row appears twice', r)
         expected = float(r['expected'])
-        cell[seed] = finds, unique, sent, lost, heard, path, expected, learned, walk
+        cell[seed] = finds, unique, sent, lost, heard, path, expected, learned, walk, touched
         for i, v in enumerate((1, learned, touched)): use[arm][i] += v
         # Expected discoveries sum probabilities for unique first visits (0.02..0.55).
         # Tolerance covers decimal serialization; it cannot hide a whole visit.
@@ -91,7 +91,7 @@ def gates(rows, seeds):
     wanted = set(seeds)
     for key, cell in table.items():
         if set(cell) != wanted: bad('%s: %d seeds missing, %d not asked for' % (' '.join(key), len(wanted - set(cell)), len(set(cell) - wanted)))
-    def same(a, b, what, part=range(9)):  # part: which entries of the row must agree
+    def same(a, b, what, part=range(10)):  # part: which entries of the row must agree
         for s in seeds:
             x, y = table[a].get(s), table[b].get(s)
             if x and y and any(x[k] != y[k] for k in part): bad('%s, seed %d' % (what, s)); return
@@ -99,7 +99,17 @@ def gates(rows, seeds):
         for a, t in (('own-plain', 'all-one'), ('own-fixed', 'all-fixed'), ('own-learned', 'all-learned'), ('own-near-16-2', 'all-near'), ('own-near', 'all-near-8-3'), ('own-told-16', 'all-told')):
             same((b, '100', a), (b, '100', t), 'without messages %s and %s should be one searcher, %s' % (a, t, b))
         if b != 'hidden' and '30' in CELLS[b]: same(('hidden', '30', 'blind'), (b, '30', 'blind'), 'the blind arm moved differently under other borders', (1, 2, 3, 4, 7, 8))
-    for q in CELLS['single']: same(('single', q, 'all-one'), ('single', q, 'all-told'), 'told borders changed something in a world without borders')
+    # In a one-region world both arms make the same decisions; all-told
+    # allocates 24 extra counters per walker, each faded at each tick.
+    overhead = (NUMBERS['all-told'] - NUMBERS['all-one']) * STEPS
+    for q in CELLS['single']:
+        a, b = ('single', q, 'all-one'), ('single', q, 'all-told')
+        same(a, b, 'told borders changed something in a world without borders', range(9))
+        for s in seeds:
+            x, y = table[a].get(s), table[b].get(s)
+            if x and y and y[9] - x[9] != overhead:
+                bad('single-region control work differs from fixed counter overhead, seed %d' % s)
+                break
     return count, wrong, table, use
 
 def interval(x, y):
@@ -114,11 +124,11 @@ def outcome(low, high, kind, bound):
 
 def verdict(results, wrong):
     if wrong: return 'INVALID: a gate failed, so there is no result'
-    if results['K1'][3] != 'SUPPORTED' or results['K2'][3] != 'SUPPORTED': return 'NO VERDICT: a control failed, so the study could not have seen an advantage that is known to be there'
+    if results['K1'][3] != 'SUPPORTED' or results['K2'][3] != 'SUPPORTED': return 'NO VERDICT: a control failed, so the expected positive-control effect was not established'
     lows, highs = [results[p][1] for p in ('P1', 'P2')], [results[p][2] for p in ('P1', 'P2')]
     if max(lows) > USEFUL: return 'YES, by a useful amount: a shared memory beats the best single one tried here by more than %g finds, with hidden borders and 30%% loss' % USEFUL
     if max(lows) > 0: return 'YES, but by less than the useful amount of %g finds' % USEFUL if max(highs) < USEFUL else 'YES, but whether it reaches the useful amount of %g finds is not settled' % USEFUL
-    if max(highs) < 0: return 'NO: sharing outcomes does harm'
+    if max(highs) < 0: return 'NO: both tested shared packages underperform'
     if max(highs) < USEFUL: return 'NO useful advantage: neither shared memory is shown to be better, and %g finds or more is ruled out for both' % USEFUL
     return 'NOT SETTLED: the intervals hold both nothing and a useful amount'
 
@@ -134,6 +144,13 @@ def report(rows, seeds, label=''):
     say = lambda s='': out.append((label + s).rstrip())
     say('SKN-DIVERSITY-007, %d seeds, %d rows, intervals of %.2f standard errors' % (len(seeds), count, Z)); say()
     say('ANSWER: ' + text); say()
+    if not wrong:
+        say('Primary comparisons test packages at their chosen settings; matched outcome-sharing contrasts S7, S20, S21 and S22 are reported separately.')
+        if results['P1'][3] != results['S20'][3]:
+            say('P1 and S20 have different verdicts; this does not establish that settings alone caused the difference.')
+        if 'all-learned' in ALL and results['P2'][1] > 0 and results['P1'][1] <= 0:
+            say('Only the learned package has a strictly positive lower bound; its development workload was 28% higher than own-near.')
+        say()
     if wrong:
         for w in wrong: say('gate: ' + w)
         return '\n'.join(out) + '\n', 2

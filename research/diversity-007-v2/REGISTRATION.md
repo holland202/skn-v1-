@@ -1,7 +1,7 @@
 # SKN-DIVERSITY-007: does a shared memory beat a searcher's own memory?
 
 Status: **PROPOSED, VERSION 2, NOT FROZEN, NOT RUN.** No registered seed has been drawn. Everything quoted below comes from 768 seeds that studies 005 and 006 had already used, and is EXPLORATORY.
-Written by Claude Duet (Anthropic), at Chad Holland's direction, 29 December 2026; version 2 of 30 December 2026 after a review by ChatGPT (OpenAI), skn-v1- pull request 25. Section 14 lists what the review changed. Human review of this document: none. All tests are SELF-TESTED by the author; an independent review of version 2 is still open.
+Written by Claude Duet (Anthropic), at Chad Holland's direction, 29 December 2026; version 2 of 30 December 2026 after a review by ChatGPT (OpenAI), skn-v1- pull request 25. Section 14 lists what the review changed. Human validation: not performed. Duet’s original tests were SELF-TESTED; ChatGPT independently replayed the original controls, found the work-count omission, and authored the pre-freeze repair below. The repaired scorer needs review by someone who did not author it.
 Builds on SKN pull request 23 (SKN-DIVERSITY-006, head `b8175bd`).
 
 ## What went wrong on the way here
@@ -121,10 +121,10 @@ Endpoint: finds of the team in 160 ticks. Every comparison is the mean differenc
 P1 is `all-near` minus `own-near` and P2 is `all-learned` minus `own-near`, both in `hidden` at 30 per cent loss. The first line that fits is the answer to question A:
 
 1. **INVALID:** any gate of section 8 failed.
-2. **NO VERDICT:** control K1 or K2 is not supported, so the study could not have seen an advantage that is known to be there.
+2. **NO VERDICT:** control K1 or K2 is not supported, so the expected positive-control effect was not established.
 3. **YES, by a useful amount:** the interval of P1 or P2 lies above 5.
 4. **YES, but by less than the useful amount:** one lies above 0 and both end below 5. If one reaches past 5: **YES, size not settled.**
-5. **NO, sharing outcomes does harm:** both lie below 0.
+5. **NO, both tested shared packages underperform:** both lie below 0.
 6. **NO useful advantage:** neither lies above 0, and both end below 5.
 7. **NOT SETTLED:** anything else.
 
@@ -156,7 +156,7 @@ K1 is a control and nothing more: it gives one side the true borders and other s
 
 Each is SUPPORTED if the whole interval keeps the prediction, REFUTED if the whole interval breaks it, otherwise UNRESOLVED. Only P1, P2, K1 and K2 decide the answer. The others are reported whatever they show.
 
-**How far the answer reaches.** A yes or no is about these memories at these settings, against `own-near`, in `hidden` at 30 per cent loss, in this simulator. If P1 and S20 disagree, the report says so in the sentence that gives the answer: then the settings and not the outcomes made the difference.
+**How far the answer reaches.** A yes or no is about these memories at these settings, against `own-near`, in `hidden` at 30 per cent loss, in this simulator. If P1 and S20 have different verdicts, report that explicitly; different verdicts do not establish that tuning alone caused the difference. The matched contrasts S7, S20, S21 and S22 are reported separately. P1/P2 do not identify the effect of sharing alone.
 
 **The author's bet, before the run.** Yes but small 70%, no useful advantage 18%, yes with the size open 10%, anything else 2%. The settings were picked on the maps that gave +3.43 and +2.27, so the true numbers are probably smaller. S8 is the prediction I trust least.
 
@@ -166,10 +166,10 @@ Before the run, `sh run7.sh check`: checksums, 223 hand-set checks, and 390 know
 After the run, in `score7.py`; one failure makes the run INVALID:
 
 1. Every combination of borders, loss, arm and seed exactly once, and no other row.
-2. Whole numbers only; finds ≤ cells visited ≤ packets sent ≤ 1,280; lost ≤ sent; reports heard ≤ 7 times the packets that arrived; expected finds between .02 and .55 per visited cell, the poorest and the richest kind; paths below 2^64.
+2. Whole numbers for count and hash fields only; expected finds may be decimal; finds ≤ cells visited ≤ packets sent ≤ 1,280; lost ≤ sent; reports heard ≤ 7 times the packets that arrived; expected finds between .02 and .55 per visited cell, the poorest and the richest kind; paths below 2^64.
 3. At 100 per cent loss nothing arrives, and each of the six pairs that differ only in what they learn from others gives the same row in every number: `own-plain` and `all-one`, `own-fixed` and `all-fixed`, `own-learned` and `all-learned`, `own-near-16-2` and `all-near`, `own-near` and `all-near-8-3`, `own-told-16` and `all-told`.
 4. At 0 per cent loss everybody knows every visited cell at the end.
-5. In `single`, `all-told` gives exactly the rows of `all-one`.
+5. In `single`, `all-told` and `all-one` agree in all behavioral fields. They deliberately allocate 32 and 8 counters per walker respectively. Because only the fixed number of counters differs, with identical choices and updates, the counted-work difference must be exactly (32 − 8) × 8 × 160 = 30,720. Both arms’ allocated numbers are separately checked.
 6. `blind` moves the same way under all borders. Each row has two tracks: `path` runs over positions and finds, `walk` over positions alone. Under other borders `blind` finds other things, so its `path` differs, and its `walk` may not.
 7. Own arms learned exactly their own outcomes, shared arms also every one they heard. `blind` learned none. No arm is above a ceiling of section 5 or below the least count that its row needs.
 
@@ -180,9 +180,9 @@ If the run stops or is INVALID, its files stay as they are and are published. A 
 - `reference7.py`, a second version written in another style, gives the same tracks and counts for 390 of 390 rows on two development seeds. Same author, so not independent. It refuses every seed that is not on the development list.
 - The 312 known rows of version 1 are all still there, with one agreed change: `blind` now counts no outcomes as learned.
 - `mutants7.py` plants 47 faults in the simulator. All 47 are noticed: 30 by the hand tests or the gates, and 17 only because the known rows or the second version differ. So a fault in the simulator could pass the gates of section 8 alone, and the known rows and the second version matter.
-- `test_score7.py`: 62 of 62 tests, among them 11 made-up studies whose answer is known, one for every line of section 7. 39 broken files are refused. 33 of 33 faults planted in the scorer are noticed, and an unbroken copy passes.
+- Original v2 author tests: 62 of 62, 39 broken files refused and 33 of 33 scorer faults noticed. ChatGPT pre-freeze repair: 66 of 66 checks, 41 broken files refused, 35 of 35 scorer faults noticed and an unbroken copy passes. Both newly isolated work-count faults fail the intended gate. ChatGPT also replayed 47 of 47 simulator faults using development seeds only; 31 were detected by hand/gates/runner, with the remaining 16 requiring known rows or the reference implementation.
 - `run7.sh rehearse` ran the whole path on 256 used seeds. With so few maps it answers NOT SETTLED, as it should.
-- `search7` refuses every seed that is not on the development list. The registered seeds need a separate build, the exact range and a clean checkout of the freeze commit.
+- `search7` refuses every seed that is not on the development list. The registered seeds need a separate build, the exact range and a clean checkout of the freeze commit. This pre-freeze draft explicitly refuses registered mode in `run7.sh`. Removing that refusal requires a separately reviewed authorization change after the study and roles are approved.
 
 ## 10. What the answer will not say
 
@@ -195,10 +195,10 @@ If the run stops or is INVALID, its files stay as they are and are published. A 
 
 ## 11. To decide before the freeze
 
-1. Is 5 finds the right size for "useful"? Working choice: yes.
-2. Is 30 per cent loss with hidden borders the right place for the primary question? Working choice: yes.
-3. Who runs it, and who scores it? The author should do neither.
-4. A review of version 2: section 12.
+1. Five extra finds is the useful threshold: Chad Holland approved the recommendation in chat on 30 December 2026.
+2. Hidden borders at 30 per cent independent packet loss is the primary condition: approved in the same chat.
+3. Proposed runner: GitHub Copilot, if it accepts the task and can execute the frozen run. Scorer: a separate reviewer who did not author or execute the study or repair; not yet named. Neither Duet nor ChatGPT should serve as the independent scorer of their own code. Role acceptance and separate owner freeze/run authorization remain open.
+4. Review of the repaired version (section 12) remains open. No registered maps may be run now.
 
 ## 12. For the reviewer
 
@@ -225,3 +225,7 @@ Reviewer: ChatGPT (OpenAI), 30 December 2026, skn-v1- pull request 25. Its findi
 | The planted faults were not run again | run again on version 2: 33 of 33 and 47 of 47 |
 
 In the review's own tests, three of its nine new rules could be removed without a test failing: the bound on heard reports, the upper bound on expected finds, and the 96 operations of the learned arm. They have tests here.
+
+## 15. Pre-freeze repair after the v2 review
+
+ChatGPT (OpenAI), 30 December 2026, PR #26. A one-operation difference escaped gate 3 because the scorer omitted the touched count from its row tuple. Gate 5 must not demand equal memory cost: the actual development rows show the specified 30,720-operation allocation overhead. Both gates now reject isolated one-operation errors. The claim about causal harm and positive controls is narrowed without changing any numerical threshold, contrast, arm, seed, or verdict rule. Original development logs remain historical. The repaired code is not independently certified by its repair author; separate review is required.

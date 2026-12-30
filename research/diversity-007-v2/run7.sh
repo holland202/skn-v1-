@@ -3,6 +3,12 @@
 #                     sh run7.sh rehearse    the whole path of the real run on 256 development seeds
 #                     sh run7.sh registered FREEZE_COMMIT    the real run, once, after the freeze and the owner's go-ahead
 set -eu
+# This branch is a pre-freeze draft. A separately reviewed authorization
+# change is required before registered mode can be enabled.
+if [ "${1:-check}" = registered ]; then
+    echo "refused: pre-freeze draft; registered mode not authorized"
+    exit 4
+fi
 cd "$(dirname "$0")"
 sha256sum -c SHA256SUMS --quiet
 CXX=${CXX:-g++}; work=$(mktemp -d); trap 'rm -rf "$work"' EXIT
