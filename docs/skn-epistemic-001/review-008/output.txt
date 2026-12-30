@@ -1,0 +1,6 @@
+META-01 (-2, -1, 1, 2) rotation True adjacency True
+META-01 (-2, -1, 1, 3) rotation True adjacency False
+META-02 20 complement True wrap True
+META-02 19 complement True wrap False
+DIFF-02A 0.6469669854505444 wire True pre-wire False
+DIFF-02A 0.7530330026285266 wire False pre-wire True
