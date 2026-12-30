@@ -1,0 +1,48 @@
+name: Handover synthetic controls
+
+on:
+  pull_request:
+    paths:
+      - 'examples/eight-searchers/**'
+      - 'docs/SWARM-KNOWLEDGE-003*'
+      - '.github/workflows/handover-controls.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'examples/eight-searchers/**'
+      - 'docs/SWARM-KNOWLEDGE-003*'
+      - '.github/workflows/handover-controls.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  handover-controls:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: examples/eight-searchers
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Handover controls (constructed fixtures and two already-used baseline maps)
+        run: |
+          python - <<'PY'
+          import unittest
+          suite = unittest.defaultTestLoader.loadTestsFromNames([
+              'test_handover', 'test_handover_phase', 'test_handover_runner',
+              'test_handover_strict', 'test_handover_spread', 'test_handover_calibration',
+          ])
+          result = unittest.TextTestRunner(verbosity=2).run(suite)
+          if result.testsRun < 56 or result.skipped or not result.wasSuccessful():
+              raise SystemExit(1)
+          PY
+      - name: Packet mutation controls
+        run: python check_handover_mutations.py
+      - name: Full runner mutation controls (manual dispatch only)
+        if: github.event_name == 'workflow_dispatch'
+        run: python check_runner_mutations.py
