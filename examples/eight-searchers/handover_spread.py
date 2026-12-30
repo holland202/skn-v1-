@@ -24,6 +24,15 @@ def one_map(seed):
 
 def spread(rows, planned=PLANNED):
     """Per comparison: standard deviation for the uniform and the clustered maps, and the half width to expect."""
+    rows = list(rows)
+    require(type(planned) is int and planned >= 4 and planned % 2 == 0, "planned count must be even and at least four")
+    ids = [seed for seed, _ in rows]
+    require(all(type(seed) is int for seed in ids) and len(ids) == len(MAPS)
+            and set(ids) == set(MAPS), "exact pilot map set required")
+    for _, row in rows:
+        require(set(row) == set(SCORED), "exact scored arms required")
+        require(all(type(row[a]["cells"]) is int and 0 <= row[a]["cells"] <= 640 for a in SCORED),
+                "invalid coverage")
     z = NormalDist().inv_cdf(1 - .05 / (2 * len(NAMES)))
     out = {}
     for i, name in enumerate(NAMES):

@@ -24,13 +24,11 @@ Eight simulated searchers explore a map. After step 80 of 160, two are replaced 
 
 Described only, without a verdict: VETERAN (the replaced walker's own memory), VISITED, MISPLACED, and budgets of 25, 50, 200 and 400.
 
-## Main measure (chosen by Claude on 2026-12-30 as the working choice; Chad Holland hasn't confirmed it, and it can change until the freeze)
+## Primary endpoint (chosen 2026-12-30 by ChatGPT under Chad Holland's authorization to finalize the measurement; before pilot results)
 
-Cells that any of the eight walkers enters for the first time after step 80, divided by 20. Called **expected targets**, because each cell is a target with chance 80 in 1,600 and no walker can sense one. Starting cells count as new until somebody enters them again, as in `search.py`.
+**Distinct newly explored cells after step 80**, measured across the whole team. Divide by 20 only to keep the original numerical prediction thresholds; call the result **coverage units**, not measured or expected target discoveries. Starting cells count as new until somebody enters them again, as in `search.py`. Actual target counts are secondary descriptive endpoints. The walkers cannot sense targets and the question explicitly concerns exploration; coverage avoids adding target-placement noise. On 256 previously used maps another comparison disagreed in sign between cells and targets on 58, so the distinction matters.
 
-It is an average over random target placement in this simulator. It says nothing about a single map: on 256 used maps, a comparison of two sharing rules had opposite signs for cells and targets on 58. The targets really found are reported beside it.
-
-**Gate:** for each of the five arms, targets found minus cells/20, averaged over all maps, must have an interval that contains 0 (family error 1%, `calibration`). If one doesn't, `judge` withholds every verdict. With 512 maps the half width is about 0.7 targets, and a bias of about 0.9 is noticed in four of five studies.
+**Target calibration audit (not a gate on the primary coverage verdict):** in each layout separately, estimate found targets minus cells/20 for each of the five scored arms and each of the six paired contrasts. Use simultaneous approximate 99% percentile bootstrap intervals over the 22 estimates (Bonferroni two-sided tail 0.01/44; 100,000 resamples per layout, identical resamples across metrics). Equivalence requires the entire interval strictly within ±0.25 actual target, half the smaller practical contrast threshold; an interval wholly outside the margin is NON_EQUIVALENT; anything else is UNRESOLVED. This margin is a prospective analytical choice, not an observed result. Opposite biases across layouts cannot cancel. A coverage verdict is never a target-discovery verdict; report actual counts and audit separately. Even if all 22 pass, extrapolation beyond this simulator is not warranted. Historical pooled zero-inclusion `calibration()/judge()` retained only for replay; the registration uses `judge_coverage()`.
 
 ## Predictions
 
@@ -46,21 +44,21 @@ It is an average over random target placement in this simulator. It says nothing
 Everything else is UNRESOLVED. P2 is UNRESOLVED unless P1 is supported. P5 is called `direct` and D1 `rotate_effect` in the code. The thresholds 1 and 0.5 are practical choices, made before any result.
 
 **How the answers read**
-- P1 refuted: a handover doesn't pay in this setting. The line ends, and nothing is said about making it cheaper.
+- P1 refuted: the specified practical coverage gain (20 newly explored cells) is not supported; this does not prove no benefit. P2 remains unresolved.
 - P4 supported and P5 not: true facts beat wrong ones, but the handover isn't shown to help.
 - P5 supported and P4 not: a packet helps, but not shown to be because its places are right. About a quarter of ROTATED's facts are true anyway, so P4 is a strict test.
 
 ## Statistics
 
-`judge` in `handover_score.py`. Bootstrap by map within each layout, 100,000 resamples, the same draws for all six comparisons, two-sided limits at 0.05/12, equal weight for both layouts. Rows are sorted by map number first. It is approximate: on published differences, a limit missed the truth in 0.20 to 0.53% of trials where 0.31% was meant (measured with eight comparisons).
+`judge_coverage` in `handover_score.py`. Bootstrap by map within each layout, 100,000 resamples, the same draws for all six comparisons, two-sided limits at 0.05/12, equal weight for both layouts. Rows are sorted by map number first. It is approximate: on published differences, a limit missed the truth in 0.20 to 0.53% of trials where 0.31% was meant (measured with eight comparisons).
 
 Bootstrap seed: 20261230, proposed (no map number; the gate uses 20261231).
 
 ## Maps
 
-256 uniform and 256 clustered. **Proposed: 7000 to 7255 and 17000 to 17255.** No file in skn-v1- or principia-artificialis names them as maps, on any branch, searched on 29 and 30 December. The used seeds below 70,000 are in [the list](SWARM-KNOWLEDGE-003_USED_SEEDS.txt), 2,039 whole numbers, SHA-256 `650d660842d0124abe373709b344343e66c53776634596193f1a4bfc5b89317c`. It holds every block in `KNOWN_USED`, and some numbers that belonged to other programs, to be safe. The first search missed 3003 to 3031 of SWARM-003, because its text gives them in a form the search didn't know. Reading the studies' programs found them. No map from this list runs before registration, not even as a test.
+256 uniform and 256 clustered. **Proposed: 7000 to 7255 and 17000 to 17255.** No file in skn-v1- or principia-artificialis names them as maps, on any branch, searched on 29 and 30 December. The used seeds below 70,000 are in [the list](SWARM-KNOWLEDGE-003_USED_SEEDS.txt), 2,039 whole numbers, SHA-256 `650d660842d0124abe373709b344343e66c53776634596193f1a4bfc5b89317c`. It holds every block in `KNOWN_USED`, and some numbers that belonged to other programs, to be safe. The first search missed 3003 to 3031 of SWARM-003, because its text gives them in a form the search didn't know. Reading the studies' programs found them. No proposed fresh study map runs before registration, not even as a test. Previously published used maps may be replayed in the authorized spread-only pilot.
 
-**512 maps are enough.** The spread of the comparisons wasn't known, so `handover_spread.py` measured it on 30 December, on 256 maps that were already used. It prints the spread and nothing else: its output is the same whichever arm does better. The rule was set before: the half width must be at most 0.5 for P1 and at most 0.25 for P3, half of each threshold.
+**512 maps satisfy the prospective coverage precision rule.** The spread of the comparisons wasn't known, so `handover_spread.py` measured it on 30 December, on 256 maps that were already used. It prints the spread and nothing else: its output is the same whichever arm does better. The rule was set before: the half width must be at most 0.5 for P1 and at most 0.25 for P3, half of each threshold.
 
 | Comparison | Spread, uniform | Spread, clustered | Half width at 512 maps |
 |---|---|---|---|
@@ -71,7 +69,7 @@ Bootstrap seed: 20261230, proposed (no map number; the gate uses 20261231).
 | P5 (`direct`) | 1.06 | 1.04 | 0.122 |
 | D1 (`rotate_effect`) | 1.11 | 1.11 | 0.129 |
 
-In expected targets. A true gain within about 0.17 of a threshold for P1, or 0.15 for P3, still stays unresolved in more than one study of five. The number isn't lowered, because the gate needs these maps: it compares targets, which vary much more.
+In coverage units (cells/20); Claude Duet reported these values on the authorized used-map pilot, with no winner or mean exposed. A true gain within about 0.17 of a threshold for P1, or 0.15 for P3, still stays unresolved in more than one study of five. The sample size stays 512; this pilot does not establish adequate power for the stricter secondary target equivalence audit. A target audit can remain unresolved; no post hoc expansion. ChatGPT independently reruns the same pilot without retaining means or signs.
 
 ## Stop rules
 
@@ -92,7 +90,7 @@ In expected targets. A true gain within about 0.17 of a threshold for P1, or 0.1
 
 ## Limits
 
-Rule-based walkers on a grid. No robots, no radio, no learning. Silence after step 80 is a choice that keeps the test clean, and real teams go on talking. No result here shows a saving of energy or bandwidth.
+Rule-based walkers on a grid. No robots, no radio, no learning. Silence after step 80 is a choice that keeps the test clean, and real teams go on talking. No result here shows a saving of energy or bandwidth. The coverage endpoint is not a measure of real discoveries.
 
 ---
 

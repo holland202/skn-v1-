@@ -145,3 +145,59 @@ def descriptive(rows, seeds, used, *, per_stratum=256):
                           actual_target_contrasts={name:sum(target_contrasts(r)[i] for _,r in group)/(10*n)
                                                    for i,name in enumerate(NAMES)})
     return out
+
+
+# Historical calibration()/judge() are retained for replay of Duet 007.
+# The coverage-primary registration uses judge_coverage exclusively.
+EQUIVALENCE_MARGIN = .25  # target count; half the smaller practical contrast
+EQUIVALENCE_ALPHA = .01
+
+
+def calibration_equivalence(rows, seeds, used, *, bootstrap_seed, replicates=100000, per_stratum=256):
+    """Simultaneous per-layout arm and paired-contrast bias intervals.
+
+    Units are actual targets minus coverage/20. Return EQUIVALENT only
+    when the entire interval is strictly inside +/- the fixed margin.
+    Non-equivalence and inconclusive intervals never establish equivalence.
+    """
+    validate_rows(rows, seeds, used, per_stratum)
+    require(type(bootstrap_seed) is int and bootstrap_seed >= 0 and
+            type(replicates) is int and replicates >= 100000, "bad equivalence bootstrap")
+    require(per_stratum >= 2, "equivalence needs at least two maps per layout")
+    rows = sorted(rows, key=lambda pair: pair[0])
+    names = tuple(SCORED) + tuple(NAMES)
+    tail = EQUIVALENCE_ALPHA / (2 * 2 * len(names))
+    rng = Random(bootstrap_seed)
+    out = {}
+    for layout, uniform in (("uniform", True), ("clustered", False)):
+        group = []
+        for seed, row in rows:
+            if (seed < 10000) != uniform:
+                continue
+            arms = tuple(200 * row[a]["targets"] - 10 * row[a]["cells"] for a in SCORED)
+            differences = tuple(20 * t - c for t, c in zip(target_contrasts(row), contrasts(row)))
+            group.append(arms + differences)
+        n = len(group)
+        draws = [[] for _ in names]
+        for _ in range(replicates):
+            sample = [group[rng.randrange(n)] for _ in group]
+            for series, values in zip(draws, zip(*sample)):
+                series.append(sum(values))
+        for i, name in enumerate(names):
+            d = sorted(draws[i])
+            lo, hi = (d[ceil(replicates * p)-1] / (200*n) for p in (tail, 1-tail))
+            estimate = sum(v[i] for v in group)/(200*n)
+            decision = ("EQUIVALENT" if -EQUIVALENCE_MARGIN < lo and hi < EQUIVALENCE_MARGIN
+                        else "NON_EQUIVALENT" if lo >= EQUIVALENCE_MARGIN or hi <= -EQUIVALENCE_MARGIN
+                        else "UNRESOLVED")
+            out[(layout, name)] = (estimate, lo, hi, decision)
+    return out
+
+
+def judge_coverage(rows, seeds, used, *, bootstrap_seed, replicates=100000, per_stratum=256):
+    """Coverage verdicts are valid for coverage; target proxy claims require separate equivalence."""
+    metrics = score(rows, seeds, used, bootstrap_seed=bootstrap_seed, replicates=replicates,
+                    per_stratum=per_stratum)
+    audit = calibration_equivalence(rows, seeds, used, bootstrap_seed=bootstrap_seed+1,
+                                    replicates=replicates, per_stratum=per_stratum)
+    return metrics, audit
