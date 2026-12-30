@@ -1,0 +1,33 @@
+adapter ordinary-mode regression 120/120 exact trace and summary matches
+AT-01a PASS 2 / 2 
+AT-01b PASS 2 / 2 
+AT-02a PASS 2 / 2 
+AT-02b PASS 2 / 2 
+AT-03 PASS 6 / 6 
+AT-04 PASS 5 / 5 
+AT-05-A3 PASS 7 / 7 
+AT-05-A3-reversed PASS 7 / 7 
+AT-05-A5 PASS 7 / 7 
+AT-05-A5-reversed PASS 7 / 7 
+AT-06-A4 PASS 4 / 4 
+AT-06-A3 PASS 3 / 3 
+AT-06-mixed PASS 2 / 2 
+AT-07a PASS 21 / 21 
+AT-07b PASS 3 / 3 
+AT-07b-mirrored PASS 3 / 3 
+AT-08a PASS 4 / 4 
+AT-08b PASS 1 / 1 
+X1-equality PASS 2 / 2 
+X1-one-step-above PASS 2 / 2 
+X2-refresh-A0 PASS 2 / 2 
+X2-refresh-A1 PASS 2 / 2 
+X2-refresh-A2 PASS 2 / 2 
+X2-refresh-A3 PASS 2 / 2 
+X2-refresh-A4 PASS 2 / 2 
+X2-refresh-A5 PASS 2 / 2 
+X3-rounding PASS 3 / 3 
+X4-six-tables PASS 2 / 2 
+X5-A2-wire-value PASS 2 / 2 
+X6-known-answer-frame PASS 1 / 1 
+vector totals {'PASS': 30}
+assertion totals {True: 112}
