@@ -1,6 +1,6 @@
 # SWARM-KNOWLEDGE-003: registration (DRAFT)
 
-**Status:** DRAFT, 2026-12-29. Not registered, NOT RUN. It becomes a registration only when every field marked OPEN is filled in, Chad Holland has accepted it, and the commit that holds it is on `main` before the first map runs. It replaces the proposal and the review file, which stay as history.
+**Status:** DRAFT, 2026-12-29, open fields worked on 2026-12-30. Not registered, NOT RUN. It becomes a registration only when every field marked OPEN is filled in, Chad Holland has accepted it, and the commit that holds it is on `main` before the first map runs. It replaces the proposal and the review file, which stay as history.
 
 ## Question
 
@@ -24,7 +24,7 @@ Eight simulated searchers explore a map. After step 80 of 160, two are replaced 
 
 Described only, without a verdict: VETERAN (the replaced walker's own memory), VISITED, MISPLACED, and budgets of 25, 50, 200 and 400.
 
-## Main measure (OPEN: Chad Holland accepts it)
+## Main measure (chosen by Claude on 2026-12-30 as the working choice; Chad Holland hasn't confirmed it, and it can change until the freeze)
 
 Cells that any of the eight walkers enters for the first time after step 80, divided by 20. Called **expected targets**, because each cell is a target with chance 80 in 1,600 and no walker can sense one. Starting cells count as new until somebody enters them again, as in `search.py`.
 
@@ -54,13 +54,13 @@ Everything else is UNRESOLVED. P2 is UNRESOLVED unless P1 is supported. P5 is ca
 
 `judge` in `handover_score.py`. Bootstrap by map within each layout, 100,000 resamples, the same draws for all six comparisons, two-sided limits at 0.05/12, equal weight for both layouts. Rows are sorted by map number first. It is approximate: on published differences, a limit missed the truth in 0.20 to 0.53% of trials where 0.31% was meant (measured with eight comparisons).
 
-Bootstrap seed: OPEN (one number, not a map number; the gate uses that number plus 1).
+Bootstrap seed: 20261230, proposed (no map number; the gate uses 20261231).
 
 ## Maps
 
-256 uniform and 256 clustered. **Proposed: 7000 to 7255 and 17000 to 17255 (OPEN).** No file in skn-v1- or principia-artificialis names them. The full list of used seeds is published with its checksum, as integers, and must hold every block in `KNOWN_USED`. No map from this list runs before registration, not even as a test.
+256 uniform and 256 clustered. **Proposed: 7000 to 7255 and 17000 to 17255.** No file in skn-v1- or principia-artificialis names them as maps, on any branch, searched on 29 and 30 December. The used seeds below 70,000 are in [the list](SWARM-KNOWLEDGE-003_USED_SEEDS.txt), 2,039 whole numbers, SHA-256 `650d660842d0124abe373709b344343e66c53776634596193f1a4bfc5b89317c`. It holds every block in `KNOWN_USED`, and some numbers that belonged to other programs, to be safe. The first search missed 3003 to 3031 of SWARM-003, because its text gives them in a form the search didn't know. Reading the studies' programs found them. No map from this list runs before registration, not even as a test.
 
-Is 512 enough? OPEN. The spread of these comparisons isn't known. A trial on used maps that prints only the spread, never a mean, would tell. It runs handover arms, so it needs Chad Holland's yes.
+Is 512 enough? OPEN. The spread of these comparisons isn't known. `handover_spread.py` finds it on 256 used maps and prints nothing else: its output is the same whoever wins, and whichever way. Rule, set before the trial: 512 maps are enough if the half width is at most 0.5 for P1 and at most 0.25 for P3, half of each threshold. If not, the number of maps goes up before the freeze, and the thresholds stay. It runs handover arms, so it hasn't been run and waits for Chad Holland's yes.
 
 ## Stop rules
 
@@ -75,8 +75,8 @@ Is 512 enough? OPEN. The spread of these comparisons isn't known. A trial on use
 | Commit | |
 | `store.code_hash()` | |
 | Python version | |
-| Study label | |
-| Used-seed list, SHA-256 | |
+| Study label | `SWARM-KNOWLEDGE-003`, proposed. The spread trial uses another one, so its random packets differ |
+| Used-seed list, SHA-256 | as above |
 | Reviewer who is neither ChatGPT nor Claude | |
 
 ## Limits
