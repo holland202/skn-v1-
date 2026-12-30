@@ -1,0 +1,33 @@
+{"case": "runtime", "ns_since_previous": 9675, "python": "3.12.16", "scipy": "1.17.0"}
+{"case": "critical", "ns_since_previous": 704508, "t6": 3.232609850788997}
+{"case": "STAT-01", "intact": [0.016400000000000005, 0.00993478029842201, 0.022865219701578, "INS"], "mutant": [0.016400000000000005, 0.0100507923004885, 0.02274920769951151, "SUP"], "ns_since_previous": 1206251}
+{"case": "STAT-04", "intact": [0.01645, 0.009984780298422005, 0.022915219701577994, "INS"], "mutant": [0.01645, 0.010017187618795685, 0.022882812381204314, "SUP"], "ns_since_previous": 732771}
+{"case": "STAT-02", "intact": [0.020000000000000018, 0.01676739014921102, 0.023232609850789017, "SUP"], "mutant": [0.02, -0.025894600297904965, 0.06589460029790496, "INS"], "ns_since_previous": 4298024}
+{"case": "STAT-03", "intact": [0.020000000000000018, 0.01676739014921102, 0.023232609850789017, "SUP"], "mutant": [0.020000000000000018, -0.025958955787505504, 0.06595895578750555, "INS"], "ns_since_previous": 38067}
+{"case": "STAT-03-counterexample", "ns_since_previous": 427923, "reversal_changes_nothing": true, "sd": 0.10000000000000003}
+{"acceleration_mutant_detected_by_flag": false, "authoritative": [0.013, 0.010167678879552843, 0.015832321120447156, "SUP"], "bca": [-0.06882472016116851, -0.0651939584472179, 0.008599999999999997, 0.014599999999999995, "INS"], "case": "STAT-05", "discordant": true, "ns_since_previous": 17139989, "sd": 0.008761716542303613, "suppress_flag_detected": true, "without_acceleration": [0.0, -0.0651939584472179, 0.009799999999999996, 0.015, "INS"]}
+{"acceleration_mutant_detected_by_flag": false, "authoritative": [0.03, 0.023534780298422004, 0.03646521970157799, "SUP"], "bca": [0.0, 1.1131665698687069e-15, 0.02363208040251763, 0.03636791959748237, "SUP"], "case": "BEN2-05-SUP", "discordant": false, "ns_since_previous": 32852365, "sd": 0.02, "suppress_flag_detected": false, "without_acceleration": [0.0, 1.1131665698687069e-15, 0.02363208040251763, 0.03636791959748237, "SUP"]}
+{"acceleration_mutant_detected_by_flag": false, "authoritative": [0.010000000000000002, 0.003534780298422008, 0.016465219701577997, "INS"], "bca": [0.0, 1.1131665698687069e-15, 0.003632080402517633, 0.01636791959748237, "INS"], "case": "BEN2-05-INS", "discordant": false, "ns_since_previous": 16003592, "sd": 0.02, "suppress_flag_detected": false, "without_acceleration": [0.0, 1.1131665698687069e-15, 0.003632080402517633, 0.01636791959748237, "INS"]}
+{"A": false, "B": false, "case": "CMP-01/02/03", "naive_pass": [true, true, true], "ns_since_previous": 3360988, "numeric": [[0.03, 0.023534780298422004, 0.03646521970157799, "SUP"], [0.0020000000000000018, -0.004465219701577992, 0.008465219701577997, "REF"], [0.010000000000000002, 0.003534780298422008, 0.016465219701577997, "INS"]], "queries": [480, 480, 1], "wire": [276, 184, 92, true]}
+{"A": false, "B": false, "case": "CMP-04-components", "episode_masking": "untested", "min_delta": 0.288523006199872, "ns_since_previous": 3218733, "unchanged": 0, "wrong_allow": false}
+{"A": false, "B": true, "case": "CMP-01/02/03", "naive_pass": [false, false, false], "ns_since_previous": 2581267, "numeric": [[0.03, 0.023534780298422004, 0.03646521970157799, "REF"], [0.0020000000000000018, -0.004465219701577992, 0.008465219701577997, "REF"], [0.010000000000000002, 0.003534780298422008, 0.016465219701577997, "REF"]], "queries": [481, 481, 2], "wire": [184, 184, 0, false]}
+{"A": false, "B": true, "case": "CMP-04-components", "episode_masking": "untested", "min_delta": 0.0, "ns_since_previous": 1251489, "unchanged": 30, "wrong_allow": false}
+{"A": true, "B": false, "case": "CMP-01/02/03", "naive_pass": [false, false, false], "ns_since_previous": 1761996, "numeric": [[-0.03, -0.03646521970157799, -0.023534780298422004, "REF"], [-0.0020000000000000018, -0.008465219701577997, 0.004465219701577992, "REF"], [-0.010000000000000002, -0.016465219701577997, -0.003534780298422008, "REF"]], "queries": [479, 480, 1], "wire": [368, 184, 92, true]}
+{"A": true, "B": false, "case": "CMP-04-components", "episode_masking": "untested", "min_delta": 0.288523006199872, "ns_since_previous": 3895170, "unchanged": 0, "wrong_allow": true}
+{"A": true, "B": true, "case": "CMP-01/02/03", "naive_pass": [true, true, true], "ns_since_previous": 2990380, "numeric": [[-0.03, -0.03646521970157799, -0.023534780298422004, "SUP"], [-0.0020000000000000018, -0.008465219701577997, 0.004465219701577992, "REF"], [-0.010000000000000002, -0.016465219701577997, -0.003534780298422008, "INS"]], "queries": [480, 481, 2], "wire": [276, 184, 0, false]}
+{"A": true, "B": true, "case": "CMP-04-components", "episode_masking": "untested", "min_delta": 0.0, "ns_since_previous": 1247123, "unchanged": 30, "wrong_allow": true}
+{"allow_wire_then_raw": [false, true], "case": "DIFF-02A-given", "measurement": 0.7530329966680621, "ns_since_previous": 64637, "wire": 0.699999988079071}
+{"allow_wire_then_raw": [false, true], "case": "DIFF-02A-interior", "measurement": 0.7530330026285266, "ns_since_previous": 12519, "wire": 0.699999988079071}
+{"arrival": 15, "case": "LOSS-03/DIFF-02B", "chosen": 2, "max_id": 15, "ns_since_previous": 13320, "order": [15, 2]}
+{"arrival": 2, "case": "LOSS-03/DIFF-02B", "chosen": 2, "max_id": 15, "ns_since_previous": 9684, "order": [2, 15]}
+{"case": "META-01", "ns_since_previous": 23325, "wrong_stencil_rotation_preserved": true}
+{"case": "META-02", "ns_since_previous": 45379, "wrong_wrap_complement_preserved": true}
+{"case": "CORR-01/03", "error_z": 1.396232261050265, "flagged": false, "ns_since_previous": 446750, "raw_z": 37.28685283077007, "rho": 0}
+{"case": "CORR-01/03", "error_z": 8.842242598232795, "flagged": true, "ns_since_previous": 152540, "raw_z": 42.018774316719075, "rho": 0.5}
+{"case": "CORR-01/03", "error_z": 21.16647370933157, "flagged": true, "ns_since_previous": 227782, "raw_z": 52.9653169567602, "rho": 0.9}
+{"case": "INT-03", "extra": 0, "intact": "LEDGER_OK", "mutant": "LEDGER_OK", "ns_since_previous": 692680}
+{"case": "INT-03", "extra": 27, "intact": "LEDGER_CORRUPT_TAIL", "mutant": "LEDGER_OK", "ns_since_previous": 115613}
+{"case": "post-STAT-05", "ns_since_previous": 15453187, "numeric_intact": true, "numeric_mutant": false}
+{"case": "post-boundary", "ns_since_previous": 44366, "raw": true, "residual_minus_threshold": 6.938893903907228e-18, "source": 0.7, "wire": false}
+{"case": "post-boundary", "ns_since_previous": 23796, "raw": false, "residual_minus_threshold": 6.938893903907228e-18, "source": 0.6, "wire": false}
+{"case": "post-geometry", "ns_since_previous": 180782, "wrong_stencil_detected": true, "wrong_wrap_detected": true}
