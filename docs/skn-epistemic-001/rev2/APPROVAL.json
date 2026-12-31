@@ -1,0 +1,23 @@
+{
+ "approved_by": "Chad Holland",
+ "date": "2026-12-31",
+ "files": {
+  "PLAN-REV2.md": "d647c153eb7399307c122ab713774ca4125033700098de9b289317e717f25066",
+  "tapes2.py": "473bf6cb6b922d20d4921547523e99777b21e08637e74221c1c4e7d75913736c",
+  "engine2.py": "131e849eaf93af7cffd4c97c93d56571ac978d3a74d1287f626236dbb3a27b6f",
+  "check2.py": "75f5c6ee3324f82a8e05bcf0d670ca4c84f0185d56fff46903102574e3c98540",
+  "contrasts.py": "3b598f93f88287f8660adcc09a03a5a0a94771190d7af1088fe5b376874b3abd",
+  "interval2.py": "08643c2446541d835229fac7281d9ea6fb09093ba00facf94e54e2c2be91b09b",
+  "beacon.py": "6358f230fccda8b7dfe6cf3b228a234ea05f1f8f2f66ed3b5161baefd5cc1830",
+  "gate.py": "59df7ace9fcd1d515eae85e6758594b54a6dc6d1d1af617648cf7eac5b1904fe",
+  "final.py": "aef56b5b70a9e977fc21fd940f52de723ecc9d47ed6430c142af9fa23e3c51e5",
+  "replicate.py": "b1464d9fd1f3cff7458dfec1482beacf26b402c91fa16bd0c52f566e84998d96",
+  "release.py": "88e97f91005c96d3797ad1e75822185bc39f4aa0aa925ec4dc0133c47dc74f23",
+  "report.py": "9e597f4bcb69a1f46b27e9a7994037c1e83bd2aed391d6b468a13ecfae05f399",
+  "plan_scorer.py": "5a274363c8fa8bd8c3af3d9d6c483964267375a16909fd6c378446bda048f791",
+  "independent/reference.py": "48bdf31cd19ba0a9021401b1e9b75995e1c55d55b7ae2fd6135e7110d8c054ea",
+  "independent/endpoints.py": "09e17601b25ebdfeff1279980c09a40ffdcd63f0da46c036f1ab6d6acc5522c3",
+  "independent/scorer.py": "31e3f5b2167b8042742d3a2d54c7030a5066ed31f24698ff14e762737c519879",
+  "forecasts/COMMITMENTS.json": "6a8ee9057f442e59fac0b180d4a1e8064719f54617e025b50df3377ef994faca"
+ }
+}
