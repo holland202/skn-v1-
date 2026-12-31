@@ -1,0 +1,10 @@
+200 worlds repeated with the independent engine. Nothing has been compared or shown.
+worlds up to 499 run again, no difference
+worlds up to 999 run again, no difference
+worlds up to 1499 run again, no difference
+worlds up to 1999 run again, no difference
+worlds up to 2499 run again, no difference
+worlds up to 2999 run again, no difference
+worlds up to 3499 run again, no difference
+worlds up to 3999 run again, no difference
+RELEASED: 4000 worlds, every check passed. Now everybody opens their forecast, then: python3 report.py --in ~/w/run/RESULTS.jsonl

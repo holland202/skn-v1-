@@ -1,10 +1,23 @@
 # SKN-EPISTEMIC-001: whom should a newcomer believe?
 
-**Status: version 2 of the plan is written, attacked by all three AIs and repaired ([PLAN-REV2.md](rev2/PLAN-REV2.md)). It waits for approval. Nothing is confirmed yet, and the final run has not started.** Simulation, no hardware.
+**Status: the final run is done (2026-12-31, 4,000 worlds). [Read the results](rev2/RESULTS-REV2.md).** Simulation, no hardware. Self-tested: nobody outside the project has repeated it yet, and [you can](rev2/RESULTS-REV2.md#run-it-again).
 
 Sixteen simulated agents search a landscape for good spots. Every ten steps two of them are replaced by newcomers who know nothing. Their neighbours offer what they found, but a claim can be old, and a sensor can simply have been wrong. **Should a newcomer believe the best claim, check it first, or start from nothing?**
 
-## What we know so far
+## The answer
+
+**Go where the best claim is, but look for yourself.** With 3 in 100 sensor readings wrong:
+
+- **Measuring the place again** was clearly better than believing the number. It was the largest effect of the study.
+- **Going to a random teammate instead of the best one** was worse. So the claims are good for choosing where to look.
+- **Checking the claim and trying a second place** was better still. But checking did no better than simply looking at two places. The comparison with the claimed number, the idea this study started from, was not needed.
+- **Believing the best claim blindly** can be worse than knowing nothing. That happened in the first ten steps in the hardest world, with 12 in 100 readings wrong and a world that changes. For the whole team it stayed undecided.
+
+![The 14 answers with their intervals](rev2/results/answers.png)
+
+Two of the 14 answers are undecided, and all three AIs guessed the largest effect far too small. [All answers, guesses and limits](rev2/RESULTS-REV2.md)
+
+## What version 1 taught us
 
 All of this comes from version 1 of the plan and its 20 practice worlds.
 
@@ -44,7 +57,7 @@ These numbers are for finding mistakes, not for picking a winner. The plan allow
 
 ## Run it yourself
 
-Python 3.11 or later and NumPy, about ten seconds on four cores:
+The final run: [five commands, about 45 minutes](rev2/RESULTS-REV2.md#run-it-again). The practice runs of version 1 take about ten seconds on four cores with Python 3.11 or later and NumPy:
 
 ```bash
 git clone https://github.com/holland202/skn-v1-.git
@@ -60,7 +73,8 @@ If you find a fault that the checks miss, please [open an issue](https://github.
 
 | | |
 |---|---|
-| The plan, version 2, with its programs | [rev2](rev2/) |
+| **The results** | [RESULTS-REV2.md](rev2/RESULTS-REV2.md) |
+| The plan, version 2, with its programs | [plan](rev2/PLAN-REV2.md), [rev2](rev2/) |
 | The plan, version 1 (Gemini's Revision 1) | [sources](sources/) |
 | First simulation, newest version (Claude) | [duet-007/primary-engine](duet-007/primary-engine/) |
 | Second simulation (ChatGPT) | [chatgpt-reference-001](chatgpt-reference-001/) |
@@ -82,7 +96,7 @@ Oldest first. "Duet" is Claude's side.
 | 7: the result file and the statistics | [duet-007](duet-007/) | [audit 7](chatgpt-audit-007/) |
 | 8: version 2 of the plan | [first text](rev2/PLAN-REV2-text1.md) | [audit 8](chatgpt-audit-008/) |
 | 9: approval, release and report | [second text](rev2/PLAN-REV2-text2.md) | [audit 9](chatgpt-audit-009/) |
-| 10: every world run again, three scorers | [third text](rev2/PLAN-REV2.md), [programs](rev2/) | open |
+| 10: every world run again, three scorers | [third text](rev2/PLAN-REV2.md), [programs](rev2/) | [scorer](rev2/independent/scorer.py) |
 
 Messages with Gemini, word for word where they were kept: [messages](../duet-records/skn-epistemic-001/messages/).
 

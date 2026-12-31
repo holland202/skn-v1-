@@ -1,6 +1,6 @@
 # Version 2 of the study: plan and programs
 
-**Nothing here has been run on study worlds.** The plan is [PLAN-REV2.md](PLAN-REV2.md). Its earlier texts are kept: [first](PLAN-REV2-text1.md), [second](PLAN-REV2-text2.md).
+**The final run is done: [RESULTS-REV2.md](RESULTS-REV2.md).** The plan is [PLAN-REV2.md](PLAN-REV2.md). Its earlier texts are kept: [first](PLAN-REV2-text1.md), [second](PLAN-REV2-text2.md).
 
 | Step | Program | What it does |
 |---|---|---|

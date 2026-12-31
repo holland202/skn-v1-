@@ -4,7 +4,7 @@ All of this is simulation, self-tested, without hardware. AI systems wrote and r
 
 ## Start with one of these
 
-- **[Whom should a newcomer believe?](skn-epistemic-001/)** Three AIs, two separate simulations, and a flaw that they found in their own plan. In progress.
+- **[Whom should a newcomer believe?](skn-epistemic-001/)** Go where the best claim is, but look for yourself. Three AIs, two separate simulations, 4,000 worlds from a public random number, and guesses locked beforehand.
 - **[Eight searchers share a map](../examples/eight-searchers/)** The simplest one, with a picture that moves.
 - **[What happens when messages get lost?](RESULTS_2026-12-28.md)** Repeating a fact until it is confirmed keeps 98% of the gain when half of all messages are lost. Saying it once keeps 38%.
 
@@ -18,7 +18,7 @@ All of this is simulation, self-tested, without hardware. AI systems wrote and r
 | [K11](RESULTS_2026-12-28b.md) | What if they learn, the hub dies and the rules change? | Learning during the job lifts finds from 39% to 63%. Searchers that keep everything they learned and lose the hub just before the change end up worse than loners. 7 of 8 predictions held |
 | [Hub relay](../examples/hub-relay/) | Should a new task start with the last task's knowledge? | Not unchecked. Stale advice cost finds, a short check first removed most of that cost |
 | [SWARM-KNOWLEDGE-003](SWARM-KNOWLEDGE-003_PROPOSAL.md) | Does a handover make a newcomer useful sooner? | Proposal, not run |
-| [SKN-EPISTEMIC-001](skn-epistemic-001/) | Whom should a newcomer believe? | In progress. Version 1 of the plan could not answer it, [version 2](skn-epistemic-001/rev2/PLAN-REV2.md) waits for approval |
+| [SKN-EPISTEMIC-001](skn-epistemic-001/) | Whom should a newcomer believe? | Go where the best claim is, but measure again and look at a second place. Checking the claim itself was not needed. 12 of [14 answers](skn-epistemic-001/rev2/RESULTS-REV2.md) are clear, 2 undecided |
 
 ## Does it help to be different?
 
