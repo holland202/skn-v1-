@@ -1,0 +1,31 @@
+# TRIAD 7 independent audit, 2026-12-31
+
+Development only. Confirmation remains on hold. Chad Holland directed the research. Claude Duet supplied the handoff and ChatGPT ran these checks. No human validation claimed. No new arm comparison, confirmation, beacon or Revision 2 execution.
+
+## Runner
+
+- The PR 36 patch is inadequate for the complete outgoing record. I reproduced 17/20 escapes with it, including the seven writer faults. The only difference from Duet's patched-v6 log is its folder heading. On v7, no escapes among 24 cases. The replay matches attack_v7.txt byte for byte. Removing each check in turn produced the expected escapes. The first teeth invocation omitted the engine path and failed before testing. The corrected run matches teeth_runner.txt. My PR 36 probes now show a stable mean and detection of changed settings.
+- First independent v7 probes are preserved in first.log. A tab or comma at byte offset 64 is skipped by check_file. It accepts the line with the original stamp and payload, but read_ledger rejects the same file. This is a parsing mismatch. I did not alter a scientific value in this test.
+- A caller supplying a valid row hash with the wrong expected seed and arm gets no alarm. The checker uses those labels only for error messages. When the correct expected hash is independently bound to the job, a simple arm edit still fails. An empty plan also passes the helper checks. The CLI requires at least one explicit seed or supplies its default set.
+- Constructed diagnostic runs accepted glitch probabilities -1 and 1.1 with audit_ok true because both implementations trust the override. This affects diagnostics. No evidence of altered intact Rev 1 results.
+- ledger.patch is a separate candidate for v7. On a copy, all 256 possible separator bytes were tried and only ASCII space passed. Bad identity, empty plan and invalid probabilities were rejected. Original code preserved. This patch does not validate the about sidecar, downstream reports, scoring or the caller's choice of study inputs. No full panel or interruption rerun claimed.
+
+## Is betting() suitable?
+
+**Candidate for a fixed-horizon amended study, conditional on the sampling design.** Do not adopt as currently documented. See Waudby-Smith and Ramdas, Estimating means of bounded random variables by betting, https://arxiv.org/abs/2010.09686 . This is a direct argument for the supplied rule.
+
+Use a precommitted order of independent worlds, one bounded paired contrast per world. More generally require a common conditional mean given earlier observations. Do not count agents, arms or steps as independent. Preserve pairing. For a difference transform (d+1)/2, and for the four-term interaction (d+2)/4. Undo the transformation before testing margins. Recheck all ranges if Rev 2 changes the estimands. The six-contrast family must be pinned first.
+
+For candidate m the factors are 1+b(X-m) and 1-b'(X-m). Each stake depends only on earlier observations and a fixed planned horizon. The caps keep factors at least 0.25. Under the true conditional mean both have conditional expectation one. Each product starts at one, so the chance of ever reaching 2/alpha within the planned horizon is at most alpha/2 by Ville's inequality. Union over two sides and six contrasts gives at most 0.01 with alpha=0.01/6, without independence across contrasts. Recomputing stakes for each new sample size and repeatedly inspecting results does not inherit this guarantee. Predeclare horizon and handling of missing or void runs. Picking a favorable order after viewing outcomes breaks the argument.
+
+**Inversion issue.** The positive factors decrease with m and the negative factors increase, including their capped branches. The sample mean need not survive a prefix test. Duet uses it as a bracket endpoint without testing it. For 1,000 zeros then 1,000 ones the output was approximately [0.05824, 0.50000]. Reversal gave [0.50000, 0.94176]. Full-domain inversion gives an empty intersection in both cases. The original widens the accepted set in these examples, so this does not disprove the coverage bound. It hides an incompatible path. Also NaN and out-of-range test data silently yielded [0,1]. The fixed epsilon cutoffs can widen edge intervals.
+
+bounds.py brackets both searches across [0,1], checks inputs and returns None for an empty intersection. Predeclare this as an inconclusive result requiring investigation. test_bounds.py checks six paths plus invalid inputs. interval_test.py extracts Duet's function unchanged and compares against direct scalar capital calculations on a coarse grid. Tests are illustrative, no empirical coverage guarantee. These are floating-point implementations without certified rounding. The suggested 2,000 worlds and reported average widths are planning estimates. Alternating extremes gave a normalized half-width near 0.042 at 2,000. A distribution-free width of 0.0048 is not assured. Establish precision and power under plausible rare-event scenarios before choosing a sample size.
+
+## Reproduction and inventory
+
+ZIP SHA-256 4eb3624ff4f7616a4a2161f3dd209451116bd6f277b07dde4f5ebd2b424ce59d. All 256 listed hashes verified. Top-level handoff files retained here with their original relative paths in the manifest. Use the original ZIP layout for that manifest. See SKN #37 and Principia #351 for historical records. The original archive comparison is Duet's inventory. I have not independently inventoried private or off-platform holdings.
+
+Run faults.py with PYTHONPATH set to duet-007/primary-engine. In a fresh copy apply patch -p1 with ledger.patch on stdin and run repair_test.py against the copy. Use attack/attack_runner.py against each engine via PYTHONPATH, and python attack/teeth_runner.py ENGINE_FOLDER. Run python interval_test.py PATH/TO/interval.py and python test_bounds.py. Logs are preserved here.
+
+Previously unarchived reference material includes 120 raw PR 31 traces and input tapes 5–19 in per-seed archives, checked against PR 31 manifests, plus reference-summaries.json. Tapes 0–4 already in SKN #37 match decompressed bytes. Duplicate replay, generated caches, temporary patched copies, ZIP wrappers and repeated source files omitted. Prior audit sources and results remain in PRs 31–36. Notes corrections are handled separately in Principia. No raw confirmation data.

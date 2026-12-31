@@ -1,0 +1,10 @@
+<string>:7: RuntimeWarning: invalid value encountered in log1p
+<string>:8: RuntimeWarning: invalid value encountered in log1p
+0.0 0.0 0.0 0.004736368805462601 accepted grid points 0 reject sample mean sides [False, True]
+1.0 1.0 0.9952636311945378 1.0 accepted grid points 0 reject sample mean sides [True, False]
+0.5 0.5 0.49761242105947234 0.5023875789405279 accepted grid points 1 reject sample mean sides [False, False]
+0.0 1.0 0.45804029789031087 0.5418646484989165 accepted grid points 9 reject sample mean sides [False, False]
+0.0 1.0 0.05823834793449728 0.5000000000000142 accepted grid points 0 reject sample mean sides [False, True]
+1.0 0.0 0.4999999999999858 0.9417616520655026 accepted grid points 0 reject sample mean sides [True, False]
+bad input [nan 0.5] (0.0, 1.0)
+bad input [-1.  2.] (0.0, 1.0)

@@ -1,0 +1,9 @@
+intact [] reader True
+tab [] reader rejected ValueError
+comma [] reader rejected ValueError
+newline ['2 rows instead of 1', 'row 1: its own checksum is wrong'] reader rejected ValueError
+tail ['the file does not end with a line break', '0 rows instead of 1'] reader rejected ValueError
+wrong expected identity same digest []
+empty plan and empty ledger []
+glitch -1.0 True
+glitch 1.1 True

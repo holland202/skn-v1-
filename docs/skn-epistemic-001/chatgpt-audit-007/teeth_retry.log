@@ -1,0 +1,8 @@
+ok   nothing taken out: 0 got through 
+ok   the settings are not compared with Revision 1: 3 got through (burn-in 19 in the settings; glitch rate 0.10 in the settings; limit 0.03 in the settings)
+ok   the row is not compared with the rebuilt row: 5 got through (StepSums; row maker adds 0.010; row maker swaps two quadrants; row maker loses a column)
+ok   the stored fields are not compared: 5 got through (StepSums; row maker adds 0.010; row maker swaps two quadrants; row maker loses a column)
+ok   extra and missing names are not noticed: 2 got through (row maker loses a column; row maker adds a column)
+ok   the file is not read back: 7 got through (writer adds 0.010 to every mean; writer changes one mean by 1e-15; writer leaves the last row out; writer swaps two rows)
+ok   the number of rows is not compared: 2 got through (writer leaves the last row out; writer writes a row twice)
+ok   only the row's own checksum is looked at: 5 got through (writer adds 0.010 to every mean; writer changes one mean by 1e-15; writer swaps two rows; writer rounds to six digits)
