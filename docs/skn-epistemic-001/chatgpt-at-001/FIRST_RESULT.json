@@ -1,0 +1,2167 @@
+{
+  "reference_sha256": "84162b404361bcde75a9bab6f78d9fd8f3eb6fefe0c2a23afd4a0529feccc6ae",
+  "vector_sha256": "0bae18f4e10b2024ae112bb3cc66018f1ecc9170bc54de51418a1dc9ac1361e6",
+  "regression": 120,
+  "results": [
+    {
+      "id": "AT-01a",
+      "method": "fixture-adapted reference",
+      "status": "PASS",
+      "checks": [
+        {
+          "kind": "decision",
+          "where": {
+            "step": 20,
+            "slot": 0
+          },
+          "expected": [
+            "ALLOW",
+            2,
+            4
+          ],
+          "actual": [
+            "ALLOW",
+            2,
+            4
+          ],
+          "passed": true
+        },
+        {
+          "kind": "state",
+          "where": {
+            "after": 20,
+            "slot": 0
+          },
+          "expected": [
+            16,
+            1,
+            "0x1.4b3f41b88b0f3p-1",
+            20,
+            16,
+            0,
+            0
+          ],
+          "actual": [
+            16,
+            1,
+            "0x1.4b3f41b88b0f3p-1",
+            20,
+            16,
+            0,
+            0
+          ],
+          "passed": true
+        }
+      ]
+    },
+    {
+      "id": "AT-01b",
+      "method": "fixture-adapted reference",
+      "status": "PASS",
+      "checks": [
+        {
+          "kind": "decision",
+          "where": {
+            "step": 20,
+            "slot": 0
+          },
+          "expected": [
+            "REFUSE_RESIDUAL",
+            2,
+            4
+          ],
+          "actual": [
+            "REFUSE_RESIDUAL",
+            2,
+            4
+          ],
+          "passed": true
+        },
+        {
+          "kind": "state",
+          "where": {
+            "after": 20,
+            "slot": 0
+          },
+          "expected": [
+            16,
+            5,
+            null,
+            null,
+            null,
+            0,
+            1
+          ],
+          "actual": [
+            16,
+            5,
+            null,
+            null,
+            null,
+            0,
+            1
+          ],
+          "passed": true
+        }
+      ]
+    },
+    {
+      "id": "AT-02a",
+      "method": "fixture-adapted reference",
+      "status": "PASS",
+      "checks": [
+        {
+          "kind": "decision",
+          "where": {
+            "step": 20,
+            "slot": 0
+          },
+          "expected": [
+            "ADOPT",
+            2,
+            4
+          ],
+          "actual": [
+            "ADOPT",
+            2,
+            4
+          ],
+          "passed": true
+        },
+        {
+          "kind": "state",
+          "where": {
+            "after": 20,
+            "slot": 0
+          },
+          "expected": [
+            16,
+            1,
+            "0x1.66666632dc42bp-1",
+            20,
+            16,
+            0,
+            0
+          ],
+          "actual": [
+            16,
+            1,
+            "0x1.66666632dc42bp-1",
+            20,
+            16,
+            0,
+            0
+          ],
+          "passed": true
+        }
+      ]
+    },
+    {
+      "id": "AT-02b",
+      "method": "fixture-adapted reference",
+      "status": "PASS",
+      "checks": [
+        {
+          "kind": "decision",
+          "where": {
+            "step": 20,
+            "slot": 0
+          },
+          "expected": [
+            "ADOPT",
+            2,
+            4
+          ],
+          "actual": [
+            "ADOPT",
+            2,
+            4
+          ],
+          "passed": true
+        },
+        {
+          "kind": "state",
+          "where": {
+            "after": 20,
+            "slot": 0
+          },
+          "expected": [
+            16,
+            0,
+            "0x1.6666660000000p-1",
+            12,
+            2,
+            1,
+            0
+          ],
+          "actual": [
+            16,
+            0,
+            "0x1.6666660000000p-1",
+            12,
+            2,
+            1,
+            0
+          ],
+          "passed": true
+        }
+      ]
+    },
+    {
+      "id": "AT-03",
+      "method": "fixture-adapted reference",
+      "status": "PASS",
+      "checks": [
+        {
+          "kind": "decision",
+          "where": {
+            "step": 20,
+            "slot": 2
+          },
+          "expected": [
+            "ADOPT",
+            1,
+            4
+          ],
+          "actual": [
+            "ADOPT",
+            1,
+            4
+          ],
+          "passed": true
+        },
+        {
+          "kind": "state",
+          "where": {
+            "after": 20,
+            "slot": 2
+          },
+          "expected": [
+            16,
+            7,
+            "0x1.cccccc0000000p-1",
+            10,
+            1,
+            1,
+            0
+          ],
+          "actual": [
+            16,
+            7,
+            "0x1.cccccc0000000p-1",
+            10,
+            1,
+            1,
+            0
+          ],
+          "passed": true
+        },
+        {
+          "kind": "state",
+          "where": {
+            "after": 29,
+            "slot": 2
+          },
+          "expected": [
+            16,
+            7,
+            "0x1.cccccc0000000p-1",
+            10,
+            1,
+            10,
+            0
+          ],
+          "actual": [
+            16,
+            7,
+            "0x1.cccccc0000000p-1",
+            10,
+            1,
+            10,
+            0
+          ],
+          "passed": true
+        },
+        {
+          "kind": "sent",
+          "where": {
+            "step": 30,
+            "receiver": 3
+          },
+          "expected": "000000073f666666000a001e0102e8868a947464701e7aa78c667517e735a0a3d12c689f7fb718364013436a8183",
+          "actual": "000000073f666666000a001e0102e8868a947464701e7aa78c667517e735a0a3d12c689f7fb718364013436a8183",
+          "passed": true
+        },
+        {
+          "kind": "decision",
+          "where": {
+            "step": 30,
+            "slot": 3
+          },
+          "expected": [
+            "ADOPT",
+            4,
+            4
+          ],
+          "actual": [
+            "ADOPT",
+            4,
+            4
+          ],
+          "passed": true
+        },
+        {
+          "kind": "state",
+          "where": {
+            "after": 30,
+            "slot": 3
+          },
+          "expected": [
+            18,
+            9,
+            "0x1.3333340000000p-1",
+            28,
+            4,
+            1,
+            0
+          ],
+          "actual": [
+            18,
+            9,
+            "0x1.3333340000000p-1",
+            28,
+            4,
+            1,
+            0
+          ],
+          "passed": true
+        }
+      ]
+    },
+    {
+      "id": "AT-04",
+      "method": "fixture-adapted reference",
+      "status": "PASS",
+      "checks": [
+        {
+          "kind": "state",
+          "where": {
+            "after": 20,
+            "slot": 2
+          },
+          "expected": [
+            16,
+            3,
+            "0x1.e666660000000p-1",
+            5,
+            1,
+            1,
+            0
+          ],
+          "actual": [
+            16,
+            3,
+            "0x1.e666660000000p-1",
+            5,
+            1,
+            1,
+            0
+          ],
+          "passed": true
+        },
+        {
+          "kind": "state",
+          "where": {
+            "after": 30,
+            "slot": 2
+          },
+          "expected": [
+            16,
+            3,
+            "0x1.e666660000000p-1",
+            5,
+            1,
+            11,
+            0
+          ],
+          "actual": [
+            16,
+            3,
+            "0x1.e666660000000p-1",
+            5,
+            1,
+            11,
+            0
+          ],
+          "passed": true
+        },
+        {
+          "kind": "state",
+          "where": {
+            "after": 43,
+            "slot": 2
+          },
+          "expected": [
+            16,
+            3,
+            "0x1.e666660000000p-1",
+            5,
+            1,
+            24,
+            0
+          ],
+          "actual": [
+            16,
+            3,
+            "0x1.e666660000000p-1",
+            5,
+            1,
+            24,
+            0
+          ],
+          "passed": true
+        },
+        {
+          "kind": "state",
+          "where": {
+            "after": 44,
+            "slot": 2
+          },
+          "expected": [
+            16,
+            3,
+            "0x1.e666660000000p-1",
+            5,
+            1,
+            25,
+            0
+          ],
+          "actual": [
+            16,
+            3,
+            "0x1.e666660000000p-1",
+            5,
+            1,
+            25,
+            0
+          ],
+          "passed": true
+        },
+        {
+          "kind": "state",
+          "where": {
+            "after": 45,
+            "slot": 2
+          },
+          "expected": [
+            16,
+            3,
+            "0x1.3d70a3d70a3d7p-1",
+            45,
+            16,
+            0,
+            0
+          ],
+          "actual": [
+            16,
+            3,
+            "0x1.3d70a3d70a3d7p-1",
+            45,
+            16,
+            0,
+            0
+          ],
+          "passed": true
+        }
+      ]
+    },
+    {
+      "id": "AT-05-A3",
+      "method": "fixture-adapted reference",
+      "status": "PASS",
+      "checks": [
+        {
+          "kind": "decision",
+          "where": {
+            "step": 20,
+            "slot": 0
+          },
+          "expected": [
+            "REFUSE_RESIDUAL",
+            2,
+            3
+          ],
+          "actual": [
+            "REFUSE_RESIDUAL",
+            2,
+            3
+          ],
+          "passed": true
+        },
+        {
+          "kind": "decision",
+          "where": {
+            "step": 20,
+            "slot": 1
+          },
+          "expected": [
+            "REFUSE_RESIDUAL",
+            2,
+            3
+          ],
+          "actual": [
+            "REFUSE_RESIDUAL",
+            2,
+            3
+          ],
+          "passed": true
+        },
+        {
+          "kind": "state",
+          "where": {
+            "after": 20,
+            "slot": 0
+          },
+          "expected": [
+            16,
+            99,
+            null,
+            null,
+            null,
+            0,
+            1
+          ],
+          "actual": [
+            16,
+            99,
+            null,
+            null,
+            null,
+            0,
+            1
+          ],
+          "passed": true
+        },
+        {
+          "kind": "truth",
+          "where": {
+            "after": 20,
+            "slot": 0
+          },
+          "expected": "0x1.0000000000000p-1",
+          "actual": "0x1.0000000000000p-1",
+          "passed": true
+        },
+        {
+          "kind": "state",
+          "where": {
+            "after": 21,
+            "slot": 0
+          },
+          "expected": [
+            16,
+            99,
+            "0x1.0a3d70a3d70a4p-1",
+            21,
+            16,
+            0,
+            0
+          ],
+          "actual": [
+            16,
+            99,
+            "0x1.0a3d70a3d70a4p-1",
+            21,
+            16,
+            0,
+            0
+          ],
+          "passed": true
+        },
+        {
+          "kind": "truth",
+          "where": {
+            "after": 21,
+            "slot": 0
+          },
+          "expected": "0x1.0a3d70a3d70a4p-1",
+          "actual": "0x1.0a3d70a3d70a4p-1",
+          "passed": true
+        },
+        {
+          "kind": "bytes",
+          "where": {},
+          "expected": [
+            276,
+            276
+          ],
+          "actual": [
+            276,
+            276
+          ],
+          "passed": true
+        }
+      ]
+    },
+    {
+      "id": "AT-05-A3-reversed",
+      "method": "fixture-adapted reference",
+      "status": "PASS",
+      "checks": [
+        {
+          "kind": "decision",
+          "where": {
+            "step": 20,
+            "slot": 0
+          },
+          "expected": [
+            "REFUSE_RESIDUAL",
+            2,
+            3
+          ],
+          "actual": [
+            "REFUSE_RESIDUAL",
+            2,
+            3
+          ],
+          "passed": true
+        },
+        {
+          "kind": "decision",
+          "where": {
+            "step": 20,
+            "slot": 1
+          },
+          "expected": [
+            "REFUSE_RESIDUAL",
+            2,
+            3
+          ],
+          "actual": [
+            "REFUSE_RESIDUAL",
+            2,
+            3
+          ],
+          "passed": true
+        },
+        {
+          "kind": "state",
+          "where": {
+            "after": 20,
+            "slot": 0
+          },
+          "expected": [
+            16,
+            99,
+            null,
+            null,
+            null,
+            0,
+            1
+          ],
+          "actual": [
+            16,
+            99,
+            null,
+            null,
+            null,
+            0,
+            1
+          ],
+          "passed": true
+        },
+        {
+          "kind": "truth",
+          "where": {
+            "after": 20,
+            "slot": 0
+          },
+          "expected": "0x1.0000000000000p-1",
+          "actual": "0x1.0000000000000p-1",
+          "passed": true
+        },
+        {
+          "kind": "state",
+          "where": {
+            "after": 21,
+            "slot": 0
+          },
+          "expected": [
+            16,
+            99,
+            "0x1.0a3d70a3d70a4p-1",
+            21,
+            16,
+            0,
+            0
+          ],
+          "actual": [
+            16,
+            99,
+            "0x1.0a3d70a3d70a4p-1",
+            21,
+            16,
+            0,
+            0
+          ],
+          "passed": true
+        },
+        {
+          "kind": "truth",
+          "where": {
+            "after": 21,
+            "slot": 0
+          },
+          "expected": "0x1.0a3d70a3d70a4p-1",
+          "actual": "0x1.0a3d70a3d70a4p-1",
+          "passed": true
+        },
+        {
+          "kind": "bytes",
+          "where": {},
+          "expected": [
+            276,
+            276
+          ],
+          "actual": [
+            276,
+            276
+          ],
+          "passed": true
+        }
+      ]
+    },
+    {
+      "id": "AT-05-A5",
+      "method": "fixture-adapted reference",
+      "status": "PASS",
+      "checks": [
+        {
+          "kind": "decision",
+          "where": {
+            "step": 20,
+            "slot": 0
+          },
+          "expected": [
+            "MEASURE",
+            2,
+            3
+          ],
+          "actual": [
+            "MEASURE",
+            2,
+            3
+          ],
+          "passed": true
+        },
+        {
+          "kind": "decision",
+          "where": {
+            "step": 20,
+            "slot": 1
+          },
+          "expected": [
+            "MEASURE",
+            2,
+            3
+          ],
+          "actual": [
+            "MEASURE",
+            2,
+            3
+          ],
+          "passed": true
+        },
+        {
+          "kind": "state",
+          "where": {
+            "after": 20,
+            "slot": 0
+          },
+          "expected": [
+            16,
+            4,
+            "0x1.3333333333333p-1",
+            20,
+            16,
+            0,
+            0
+          ],
+          "actual": [
+            16,
+            4,
+            "0x1.3333333333333p-1",
+            20,
+            16,
+            0,
+            0
+          ],
+          "passed": true
+        },
+        {
+          "kind": "truth",
+          "where": {
+            "after": 20,
+            "slot": 0
+          },
+          "expected": "0x1.3333333333333p-1",
+          "actual": "0x1.3333333333333p-1",
+          "passed": true
+        },
+        {
+          "kind": "state",
+          "where": {
+            "after": 21,
+            "slot": 0
+          },
+          "expected": [
+            16,
+            5,
+            "0x1.428f5c28f5c29p-1",
+            21,
+            16,
+            0,
+            0
+          ],
+          "actual": [
+            16,
+            5,
+            "0x1.428f5c28f5c29p-1",
+            21,
+            16,
+            0,
+            0
+          ],
+          "passed": true
+        },
+        {
+          "kind": "truth",
+          "where": {
+            "after": 21,
+            "slot": 0
+          },
+          "expected": "0x1.428f5c28f5c29p-1",
+          "actual": "0x1.428f5c28f5c29p-1",
+          "passed": true
+        },
+        {
+          "kind": "bytes",
+          "where": {},
+          "expected": [
+            276,
+            276
+          ],
+          "actual": [
+            276,
+            276
+          ],
+          "passed": true
+        }
+      ]
+    },
+    {
+      "id": "AT-05-A5-reversed",
+      "method": "fixture-adapted reference",
+      "status": "PASS",
+      "checks": [
+        {
+          "kind": "decision",
+          "where": {
+            "step": 20,
+            "slot": 0
+          },
+          "expected": [
+            "MEASURE",
+            2,
+            3
+          ],
+          "actual": [
+            "MEASURE",
+            2,
+            3
+          ],
+          "passed": true
+        },
+        {
+          "kind": "decision",
+          "where": {
+            "step": 20,
+            "slot": 1
+          },
+          "expected": [
+            "MEASURE",
+            2,
+            3
+          ],
+          "actual": [
+            "MEASURE",
+            2,
+            3
+          ],
+          "passed": true
+        },
+        {
+          "kind": "state",
+          "where": {
+            "after": 20,
+            "slot": 0
+          },
+          "expected": [
+            16,
+            4,
+            "0x1.3333333333333p-1",
+            20,
+            16,
+            0,
+            0
+          ],
+          "actual": [
+            16,
+            4,
+            "0x1.3333333333333p-1",
+            20,
+            16,
+            0,
+            0
+          ],
+          "passed": true
+        },
+        {
+          "kind": "truth",
+          "where": {
+            "after": 20,
+            "slot": 0
+          },
+          "expected": "0x1.3333333333333p-1",
+          "actual": "0x1.3333333333333p-1",
+          "passed": true
+        },
+        {
+          "kind": "state",
+          "where": {
+            "after": 21,
+            "slot": 0
+          },
+          "expected": [
+            16,
+            5,
+            "0x1.428f5c28f5c29p-1",
+            21,
+            16,
+            0,
+            0
+          ],
+          "actual": [
+            16,
+            5,
+            "0x1.428f5c28f5c29p-1",
+            21,
+            16,
+            0,
+            0
+          ],
+          "passed": true
+        },
+        {
+          "kind": "truth",
+          "where": {
+            "after": 21,
+            "slot": 0
+          },
+          "expected": "0x1.428f5c28f5c29p-1",
+          "actual": "0x1.428f5c28f5c29p-1",
+          "passed": true
+        },
+        {
+          "kind": "bytes",
+          "where": {},
+          "expected": [
+            276,
+            276
+          ],
+          "actual": [
+            276,
+            276
+          ],
+          "passed": true
+        }
+      ]
+    },
+    {
+      "id": "AT-06-A4",
+      "method": "fixture-adapted reference",
+      "status": "PASS",
+      "checks": [
+        {
+          "kind": "decision",
+          "where": {
+            "step": 25,
+            "slot": 0
+          },
+          "expected": [
+            "EMPTY_POOL",
+            null,
+            4
+          ],
+          "actual": [
+            "EMPTY_POOL",
+            null,
+            4
+          ],
+          "passed": true
+        },
+        {
+          "kind": "state",
+          "where": {
+            "after": 25,
+            "slot": 0
+          },
+          "expected": [
+            16,
+            33,
+            "0x1.147ae147ae148p-1",
+            25,
+            16,
+            0,
+            0
+          ],
+          "actual": [
+            16,
+            33,
+            "0x1.147ae147ae148p-1",
+            25,
+            16,
+            0,
+            0
+          ],
+          "passed": true
+        },
+        {
+          "kind": "state",
+          "where": {
+            "after": 26,
+            "slot": 0
+          },
+          "expected": [
+            16,
+            32,
+            "0x1.2e147ae147ae2p-1",
+            26,
+            16,
+            0,
+            0
+          ],
+          "actual": [
+            16,
+            32,
+            "0x1.2e147ae147ae2p-1",
+            26,
+            16,
+            0,
+            0
+          ],
+          "passed": true
+        },
+        {
+          "kind": "bytes",
+          "where": {},
+          "expected": [
+            184,
+            184
+          ],
+          "actual": [
+            184,
+            184
+          ],
+          "passed": true
+        }
+      ]
+    },
+    {
+      "id": "AT-06-A3",
+      "method": "fixture-adapted reference",
+      "status": "PASS",
+      "checks": [
+        {
+          "kind": "decision",
+          "where": {
+            "step": 25,
+            "slot": 0
+          },
+          "expected": [
+            "REFUSE_RESIDUAL",
+            1,
+            4
+          ],
+          "actual": [
+            "REFUSE_RESIDUAL",
+            1,
+            4
+          ],
+          "passed": true
+        },
+        {
+          "kind": "state",
+          "where": {
+            "after": 25,
+            "slot": 0
+          },
+          "expected": [
+            16,
+            33,
+            null,
+            null,
+            null,
+            0,
+            1
+          ],
+          "actual": [
+            16,
+            33,
+            null,
+            null,
+            null,
+            0,
+            1
+          ],
+          "passed": true
+        },
+        {
+          "kind": "state",
+          "where": {
+            "after": 26,
+            "slot": 0
+          },
+          "expected": [
+            16,
+            33,
+            "0x1.147ae147ae148p-1",
+            26,
+            16,
+            0,
+            0
+          ],
+          "actual": [
+            16,
+            33,
+            "0x1.147ae147ae148p-1",
+            26,
+            16,
+            0,
+            0
+          ],
+          "passed": true
+        }
+      ]
+    },
+    {
+      "id": "AT-06-mixed",
+      "method": "fixture-adapted reference",
+      "status": "PASS",
+      "checks": [
+        {
+          "kind": "decision",
+          "where": {
+            "step": 25,
+            "slot": 0
+          },
+          "expected": [
+            "ALLOW",
+            2,
+            4
+          ],
+          "actual": [
+            "ALLOW",
+            2,
+            4
+          ],
+          "passed": true
+        },
+        {
+          "kind": "state",
+          "where": {
+            "after": 25,
+            "slot": 0
+          },
+          "expected": [
+            16,
+            34,
+            "0x1.6666660000000p-1",
+            25,
+            16,
+            0,
+            0
+          ],
+          "actual": [
+            16,
+            34,
+            "0x1.6666660000000p-1",
+            25,
+            16,
+            0,
+            0
+          ],
+          "passed": true
+        }
+      ]
+    },
+    {
+      "id": "AT-07a",
+      "method": "locked primitive",
+      "status": "PASS",
+      "checks": [
+        {
+          "kind": "fitness",
+          "where": 1,
+          "expected": "0x1.47ae147ae147bp-7",
+          "actual": "0x1.47ae147ae147bp-7",
+          "passed": true
+        },
+        {
+          "kind": "fitness",
+          "where": 2,
+          "expected": "0x1.eb851eb851eb8p-7",
+          "actual": "0x1.eb851eb851eb8p-7",
+          "passed": true
+        },
+        {
+          "kind": "fitness",
+          "where": 4,
+          "expected": "0x1.47ae147ae147bp-6",
+          "actual": "0x1.47ae147ae147bp-6",
+          "passed": true
+        },
+        {
+          "kind": "fitness",
+          "where": 8,
+          "expected": "0x1.999999999999ap-6",
+          "actual": "0x1.999999999999ap-6",
+          "passed": true
+        },
+        {
+          "kind": "fitness",
+          "where": 16,
+          "expected": "0x1.eb851eb851eb8p-6",
+          "actual": "0x1.eb851eb851eb8p-6",
+          "passed": true
+        },
+        {
+          "kind": "fitness",
+          "where": 32,
+          "expected": "0x1.1eb851eb851ebp-5",
+          "actual": "0x1.1eb851eb851ebp-5",
+          "passed": true
+        },
+        {
+          "kind": "fitness",
+          "where": 64,
+          "expected": "0x0.0p+0",
+          "actual": "0x0.0p+0",
+          "passed": true
+        },
+        {
+          "kind": "fitness",
+          "where": 128,
+          "expected": "0x0.0p+0",
+          "actual": "0x0.0p+0",
+          "passed": true
+        },
+        {
+          "kind": "fitness",
+          "where": 256,
+          "expected": "0x0.0p+0",
+          "actual": "0x0.0p+0",
+          "passed": true
+        },
+        {
+          "kind": "fitness",
+          "where": 512,
+          "expected": "0x0.0p+0",
+          "actual": "0x0.0p+0",
+          "passed": true
+        },
+        {
+          "kind": "fitness",
+          "where": 1024,
+          "expected": "0x0.0p+0",
+          "actual": "0x0.0p+0",
+          "passed": true
+        },
+        {
+          "kind": "fitness",
+          "where": 2048,
+          "expected": "0x0.0p+0",
+          "actual": "0x0.0p+0",
+          "passed": true
+        },
+        {
+          "kind": "fitness",
+          "where": 4096,
+          "expected": "0x0.0p+0",
+          "actual": "0x0.0p+0",
+          "passed": true
+        },
+        {
+          "kind": "fitness",
+          "where": 8192,
+          "expected": "0x0.0p+0",
+          "actual": "0x0.0p+0",
+          "passed": true
+        },
+        {
+          "kind": "fitness",
+          "where": 16384,
+          "expected": "0x0.0p+0",
+          "actual": "0x0.0p+0",
+          "passed": true
+        },
+        {
+          "kind": "fitness",
+          "where": 32768,
+          "expected": "0x0.0p+0",
+          "actual": "0x0.0p+0",
+          "passed": true
+        },
+        {
+          "kind": "fitness",
+          "where": 65536,
+          "expected": "0x0.0p+0",
+          "actual": "0x0.0p+0",
+          "passed": true
+        },
+        {
+          "kind": "fitness",
+          "where": 131072,
+          "expected": "0x0.0p+0",
+          "actual": "0x0.0p+0",
+          "passed": true
+        },
+        {
+          "kind": "fitness",
+          "where": 262144,
+          "expected": "0x0.0p+0",
+          "actual": "0x0.0p+0",
+          "passed": true
+        },
+        {
+          "kind": "fitness",
+          "where": 524288,
+          "expected": "0x1.47ae147ae147bp-8",
+          "actual": "0x1.47ae147ae147bp-8",
+          "passed": true
+        },
+        {
+          "kind": "fitness",
+          "where": 524289,
+          "expected": "0x1.3b645a1cac083p-5",
+          "actual": "0x1.3b645a1cac083p-5",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "id": "AT-07b",
+      "method": "fixture-adapted reference",
+      "status": "PASS",
+      "checks": [
+        {
+          "kind": "decision",
+          "where": {
+            "step": 20,
+            "slot": 0
+          },
+          "expected": [
+            "ADOPT",
+            2,
+            4
+          ],
+          "actual": [
+            "ADOPT",
+            2,
+            4
+          ],
+          "passed": true
+        },
+        {
+          "kind": "state",
+          "where": {
+            "after": 20,
+            "slot": 0
+          },
+          "expected": [
+            16,
+            1002,
+            "0x1.99999a0000000p-1",
+            18,
+            2,
+            1,
+            0
+          ],
+          "actual": [
+            16,
+            1002,
+            "0x1.99999a0000000p-1",
+            18,
+            2,
+            1,
+            0
+          ],
+          "passed": true
+        },
+        {
+          "kind": "bytes",
+          "where": {},
+          "expected": [
+            184,
+            184
+          ],
+          "actual": [
+            184,
+            184
+          ],
+          "passed": true
+        }
+      ]
+    },
+    {
+      "id": "AT-07b-mirrored",
+      "method": "fixture-adapted reference",
+      "status": "PASS",
+      "checks": [
+        {
+          "kind": "decision",
+          "where": {
+            "step": 20,
+            "slot": 0
+          },
+          "expected": [
+            "ADOPT",
+            14,
+            4
+          ],
+          "actual": [
+            "ADOPT",
+            14,
+            4
+          ],
+          "passed": true
+        },
+        {
+          "kind": "state",
+          "where": {
+            "after": 20,
+            "slot": 0
+          },
+          "expected": [
+            16,
+            1014,
+            "0x1.99999a0000000p-1",
+            18,
+            14,
+            1,
+            0
+          ],
+          "actual": [
+            16,
+            1014,
+            "0x1.99999a0000000p-1",
+            18,
+            14,
+            1,
+            0
+          ],
+          "passed": true
+        },
+        {
+          "kind": "bytes",
+          "where": {},
+          "expected": [
+            184,
+            184
+          ],
+          "actual": [
+            184,
+            184
+          ],
+          "passed": true
+        }
+      ]
+    },
+    {
+      "id": "AT-08a",
+      "method": "fixture-adapted reference",
+      "status": "PASS",
+      "checks": [
+        {
+          "kind": "decision",
+          "where": {
+            "step": 20,
+            "slot": 0
+          },
+          "expected": [
+            "ADOPT",
+            2,
+            1
+          ],
+          "actual": [
+            "ADOPT",
+            2,
+            1
+          ],
+          "passed": true
+        },
+        {
+          "kind": "state",
+          "where": {
+            "after": 20,
+            "slot": 0
+          },
+          "expected": [
+            16,
+            17,
+            "0x1.70a3d80000000p-1",
+            18,
+            2,
+            1,
+            0
+          ],
+          "actual": [
+            16,
+            17,
+            "0x1.70a3d80000000p-1",
+            18,
+            2,
+            1,
+            0
+          ],
+          "passed": true
+        },
+        {
+          "kind": "dropped",
+          "where": {},
+          "expected": {
+            "HMAC_INVALID": 1,
+            "REPLAY_DUPLICATE_SENDER": 1,
+            "REPLAY_STEP_MISMATCH": 1
+          },
+          "actual": {
+            "HMAC_INVALID": 1,
+            "REPLAY_DUPLICATE_SENDER": 1,
+            "REPLAY_STEP_MISMATCH": 1
+          },
+          "passed": true
+        },
+        {
+          "kind": "rx",
+          "where": {},
+          "expected": 184,
+          "actual": 184,
+          "passed": true
+        }
+      ]
+    },
+    {
+      "id": "AT-08b",
+      "method": "fixture-adapted reference",
+      "status": "PASS",
+      "checks": [
+        {
+          "kind": "state",
+          "where": {
+            "after": 20,
+            "slot": 0
+          },
+          "expected": [
+            16,
+            500,
+            "0x1.ae147ae147ae1p-2",
+            20,
+            16,
+            0,
+            0
+          ],
+          "actual": [
+            16,
+            500,
+            "0x1.ae147ae147ae1p-2",
+            20,
+            16,
+            0,
+            0
+          ],
+          "passed": true
+        }
+      ]
+    },
+    {
+      "id": "X1-equality",
+      "method": "fixture-adapted reference",
+      "status": "PASS",
+      "checks": [
+        {
+          "kind": "decision",
+          "where": {
+            "step": 20,
+            "slot": 0
+          },
+          "expected": [
+            "ALLOW",
+            1,
+            4
+          ],
+          "actual": [
+            "ALLOW",
+            1,
+            4
+          ],
+          "passed": true
+        },
+        {
+          "kind": "state",
+          "where": {
+            "after": 20,
+            "slot": 0
+          },
+          "expected": [
+            16,
+            1001,
+            "0x1.b27247aff148fp-5",
+            20,
+            16,
+            0,
+            0
+          ],
+          "actual": [
+            16,
+            1001,
+            "0x1.b27247aff148fp-5",
+            20,
+            16,
+            0,
+            0
+          ],
+          "passed": true
+        }
+      ]
+    },
+    {
+      "id": "X1-one-step-above",
+      "method": "fixture-adapted reference",
+      "status": "PASS",
+      "checks": [
+        {
+          "kind": "decision",
+          "where": {
+            "step": 20,
+            "slot": 0
+          },
+          "expected": [
+            "REFUSE_RESIDUAL",
+            1,
+            4
+          ],
+          "actual": [
+            "REFUSE_RESIDUAL",
+            1,
+            4
+          ],
+          "passed": true
+        },
+        {
+          "kind": "state",
+          "where": {
+            "after": 20,
+            "slot": 0
+          },
+          "expected": [
+            16,
+            500,
+            null,
+            null,
+            null,
+            0,
+            1
+          ],
+          "actual": [
+            16,
+            500,
+            null,
+            null,
+            null,
+            0,
+            1
+          ],
+          "passed": true
+        }
+      ]
+    },
+    {
+      "id": "X2-refresh-A0",
+      "method": "fixture-adapted reference",
+      "status": "PASS",
+      "checks": [
+        {
+          "kind": "state",
+          "where": {
+            "after": 44,
+            "slot": 5
+          },
+          "expected": [
+            5,
+            77,
+            "0x1.e666666666666p-1",
+            19,
+            5,
+            25,
+            0
+          ],
+          "actual": [
+            5,
+            77,
+            "0x1.e666666666666p-1",
+            19,
+            5,
+            25,
+            0
+          ],
+          "passed": true
+        },
+        {
+          "kind": "state",
+          "where": {
+            "after": 45,
+            "slot": 5
+          },
+          "expected": [
+            5,
+            77,
+            "0x1.3851eb851eb85p-1",
+            45,
+            5,
+            0,
+            0
+          ],
+          "actual": [
+            5,
+            77,
+            "0x1.3851eb851eb85p-1",
+            45,
+            5,
+            0,
+            0
+          ],
+          "passed": true
+        }
+      ]
+    },
+    {
+      "id": "X2-refresh-A1",
+      "method": "fixture-adapted reference",
+      "status": "PASS",
+      "checks": [
+        {
+          "kind": "state",
+          "where": {
+            "after": 44,
+            "slot": 5
+          },
+          "expected": [
+            5,
+            77,
+            "0x1.e666666666666p-1",
+            19,
+            5,
+            25,
+            0
+          ],
+          "actual": [
+            5,
+            77,
+            "0x1.e666666666666p-1",
+            19,
+            5,
+            25,
+            0
+          ],
+          "passed": true
+        },
+        {
+          "kind": "state",
+          "where": {
+            "after": 45,
+            "slot": 5
+          },
+          "expected": [
+            5,
+            77,
+            "0x1.3851eb851eb85p-1",
+            45,
+            5,
+            0,
+            0
+          ],
+          "actual": [
+            5,
+            77,
+            "0x1.3851eb851eb85p-1",
+            45,
+            5,
+            0,
+            0
+          ],
+          "passed": true
+        }
+      ]
+    },
+    {
+      "id": "X2-refresh-A2",
+      "method": "fixture-adapted reference",
+      "status": "PASS",
+      "checks": [
+        {
+          "kind": "state",
+          "where": {
+            "after": 44,
+            "slot": 5
+          },
+          "expected": [
+            5,
+            77,
+            "0x1.e666666666666p-1",
+            19,
+            5,
+            25,
+            0
+          ],
+          "actual": [
+            5,
+            77,
+            "0x1.e666666666666p-1",
+            19,
+            5,
+            25,
+            0
+          ],
+          "passed": true
+        },
+        {
+          "kind": "state",
+          "where": {
+            "after": 45,
+            "slot": 5
+          },
+          "expected": [
+            5,
+            77,
+            "0x1.3851eb851eb85p-1",
+            45,
+            5,
+            0,
+            0
+          ],
+          "actual": [
+            5,
+            77,
+            "0x1.3851eb851eb85p-1",
+            45,
+            5,
+            0,
+            0
+          ],
+          "passed": true
+        }
+      ]
+    },
+    {
+      "id": "X2-refresh-A3",
+      "method": "fixture-adapted reference",
+      "status": "PASS",
+      "checks": [
+        {
+          "kind": "state",
+          "where": {
+            "after": 44,
+            "slot": 5
+          },
+          "expected": [
+            5,
+            77,
+            "0x1.e666666666666p-1",
+            19,
+            5,
+            25,
+            0
+          ],
+          "actual": [
+            5,
+            77,
+            "0x1.e666666666666p-1",
+            19,
+            5,
+            25,
+            0
+          ],
+          "passed": true
+        },
+        {
+          "kind": "state",
+          "where": {
+            "after": 45,
+            "slot": 5
+          },
+          "expected": [
+            5,
+            77,
+            "0x1.3851eb851eb85p-1",
+            45,
+            5,
+            0,
+            0
+          ],
+          "actual": [
+            5,
+            77,
+            "0x1.3851eb851eb85p-1",
+            45,
+            5,
+            0,
+            0
+          ],
+          "passed": true
+        }
+      ]
+    },
+    {
+      "id": "X2-refresh-A4",
+      "method": "fixture-adapted reference",
+      "status": "PASS",
+      "checks": [
+        {
+          "kind": "state",
+          "where": {
+            "after": 44,
+            "slot": 5
+          },
+          "expected": [
+            5,
+            77,
+            "0x1.e666666666666p-1",
+            19,
+            5,
+            25,
+            0
+          ],
+          "actual": [
+            5,
+            77,
+            "0x1.e666666666666p-1",
+            19,
+            5,
+            25,
+            0
+          ],
+          "passed": true
+        },
+        {
+          "kind": "state",
+          "where": {
+            "after": 45,
+            "slot": 5
+          },
+          "expected": [
+            5,
+            77,
+            "0x1.3851eb851eb85p-1",
+            45,
+            5,
+            0,
+            0
+          ],
+          "actual": [
+            5,
+            77,
+            "0x1.3851eb851eb85p-1",
+            45,
+            5,
+            0,
+            0
+          ],
+          "passed": true
+        }
+      ]
+    },
+    {
+      "id": "X2-refresh-A5",
+      "method": "fixture-adapted reference",
+      "status": "PASS",
+      "checks": [
+        {
+          "kind": "state",
+          "where": {
+            "after": 44,
+            "slot": 5
+          },
+          "expected": [
+            5,
+            77,
+            "0x1.e666666666666p-1",
+            19,
+            5,
+            25,
+            0
+          ],
+          "actual": [
+            5,
+            77,
+            "0x1.e666666666666p-1",
+            19,
+            5,
+            25,
+            0
+          ],
+          "passed": true
+        },
+        {
+          "kind": "state",
+          "where": {
+            "after": 45,
+            "slot": 5
+          },
+          "expected": [
+            5,
+            77,
+            "0x1.3851eb851eb85p-1",
+            45,
+            5,
+            0,
+            0
+          ],
+          "actual": [
+            5,
+            77,
+            "0x1.3851eb851eb85p-1",
+            45,
+            5,
+            0,
+            0
+          ],
+          "passed": true
+        }
+      ]
+    },
+    {
+      "id": "X3-rounding",
+      "method": "locked primitive",
+      "status": "PASS",
+      "checks": [
+        {
+          "kind": "fitness",
+          "where": 0,
+          "expected": "0x1.195ccb028ccd7p-5",
+          "actual": "0x1.195ccb028ccd7p-5",
+          "passed": true
+        },
+        {
+          "kind": "fitness",
+          "where": 1048575,
+          "expected": "0x1.3d80b135fc641p-4",
+          "actual": "0x1.3d80b135fc641p-4",
+          "passed": true
+        },
+        {
+          "kind": "fitness",
+          "where": 349525,
+          "expected": "0x1.38b6e3b6239b8p-4",
+          "actual": "0x1.38b6e3b6239b8p-4",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "id": "X4-six-tables",
+      "method": "locked primitive",
+      "status": "PASS",
+      "checks": [
+        {
+          "kind": "fitness",
+          "where": 0,
+          "expected": "0x1.9333333333333p-5",
+          "actual": "0x1.9333333333333p-5",
+          "passed": true
+        },
+        {
+          "kind": "fitness",
+          "where": 1048575,
+          "expected": "0x1.9333333333333p-11",
+          "actual": "0x1.9333333333333p-11",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "id": "X5-A2-wire-value",
+      "method": "fixture-adapted reference",
+      "status": "PASS",
+      "checks": [
+        {
+          "kind": "decision",
+          "where": {
+            "step": 20,
+            "slot": 0
+          },
+          "expected": [
+            "ADOPT",
+            2,
+            4
+          ],
+          "actual": [
+            "ADOPT",
+            2,
+            4
+          ],
+          "passed": true
+        },
+        {
+          "kind": "state",
+          "where": {
+            "after": 20,
+            "slot": 0
+          },
+          "expected": [
+            16,
+            1,
+            "0x1.66666632dc42bp-1",
+            20,
+            16,
+            0,
+            0
+          ],
+          "actual": [
+            16,
+            1,
+            "0x1.66666632dc42bp-1",
+            20,
+            16,
+            0,
+            0
+          ],
+          "passed": true
+        }
+      ]
+    },
+    {
+      "id": "X6-known-answer-frame",
+      "method": "locked primitive",
+      "status": "PASS",
+      "checks": [
+        {
+          "kind": "frame",
+          "where": null,
+          "expected": "000abcde3f33333300120014100264caf444be7966098b754fef76cc788176c0797f4acc78ab4ba7c3409a04f406",
+          "actual": "000abcde3f33333300120014100264caf444be7966098b754fef76cc788176c0797f4acc78ab4ba7c3409a04f406",
+          "passed": true
+        }
+      ]
+    }
+  ]
+}

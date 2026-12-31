@@ -1,0 +1,6 @@
+FRAME_LENGTH actual INVALID_LENGTH rejected True sender_not_seen True
+STATE_BITS_INVALID actual INVALID_CLAIM rejected True sender_not_seen True
+VALUE_INVALID actual INVALID_CLAIM rejected True sender_not_seen True
+MEASUREMENT_STEP_INVALID actual INVALID_PROVENANCE rejected True sender_not_seen True
+MEASURER_INVALID actual INVALID_PROVENANCE rejected True sender_not_seen True
+theta hex: 0x1.b27247aff148fp-5 expected: 0x1.b27247aff148fp-5
