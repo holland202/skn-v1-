@@ -1,0 +1,293 @@
+{
+ "BOTH B": {
+  "R BLANK": 720
+ },
+ "BOTH HA": {
+  "R ADOPT": 720
+ },
+ "BOTH HC": {
+  "L BETTER": 274,
+  "L CONFIRMED": 125,
+  "L STAYED": 283,
+  "R MATCH": 38,
+  "R MISMATCH": 682
+ },
+ "BOTH HT": {
+  "L BETTER": 388,
+  "L STAYED": 332,
+  "R TWO": 720
+ },
+ "BOTH HV": {
+  "R VISIT": 720
+ },
+ "BOTH RA": {
+  "R ADOPT": 720
+ },
+ "BOTH RC": {
+  "L BETTER": 154,
+  "L CONFIRMED": 137,
+  "L STAYED": 185,
+  "R MATCH": 244,
+  "R MISMATCH": 476
+ },
+ "BOTH RT": {
+  "L BETTER": 354,
+  "L STAYED": 366,
+  "R TWO": 720
+ },
+ "BOTH RV": {
+  "R VISIT": 720
+ },
+ "BOTH SV": {
+  "R VISIT": 720
+ },
+ "CHANGING B": {
+  "R BLANK": 720
+ },
+ "CHANGING HA": {
+  "R ADOPT": 720
+ },
+ "CHANGING HC": {
+  "L BETTER": 48,
+  "L CONFIRMED": 116,
+  "L STAYED": 77,
+  "R MATCH": 479,
+  "R MISMATCH": 241
+ },
+ "CHANGING HT": {
+  "L BETTER": 245,
+  "L STAYED": 475,
+  "R TWO": 720
+ },
+ "CHANGING HV": {
+  "R VISIT": 720
+ },
+ "CHANGING RA": {
+  "R ADOPT": 720
+ },
+ "CHANGING RC": {
+  "L BETTER": 39,
+  "L CONFIRMED": 109,
+  "L STAYED": 38,
+  "R MATCH": 534,
+  "R MISMATCH": 186
+ },
+ "CHANGING RT": {
+  "L BETTER": 367,
+  "L STAYED": 353,
+  "R TWO": 720
+ },
+ "CHANGING RV": {
+  "R VISIT": 720
+ },
+ "CHANGING SV": {
+  "R VISIT": 720
+ },
+ "FAULTY B": {
+  "R BLANK": 720
+ },
+ "FAULTY HA": {
+  "R ADOPT": 720
+ },
+ "FAULTY HC": {
+  "L BETTER": 64,
+  "L CONFIRMED": 257,
+  "L STAYED": 58,
+  "R MATCH": 341,
+  "R MISMATCH": 379
+ },
+ "FAULTY HT": {
+  "L BETTER": 407,
+  "L STAYED": 313,
+  "R TWO": 720
+ },
+ "FAULTY HV": {
+  "R VISIT": 720
+ },
+ "FAULTY RA": {
+  "R ADOPT": 720
+ },
+ "FAULTY RC": {
+  "L BETTER": 25,
+  "L CONFIRMED": 123,
+  "L STAYED": 23,
+  "R MATCH": 549,
+  "R MISMATCH": 171
+ },
+ "FAULTY RT": {
+  "L BETTER": 362,
+  "L STAYED": 358,
+  "R TWO": 720
+ },
+ "FAULTY RV": {
+  "R VISIT": 720
+ },
+ "FAULTY SV": {
+  "R VISIT": 720
+ },
+ "RATE00 B": {
+  "R BLANK": 720
+ },
+ "RATE00 HA": {
+  "R ADOPT": 720
+ },
+ "RATE00 HC": {
+  "L CONFIRMED": 11,
+  "R MATCH": 709,
+  "R MISMATCH": 11
+ },
+ "RATE00 HT": {
+  "L BETTER": 238,
+  "L STAYED": 482,
+  "R TWO": 720
+ },
+ "RATE00 HV": {
+  "R VISIT": 720
+ },
+ "RATE00 RA": {
+  "R ADOPT": 720
+ },
+ "RATE00 RC": {
+  "L BETTER": 1,
+  "L CONFIRMED": 8,
+  "R MATCH": 711,
+  "R MISMATCH": 9
+ },
+ "RATE00 RT": {
+  "L BETTER": 353,
+  "L STAYED": 367,
+  "R TWO": 720
+ },
+ "RATE00 RV": {
+  "R VISIT": 720
+ },
+ "RATE00 SV": {
+  "R VISIT": 720
+ },
+ "RATE01 B": {
+  "R BLANK": 720
+ },
+ "RATE01 HA": {
+  "R ADOPT": 720
+ },
+ "RATE01 HC": {
+  "L BETTER": 6,
+  "L CONFIRMED": 141,
+  "L STAYED": 10,
+  "R MATCH": 563,
+  "R MISMATCH": 157
+ },
+ "RATE01 HT": {
+  "L BETTER": 309,
+  "L STAYED": 411,
+  "R TWO": 720
+ },
+ "RATE01 HV": {
+  "R VISIT": 720
+ },
+ "RATE01 RA": {
+  "R ADOPT": 720
+ },
+ "RATE01 RC": {
+  "L BETTER": 4,
+  "L CONFIRMED": 58,
+  "L STAYED": 5,
+  "R MATCH": 653,
+  "R MISMATCH": 67
+ },
+ "RATE01 RT": {
+  "L BETTER": 358,
+  "L STAYED": 362,
+  "R TWO": 720
+ },
+ "RATE01 RV": {
+  "R VISIT": 720
+ },
+ "RATE01 SV": {
+  "R VISIT": 720
+ },
+ "RATE06 B": {
+  "R BLANK": 720
+ },
+ "RATE06 HA": {
+  "R ADOPT": 720
+ },
+ "RATE06 HC": {
+  "L BETTER": 143,
+  "L CONFIRMED": 255,
+  "L STAYED": 127,
+  "R MATCH": 195,
+  "R MISMATCH": 525
+ },
+ "RATE06 HT": {
+  "L BETTER": 429,
+  "L STAYED": 291,
+  "R TWO": 720
+ },
+ "RATE06 HV": {
+  "R VISIT": 720
+ },
+ "RATE06 RA": {
+  "R ADOPT": 720
+ },
+ "RATE06 RC": {
+  "L BETTER": 58,
+  "L CONFIRMED": 147,
+  "L STAYED": 58,
+  "R MATCH": 457,
+  "R MISMATCH": 263
+ },
+ "RATE06 RT": {
+  "L BETTER": 342,
+  "L STAYED": 378,
+  "R TWO": 720
+ },
+ "RATE06 RV": {
+  "R VISIT": 720
+ },
+ "RATE06 SV": {
+  "R VISIT": 720
+ },
+ "RATE12 B": {
+  "R BLANK": 720
+ },
+ "RATE12 HA": {
+  "R ADOPT": 720
+ },
+ "RATE12 HC": {
+  "L BETTER": 253,
+  "L CONFIRMED": 180,
+  "L STAYED": 231,
+  "R MATCH": 56,
+  "R MISMATCH": 664
+ },
+ "RATE12 HT": {
+  "L BETTER": 415,
+  "L STAYED": 305,
+  "R TWO": 720
+ },
+ "RATE12 HV": {
+  "R VISIT": 720
+ },
+ "RATE12 RA": {
+  "R ADOPT": 720
+ },
+ "RATE12 RC": {
+  "L BETTER": 109,
+  "L CONFIRMED": 161,
+  "L STAYED": 147,
+  "R MATCH": 303,
+  "R MISMATCH": 417
+ },
+ "RATE12 RT": {
+  "L BETTER": 361,
+  "L STAYED": 359,
+  "R TWO": 720
+ },
+ "RATE12 RV": {
+  "R VISIT": 720
+ },
+ "RATE12 SV": {
+  "R VISIT": 720
+ }
+}
