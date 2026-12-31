@@ -1,0 +1,8 @@
+Engine [] row errors 0 event errors 0 delta 0.0
+SwapRows [] row errors 58 event errors 0 delta 0.0
+MissingLast ['ENDPOINT'] row errors 0 event errors 0 delta 0.00027492915671833984
+DiagnosticLoss [] row errors 0 event errors 12 delta 0.0
+cached digest matches True
+edited suffix accepted trace equal False delta -0.0008724445177027418
+fresh digest matches False
+fresh check rejected CHECKPOINT_MISMATCH

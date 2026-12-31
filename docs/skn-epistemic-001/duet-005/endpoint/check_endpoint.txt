@@ -1,0 +1,14 @@
+primary engine: all vectors pass
+caught ChatGPT's probe: pending newcomers taken out of the sum: first 30 vectors 0, X9 4
+caught pending newcomers missing in the values themselves: first 30 vectors 2, X9 4
+caught newcomers missing in their first step: first 30 vectors 0, X9 11
+caught the replaced agent counted instead of the newcomer: first 30 vectors 0, X9 6
+caught claims counted instead of true values: first 30 vectors 0, X9 11
+caught slot 15 left out: first 30 vectors 0, X9 11
+caught true values from before the shift: first 30 vectors 0, X9 11
+caught step 20 counted as well: first 30 vectors 0, X9 5
+caught step 21 left out: first 30 vectors 0, X9 5
+caught step 200 left out: first 30 vectors 0, X9 5
+caught divided by 200 steps: first 30 vectors 0, X9 5
+caught all 200 steps averaged: first 30 vectors 0, X9 5
+12 endpoint faults. Seen by the first 30 vectors: 1. Seen by X9: 12

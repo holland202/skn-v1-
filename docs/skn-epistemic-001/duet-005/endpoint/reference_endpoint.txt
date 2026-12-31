@@ -1,0 +1,12 @@
+ok   X9-who-counts-A0 
+ok   X9-who-counts-A1 
+ok   X9-who-counts-A2 
+ok   X9-who-counts-A3 
+ok   X9-who-counts-A4 
+ok   X9-who-counts-A5 
+ok   X9-whole-run-A0 
+ok   X9-whole-run-A1 
+ok   X9-whole-run-A3 
+ok   X9-whole-run-A4 
+ok   X9-whole-run-A5 
+11 vectors run, 0 failed. Not run, because this engine never receives frames out of order: 

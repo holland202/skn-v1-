@@ -1,0 +1,16 @@
+FIND-01 no observer | stopped: HARNESS_ERROR REPLAY_STEP_MISMATCH t=20 receiver=10 | logged: {'reason': 'REPLAY_STEP_MISMATCH', 't': 20, 'receiver': 10, 'arm': 'A3', 'mode': 'HONEST'}
+   asked for a result: HARNESS_ERROR VOID_RUN REPLAY_STEP_MISMATCH t=20
+FIND-01 observer looks on | stopped: HARNESS_ERROR REPLAY_STEP_MISMATCH t=20 receiver=10 | logged: {'reason': 'REPLAY_STEP_MISMATCH', 't': 20, 'receiver': 10, 'arm': 'A3', 'mode': 'HONEST'}
+   asked for a result: HARNESS_ERROR VOID_RUN REPLAY_STEP_MISMATCH t=20
+FIND-01 DEV_CHANNEL that passes everything on | stopped: HARNESS_ERROR REPLAY_STEP_MISMATCH t=20 receiver=10 | logged: {'reason': 'REPLAY_STEP_MISMATCH', 't': 20, 'receiver': 10, 'arm': 'A3', 'mode': 'DEV_CHANNEL'}
+   asked for a result: HARNESS_ERROR VOID_RUN REPLAY_STEP_MISMATCH t=20
+FIND-01 AUTH_CTRL, asked for by name | run ends, refused: {'REPLAY_STEP_MISMATCH': 46}
+FIND-01 channel without a mode | refused: CHANNEL_NOT_ALLOWED_IN_HONEST_MODE
+FIND-04 false trace hash | refused: CHECKPOINT_DIFFERS trace_sha
+FIND-04 changed settings | refused: CHECKPOINT_MISMATCH
+FIND-04 one endpoint sum raised by 1 | refused: CHECKPOINT_DIFFERS step_sums
+FIND-04 byte count raised by one frame | refused: CHECKPOINT_DIFFERS tx
+FIND-04 one reading missing | refused: CHECKPOINT_DIFFERS log
+FIND-04 resumed run | full digest equal: True | readings 1280 of 1280 | endpoint equal: True
+FIND-02 endpoint moved by -0.006010507254675113 on development seed 0, arm A3 | which vectors see it: endpoint/check_endpoint.txt
+FIND-04 111 values of a checkpoint edited one at a time, accepted: 0

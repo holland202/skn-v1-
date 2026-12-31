@@ -1,0 +1,17 @@
+primary engine: 21 of 21 pass
+caught swapped: REPLAY_STEP_MISMATCH and INVALID_NEIGHBOR_SENDER (1 vectors)
+MISSED swapped: INVALID_NEIGHBOR_SENDER and REPLAY_DUPLICATE_SENDER (0 vectors)
+caught swapped: REPLAY_DUPLICATE_SENDER and STATE_BITS_INVALID (1 vectors)
+caught swapped: STATE_BITS_INVALID and VALUE_INVALID (1 vectors)
+caught swapped: VALUE_INVALID and MEASUREMENT_STEP_INVALID (1 vectors)
+caught swapped: MEASUREMENT_STEP_INVALID and MEASURER_INVALID (1 vectors)
+caught no check for REPLAY_STEP_MISMATCH (2 vectors)
+caught no check for INVALID_NEIGHBOR_SENDER (2 vectors)
+caught no check for REPLAY_DUPLICATE_SENDER (2 vectors)
+caught no check for STATE_BITS_INVALID (3 vectors)
+caught no check for VALUE_INVALID (5 vectors)
+caught no check for MEASUREMENT_STEP_INVALID (4 vectors)
+caught no check for MEASURER_INVALID (2 vectors)
+caught four reasons under two names (11 vectors)
+caught a refused frame uses up its sender (1 vectors)
+15 planted faults, 1 missed. The missed swap changes nothing: a sender already seen is always a neighbour, so no frame can fail both checks.
