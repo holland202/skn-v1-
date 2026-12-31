@@ -1,0 +1,79 @@
+[
+  {
+    "contrast": "A3-A1",
+    "dev_mean": 0.009100890128101335,
+    "dev_se": 0.002757967783469062,
+    "gemini_reported": -0.002,
+    "duet": -0.013,
+    "chatgpt_locked": 0.004,
+    "gemini_abs_error": 0.011100890128101336,
+    "duet_abs_error": 0.022100890128101333,
+    "chatgpt_abs_error": 0.005100890128101335
+  },
+  {
+    "contrast": "A3-A2",
+    "dev_mean": 0.0018000200955696488,
+    "dev_se": 0.0023236159126985277,
+    "gemini_reported": -0.005,
+    "duet": -0.014,
+    "chatgpt_locked": -0.002,
+    "gemini_abs_error": 0.006800020095569649,
+    "duet_abs_error": 0.015800020095569647,
+    "chatgpt_abs_error": 0.003800020095569649
+  },
+  {
+    "contrast": "A3-A5",
+    "dev_mean": -0.00683131574204004,
+    "dev_se": 0.0017950174577219759,
+    "gemini_reported": -0.01,
+    "duet": -0.028,
+    "chatgpt_locked": -0.009,
+    "gemini_abs_error": 0.0031686842579599604,
+    "duet_abs_error": 0.02116868425795996,
+    "chatgpt_abs_error": 0.0021686842579599595
+  },
+  {
+    "contrast": "A4-A3",
+    "dev_mean": 0.002141295661021181,
+    "dev_se": 0.0004527350715398241,
+    "gemini_reported": 0.002,
+    "duet": 0,
+    "chatgpt_locked": 0.001,
+    "gemini_abs_error": 0.00014129566102118098,
+    "duet_abs_error": 0.002141295661021181,
+    "chatgpt_abs_error": 0.001141295661021181
+  },
+  {
+    "contrast": "A3-A0",
+    "dev_mean": 0.0013825156351041923,
+    "dev_se": 0.0009619623591266473,
+    "gemini_reported": 0.002,
+    "duet": 0.002,
+    "chatgpt_locked": 0.02,
+    "gemini_abs_error": 0.0006174843648958078,
+    "duet_abs_error": 0.0006174843648958078,
+    "chatgpt_abs_error": 0.018617484364895808
+  },
+  {
+    "contrast": "interaction",
+    "dev_mean": -0.005159574371510506,
+    "dev_se": 0.0027603951923064695,
+    "gemini_reported": -0.001,
+    "duet": -0.001,
+    "chatgpt_locked": -0.005,
+    "gemini_abs_error": 0.004159574371510506,
+    "duet_abs_error": 0.004159574371510506,
+    "chatgpt_abs_error": 0.00015957437151050552
+  },
+  {
+    "contrast": "A5-A1",
+    "dev_mean": 0.015932205870141374,
+    "dev_se": 0.0019502399888322224,
+    "gemini_reported": 0.008,
+    "duet": 0.012,
+    "chatgpt_locked": 0.013,
+    "gemini_abs_error": 0.007932205870141373,
+    "duet_abs_error": 0.003932205870141373,
+    "chatgpt_abs_error": 0.002932205870141374
+  }
+]
