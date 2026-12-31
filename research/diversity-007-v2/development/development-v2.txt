@@ -1,0 +1,65 @@
+SKN-DIVERSITY-007, 768 seeds, 149760 rows, intervals of 3.15 standard errors
+
+ANSWER: YES, but whether it reaches the useful amount of 5 finds is not settled
+
+     outcome     where      finds  interval           question
+P1   SUPPORTED   hidden     +3.43  [+0.37, +6.48]   shared nearness memory against the best single one, each with its own best settings: all-near minus own-near, predicted above 0
+P2   UNRESOLVED  hidden     +2.27  [-0.98, +5.51]   shared memory with learned borders against the best single one, each with its own best settings: all-learned minus own-near, predicted above 0
+K1   SUPPORTED   hidden    +12.98  [+9.58, +16.39]  control: a shared memory that is told the true borders wins by a useful amount: all-told minus own-near, predicted above 5
+K2   SUPPORTED   single     +7.03  [+3.28, +10.78]  control: with one region for the whole map, one shared map wins: all-one minus own-near, predicted above 0
+S1   SUPPORTED   hidden    +20.56  [+17.53, +23.58] the same single memory with and without messages about where: own-near minus own-near at 100% loss, predicted above 5
+S2   SUPPORTED   hidden    +25.29  [+22.41, +28.16] remembering outcomes at all, against remembering places only: own-near minus blind, predicted above 5
+S3   SUPPORTED   hidden    -12.91  [-16.26, -9.57]  one shared map for everything loses to the single memory: all-one minus own-near, predicted below 0
+S4   UNRESOLVED  hidden     -3.26  [-6.61, +0.09]   fixed borders in the wrong place lose to the single memory: all-fixed minus own-near, predicted below 0
+S5   SUPPORTED   guess      +4.79  [+1.32, +8.27]   fixed borders near the right place beat the single memory: all-fixed minus own-near, predicted above 0
+S6   SUPPORTED   hidden     +5.53  [+2.16, +8.90]   learned borders beat fixed ones when the place is unknown: all-learned minus all-fixed, predicted above 0
+S7   SUPPORTED   hidden     +5.08  [+1.80, +8.36]   same layout on both sides: sharing with learned borders beats learning them alone: all-learned minus own-learned, predicted above 0
+S8   UNRESOLVED  hidden     +0.40  [-2.79, +3.59]   no loss: nearness: all-near minus own-near, predicted above 0
+S9   UNRESOLVED  hidden     +3.22  [-0.25, +6.69]   no loss: learned borders: all-learned minus own-near, predicted above 0
+S10  UNRESOLVED  hidden     +1.82  [-1.38, +5.02]   60% loss: nearness: all-near minus own-near, predicted above 0
+S11  UNRESOLVED  hidden     +1.14  [-2.13, +4.40]   60% loss: learned borders: all-learned minus own-near, predicted above 0
+S12  SUPPORTED   hidden     +1.07  [-1.96, +4.11]   90% loss: nearness gives nothing useful: all-near minus own-near, predicted below 5
+S13  SUPPORTED   hidden     +1.06  [-2.09, +4.21]   90% loss: learned borders give nothing useful: all-learned minus own-near, predicted below 5
+S14  UNRESOLVED  hidden     +3.15  [-0.06, +6.36]   30% loss in bursts: nearness: all-near minus own-near, predicted above 0
+S15  UNRESOLVED  hidden     +1.96  [-1.34, +5.27]   30% loss in bursts: learned borders: all-learned minus own-near, predicted above 0
+S16  UNRESOLVED  blobs      +2.26  [-0.86, +5.37]   borders no layout can draw: nearness: all-near minus own-near, predicted above 0
+S17  UNRESOLVED  blobs      +1.79  [-1.35, +4.92]   borders no layout can draw: learned borders: all-learned minus own-near, predicted above 0
+S18  UNRESOLVED  hidden     -1.25  [-4.42, +1.92]   the plain single memory is as good as the best one: own-plain minus own-near, predicted within 3 of 0
+S19  UNRESOLVED  hidden     +4.68  [+1.21, +8.15]   the setting of the earlier studies costs the single memory: own-plain minus own-plain-2, predicted above 2
+S20  SUPPORTED   hidden     +4.01  [+0.98, +7.05]   outcomes of others and nothing else, at the settings of the shared memory: all-near minus own-near-16-2, predicted above 0
+S21  UNRESOLVED  hidden     +1.79  [-1.61, +5.20]   outcomes of others and nothing else, at the settings of the single memory: all-near-8-3 minus own-near, predicted above 0
+S22  SUPPORTED   hidden    +10.10  [+6.83, +13.37]  outcomes of others and nothing else, when both sides know the true borders: all-told minus own-told-16, predicted above 5
+
+Mean finds
+                         blind     own-plain   own-plain-2      own-near     own-fixed   own-learned      own-told own-near-16-2   own-told-16       all-one     all-fixed   all-learned      all-near      all-told  all-near-8-3
+hidden 0                266.46        293.80        289.17        295.56        292.13        291.64        300.74        293.19        297.76        282.13        289.83        298.78        295.96        307.92        294.54
+hidden 30               263.11        287.15        282.47        288.40        285.48        285.59        292.50        287.81        291.28        275.49        285.14        290.67        291.82        301.38        290.19
+hidden burst30          259.53        285.49        279.44        285.86        283.33        282.99        289.31        284.99        289.08        273.47        283.89        287.83        289.02        299.51        286.84
+hidden 60               256.99        281.64        272.58        280.61        278.32        279.20        285.86        281.12        285.89        272.08        278.84        281.75        282.43        290.85        281.57
+hidden 90               246.74        271.50        260.68        270.89        271.46        270.29        275.45        271.66        276.22        267.60        269.15        271.95        271.96        278.24        269.66
+hidden 100              239.75        268.74        256.93        267.84        265.90        265.64        271.84        267.64        273.24        268.74        265.90        265.64        267.64        273.24        267.84
+guess 30                262.76        288.87        282.18        289.12        289.34        287.61        292.29        288.12        292.33        275.96        293.92        290.75        292.25        300.61        290.56
+guess 100               240.13        268.36        260.15        268.34        269.18        268.05        271.59        268.75        272.67        268.36        269.18        268.05        268.75        272.67        268.34
+single 0                266.28        305.40        301.19        303.76        300.29        298.48        303.91        300.56        305.40        310.79        306.60        308.00        309.36        310.79        311.95
+single 30               262.51        297.76        291.29        296.91        293.57        292.33        296.22        295.95        297.76        303.31        301.02        300.63        301.98        303.31        303.15
+single 100              240.05        276.84        268.62        275.43        272.76        271.96        274.55        275.25        276.84        276.84        272.76        271.96        275.25        276.84        275.43
+blobs 30                262.89        288.87        282.75        287.32        285.55        286.21        292.26        287.36        292.77        276.03        284.40        289.11        289.58        300.28        288.07
+blobs 100               241.05        268.36        258.87        267.28        265.78        266.34        271.10        268.94        272.17        268.36        265.78        266.34        268.94        272.17        267.28
+
+Budget used per mission: mean outcomes learned / mean counted memory operations, thousands / stored numbers per walker
+blind                 0        0      0
+own-plain          1186       18      8
+own-plain-2        1153       18      8
+own-near           1176     1029    512
+own-fixed          1190       49     32
+own-learned        1189      796    528
+own-told           1174       49     32
+own-near-16-2      1193     1031    512
+own-told-16        1188       49     32
+all-one            4725       25      8
+all-fixed          4786       56     32
+all-learned        4785     1141    528
+all-near           4817     1038    512
+all-told           4749       56     32
+all-near-8-3       4750     1037    512
+
