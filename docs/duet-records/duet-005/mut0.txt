@@ -1,0 +1,17 @@
+caught  R1 ring passes facts one way only
+caught  R3 movement draws restart after handover
+caught  R5 team cells count the first 80 steps too
+PASSES  R7 survivor gate switched off
+PASSES  R9 both newcomers get one packet seed
+PASSES  R11 make_world: one class only
+PASSES  R13 make_world: another movement stream
+PASSES  R15 map 10000 counted as uniform
+PASSES  R17 distances measured from newcomer 0
+PASSES  S2 P3 and P4 swapped
+PASSES  S4 MISPLACED scored for ROTATED
+PASSES  S6 no correction for six comparisons
+PASSES  S8 P3 threshold 0.4
+PASSES  S10 rotated effect with the wrong sign
+PASSES  S12 REFUTED also when the interval touches the threshold
+PASSES  S14 unresolved reported as refuted
+PASSES  S16 shortfall at step 40 taken at 60

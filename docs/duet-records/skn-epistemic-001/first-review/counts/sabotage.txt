@@ -1,0 +1,63 @@
+1. TURNOVER, exact
+  events 17, replacements 34, agents 12: 2.83 replacements per place
+  mean life if drawn at random: 60 steps = as many queries
+  chance that a place is never replaced: 0.0451, expected places 0.54
+  chance that the two newcomers of one event are neighbours: 5/11 = 0.4545, expected events per run 7.73
+  packets per run at one per neighbour: 170; if a newcomer cannot send in the event it arrives: 154.5 on average
+  FAIL 18 events, 36 replacements
+  FAIL neighbouring newcomers in 4/15 of the events
+  FAIL 144 packets per run
+2. BUDGET, exact
+  queries per run 2400 of 1048576 states = 0.229%
+  looking at all 20 one-bit neighbours costs 20 queries = 20 steps; a mean life holds 3.0 such looks
+  checking all 5 packets costs 5 queries = 8.3% of a mean life
+  FAIL 3200 queries
+3. PACKET, exact
+  46 bytes - full HMAC-SHA-256 tag 32 = 14 for content; state needs 3
+  46 bytes - tag cut to 16 = 30 for content
+  ok   14 bytes of content beside a full tag
+4. LANDSCAPES (6 of them, all states computed)
+  world  mean    sd      best    peaks  mean peak
+  0      0.5421  0.0416  0.7003      1  0.7003
+  1      0.5045  0.0477  0.6806      1  0.6806
+  2      0.4985  0.0515  0.6923      1  0.6923
+  3      0.5642  0.0518  0.7524      1  0.7524
+  4      0.4477  0.0413  0.5999      1  0.5999
+  5      0.5196  0.0480  0.6955      1  0.6955
+  a value outside [0,1] needs an error of 0.248 at the best state seen
+  ok   fast table = slow definition on 200 states
+  FAIL rugged: more than 500 peaks in every world
+  ok   best value stays below 0.9: clipping at 1 cannot bite without an error above 0.1
+5. WHAT 'PARTIAL SHIFT' MEANS FOR 'STALE BUT ACCURATE'
+  a) m of the 20 tables redrawn whole. Share of states whose value moves by at most eps:
+      m    sd of change   eps=0.01  eps=0.02  eps=0.05
+       1   0.0204         0.360    0.640    1.000
+       2   0.0289         0.262    0.497    0.917
+       5   0.0456         0.171    0.334    0.722
+      10   0.0645         0.122    0.242    0.559
+      20   0.0913         0.087    0.173    0.415
+  b) a share q of all table entries redrawn. Share of states with exactly the old value, (1-q)^20:
+      q=0.01: 0.818  q=0.02: 0.668  q=0.05: 0.358  q=0.1: 0.122  q=0.2: 0.012
+      counted on one landscape: m=5, eps=0.02: 0.375; q=0.05: 0.062
+      the same shift at the 1 old peaks, the states worth passing on: the old value is -0.001 too high on average (expected 0.045); within 0.02 for 1.000 of them
+  FAIL old peaks are overvalued after the shift
+  ok   m=5 redrawn whole: a counted share within 0.1 of the computed one
+  FAIL q=0.05: a counted share within 0.15 of the computed one
+6. HONEST BUT CHOSEN: a sender passes on the best of m readings with error sd s
+  how far that claim lies above the true value, in units of s, all states equal (worst case):
+      m=1: -0.00  m=5: 1.17  m=20: 1.87  m=80: 2.43
+  a check at two sd of (claim - new reading) refuses 19.6% of such honest claims, not 4.6%
+  ok   best of 20 lies 1.87 sd too high (known value 1.867)
+7. WORLDS NEEDED for one paired contrast, normal approximation
+      effect / sd between worlds   1 test   family of 4   (two-sided 0.05, power 0.90)
+      1.0                          11       15
+      0.5                          43       58
+      0.3                          117      159
+      0.2                          263      358
+      0.1                          1051     1429
+  interaction against main effect, equal and independent errors per arm: sd x 2.0 -> worlds x 4
+  Bonferroni 4, bootstrap B=100000: ranks 625 and 99376
+  same rule at 6 (as in SWARM-KNOWLEDGE-003): 417 and 99584
+  ok   the rank rule gives 417 and 99584 for six, as in SWARM-KNOWLEDGE-003
+CHECKS 6 of 13
+DIGEST 197aa3f8ba8cbb64d1df6a6e5cac8134fa0533ea168ca45148582405b6230b6d
