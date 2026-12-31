@@ -1,0 +1,9 @@
+caught steps 19 and 20 in, 198 and 199 out: X9 0 of 11, X10 6 of 6
+caught A2 only: steps 20 to 199: X9 0 of 11, X10 1 of 6
+caught pending newcomers left out of the mean: X9 2 of 11, X10 2 of 6
+caught positions from before the step: X9 6 of 11, X10 6 of 6
+caught the best agent only: X9 6 of 11, X10 6 of 6
+caught slot 0 only: X9 6 of 11, X10 6 of 6
+caught steps 22 to 199 count more or less: X9 0 of 11, X10 6 of 6
+caught a plain running total: X9 5 of 11, X10 3 of 6
+8 faults, missed by X10: 0

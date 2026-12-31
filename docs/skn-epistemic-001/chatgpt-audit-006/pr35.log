@@ -1,0 +1,8 @@
+Engine [] row errors 0 event errors 0 delta 0.0
+SwapRows ['STORED step_sums'] row errors 58 event errors 0 delta 0.0
+MissingLast ['ENDPOINT'] row errors 0 event errors 0 delta 0.00027492915671833984
+DiagnosticLoss ['STORED events'] row errors 0 event errors 12 delta 0.0
+cached digest matches False
+rejected CHECKPOINT_MISMATCH
+fresh digest matches False
+fresh check rejected CHECKPOINT_MISMATCH
