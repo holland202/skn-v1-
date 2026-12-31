@@ -1,0 +1,89 @@
+# primary engine
+ok   AT-01a 
+ok   AT-01b 
+ok   AT-02a 
+ok   AT-02b 
+ok   AT-03 
+ok   AT-04 
+ok   AT-05-A3 
+ok   AT-05-A3-reversed 
+ok   AT-05-A5 
+ok   AT-05-A5-reversed 
+ok   AT-06-A4 
+ok   AT-06-A3 
+ok   AT-06-mixed 
+ok   AT-07a 
+ok   AT-07b 
+ok   AT-07b-mirrored 
+ok   AT-08a 
+ok   AT-08b 
+ok   X1-equality 
+ok   X1-one-step-above 
+ok   X2-refresh-A0 
+ok   X2-refresh-A1 
+ok   X2-refresh-A2 
+ok   X2-refresh-A3 
+ok   X2-refresh-A4 
+ok   X2-refresh-A5 
+ok   X3-rounding 
+ok   X4-six-tables 
+ok   X5-A2-wire-value 
+ok   X6-known-answer-frame 
+AT-05 with the senders printed in the review: my engine fails | an engine that breaks ties by neighbour order passes
+# wrong engines: which vectors catch them, against what the review claims
+ok   RawInCheckOnly: AT-01a, AT-01b
+ok   AlwaysAllow: AT-01b, AT-05-A3, AT-05-A3-reversed, AT-06-A3, X1-one-step-above
+ok   AlwaysRefuse: AT-01a, AT-06-mixed, X1-equality
+ok   LimitTruncated: AT-01a, X1-equality
+ok   RawInA1A2Only: AT-02a, AT-02b, AT-03, AT-04, AT-07b, AT-07b-mirrored, AT-08a, X5-A2-wire-value
+ok   LimitStrict: X1-equality
+ok   MovesOnEqual: AT-02b
+ok   InheritStampsTime: AT-02b, AT-03, AT-04, AT-07b, AT-07b-mirrored, AT-08a
+ok   InheritStampsMeasurer: AT-02b, AT-03, AT-04, AT-07b, AT-07b-mirrored, AT-08a
+ok   FailedClimbNotCounted: AT-02b, AT-03, AT-04, AT-07b, AT-07b-mirrored, AT-08a
+ok   AgeIgnored: AT-03, AT-06-A4, AT-06-mixed
+ok   AgeFromSendStep: AT-03, AT-06-A4, AT-06-mixed
+ok   RefreshFromMeasurementStep: AT-04, X2-refresh-A0, X2-refresh-A1, X2-refresh-A2, X2-refresh-A3, X2-refresh-A4, X2-refresh-A5
+ok   StagnationSeededWithAge: AT-02a, AT-02b, AT-03, AT-04, AT-07b, AT-07b-mirrored, AT-08a, X5-A2-wire-value
+ok   RefreshAt24: AT-04, X2-refresh-A0, X2-refresh-A1, X2-refresh-A2, X2-refresh-A3, X2-refresh-A4, X2-refresh-A5
+ok   RefreshAt26: AT-04, X2-refresh-A0, X2-refresh-A1, X2-refresh-A2, X2-refresh-A3, X2-refresh-A4, X2-refresh-A5
+ok   NoRefresh: AT-04, X2-refresh-A0, X2-refresh-A1, X2-refresh-A2, X2-refresh-A3, X2-refresh-A4, X2-refresh-A5
+ok   RefreshOtherInA0A3: X2-refresh-A0, X2-refresh-A3
+ok   Sequential: AT-05-A3, AT-05-A3-reversed, AT-05-A5, AT-05-A5-reversed
+ok   DeadSend: AT-05-A3, AT-05-A3-reversed, AT-05-A5, AT-05-A5-reversed
+ok   Flat184: AT-05-A3, AT-05-A3-reversed, AT-05-A5, AT-05-A5-reversed
+ok   RefusedMeasuresAtOnce: AT-01b, AT-05-A3, AT-05-A3-reversed, AT-06-A3, X1-one-step-above
+ok   A5Checks: AT-05-A5, AT-05-A5-reversed
+ok   PendingLeftOut: AT-05-A3, AT-05-A3-reversed
+ok   TieLargestSender: AT-05-A3, AT-05-A3-reversed, AT-05-A5, AT-05-A5-reversed, AT-06-A3, X1-equality, X1-one-step-above
+ok   TieByOffsetOrder: AT-05-A3, AT-05-A3-reversed, AT-05-A5, AT-05-A5-reversed, AT-06-A3, X1-equality, X1-one-step-above
+ok   TieByArrival: AT-05-A3-reversed, AT-05-A5-reversed
+ok   A4WaitsAfterAge: AT-06-A4
+ok   A4ChecksBeforeAge: AT-06-A4, AT-06-mixed
+ok   Age20: AT-03, AT-06-A4, AT-06-mixed
+ok   ArgmaxBeforeAge: AT-03, AT-06-mixed
+ok   MsbFirst: AT-05-A3, AT-05-A3-reversed, AT-05-A5, AT-05-A5-reversed, AT-06-A4, AT-06-A3, AT-07a
+ok   MsbLoci: AT-05-A3, AT-05-A3-reversed, AT-05-A5, AT-05-A5-reversed, AT-06-A4, AT-06-A3, AT-07a, X3-rounding
+ok   ReversedWrap: AT-05-A3, AT-05-A3-reversed, AT-05-A5, AT-05-A5-reversed, AT-06-A4, AT-06-A3, AT-07a
+ok   Wrap19: AT-05-A3, AT-05-A3-reversed, AT-05-A5, AT-05-A5-reversed, AT-06-A4, AT-07a, X3-rounding
+ok   Locus19Skipped: AT-05-A3, AT-05-A3-reversed, AT-05-A5, AT-05-A5-reversed, AT-06-A4, AT-06-A3, AT-07a, X3-rounding, X4-six-tables
+ok   OnlyHighestBit: AT-05-A3, AT-05-A3-reversed, AT-05-A5, AT-05-A5-reversed, AT-06-A4, AT-06-A3, AT-07a, X3-rounding, X4-six-tables
+ok   PlainSum: X3-rounding
+ok   FiveTables: AT-05-A3, AT-05-A3-reversed, X4-six-tables
+ok   HalfTables: AT-05-A3, AT-05-A3-reversed, AT-05-A5, AT-05-A5-reversed, X4-six-tables
+ok   RingAsymmetric: AT-01a, AT-01b, AT-02a, AT-02b, AT-05-A3, AT-05-A3-reversed, AT-05-A5, AT-05-A5-reversed, AT-06-A4, AT-06-mixed, AT-07b, AT-07b-mirrored, AT-08a, X5-A2-wire-value
+ok   RingSymmetricWrong: AT-01a, AT-01b, AT-02a, AT-02b, AT-05-A3, AT-05-A3-reversed, AT-05-A5, AT-05-A5-reversed, AT-06-A4, AT-06-mixed, AT-07b, AT-07b-mirrored, AT-08a, X5-A2-wire-value
+ok   DuplicateBeforeMac: AT-08a
+ok   DuplicatesKept: AT-08a
+ok   SendStepIgnored: AT-08a
+ok   DroppedNotCounted: AT-08a
+ok   NoiseOnGlitch: AT-08b
+ok   ClipThenGlitchAdded: AT-01a, AT-02a, AT-04, AT-06-mixed, AT-08b, X1-equality, X2-refresh-A0, X2-refresh-A1, X2-refresh-A2, X2-refresh-A3, X2-refresh-A4, X2-refresh-A5, X5-A2-wire-value
+ok   GlitchIgnored: AT-01a, AT-02a, AT-03, AT-04, AT-06-mixed, AT-08b, X1-equality, X2-refresh-A0, X2-refresh-A1, X2-refresh-A2, X2-refresh-A3, X2-refresh-A4, X2-refresh-A5, X5-A2-wire-value
+ok   WrongPrefix: AT-03, AT-08a, X6-known-answer-frame
+ok   RawInA2Only: AT-03, X5-A2-wire-value
+
+51 wrong engines, not caught by any vector: none
+# differences from the review's own claims
+  WrongPrefix: review says AT-08 misses it, but AT-08a catches it
+FAILURES on the primary engine: 0

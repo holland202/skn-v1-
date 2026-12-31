@@ -1,0 +1,5 @@
+A1 replacements 720  at least one accurate offer 0.654  chosen offer accurate 0.017  best true state on offer 0.619  state chosen 0.531  quadrants 0.263 0.013 0.370 0.353
+A2 replacements 720  at least one accurate offer 0.665  chosen offer accurate 0.158  best true state on offer 0.622  state chosen 0.553  quadrants 0.270 0.019 0.416 0.296
+A3 replacements 720  at least one accurate offer 0.722  chosen offer accurate 0.042  best true state on offer 0.627  state chosen 0.540  quadrants 0.307 0.019 0.446 0.228
+A4 replacements 720  at least one accurate offer 0.729  chosen offer accurate 0.161  best true state on offer 0.629  state chosen 0.552  quadrants 0.309 0.019 0.445 0.227
+A5 replacements 720  at least one accurate offer 0.721  chosen offer accurate 0.046  best true state on offer 0.630  state chosen 0.544  quadrants 0.310 0.018 0.444 0.227

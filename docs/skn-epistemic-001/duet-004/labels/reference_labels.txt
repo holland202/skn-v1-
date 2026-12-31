@@ -1,0 +1,22 @@
+FAIL X8-01-FRAME_LENGTH {'INVALID_LENGTH': 1} [Packet(x=16, value=0.6000000238418579, measured=18, measurer=2, sender=2)]
+ok   X8-02-HMAC_INVALID 
+ok   X8-03-REPLAY_STEP_MISMATCH 
+ok   X8-04-INVALID_NEIGHBOR_SENDER 
+ok   X8-05-REPLAY_DUPLICATE_SENDER 
+FAIL X8-06-STATE_BITS_INVALID {'INVALID_CLAIM': 1} [Packet(x=16, value=0.6000000238418579, measured=18, measurer=2, sender=2)]
+FAIL X8-07-VALUE_INVALID {'INVALID_CLAIM': 1} [Packet(x=16, value=0.6000000238418579, measured=18, measurer=2, sender=2)]
+FAIL X8-08-VALUE_INVALID {'INVALID_CLAIM': 1} [Packet(x=16, value=0.6000000238418579, measured=18, measurer=2, sender=2)]
+FAIL X8-09-VALUE_INVALID {'INVALID_CLAIM': 1} [Packet(x=16, value=0.6000000238418579, measured=18, measurer=2, sender=2)]
+FAIL X8-10-MEASUREMENT_STEP_INVALID {'INVALID_PROVENANCE': 1} [Packet(x=16, value=0.6000000238418579, measured=18, measurer=2, sender=2)]
+FAIL X8-11-MEASUREMENT_STEP_INVALID {'INVALID_PROVENANCE': 1} [Packet(x=16, value=0.6000000238418579, measured=18, measurer=2, sender=2)]
+FAIL X8-12-MEASURER_INVALID {'INVALID_PROVENANCE': 1} [Packet(x=16, value=0.6000000238418579, measured=18, measurer=2, sender=2)]
+FAIL X8-13-FRAME_LENGTH-first {'INVALID_LENGTH': 1} [Packet(x=16, value=0.6000000238418579, measured=18, measurer=2, sender=2)]
+ok   X8-14-HMAC_INVALID-first 
+ok   X8-15-REPLAY_STEP_MISMATCH-first 
+ok   X8-16-INVALID_NEIGHBOR_SENDER-first 
+ok   X8-17-REPLAY_DUPLICATE_SENDER-first 
+FAIL X8-18-STATE_BITS_INVALID-first {'INVALID_CLAIM': 1} [Packet(x=16, value=0.6000000238418579, measured=18, measurer=2, sender=2)]
+FAIL X8-19-VALUE_INVALID-first {'INVALID_CLAIM': 1} [Packet(x=16, value=0.6000000238418579, measured=18, measurer=2, sender=2)]
+FAIL X8-20-MEASUREMENT_STEP_INVALID-first {'INVALID_PROVENANCE': 1} [Packet(x=16, value=0.6000000238418579, measured=18, measurer=2, sender=2)]
+FAIL X8-21-refused-frames-do-not-block {'INVALID_CLAIM': 2, 'INVALID_PROVENANCE': 2} [Packet(x=16, value=0.6000000238418579, measured=18, measurer=2, sender=2)]
+21 vectors run, 13 failed. Not run, because this engine never receives frames out of order: 

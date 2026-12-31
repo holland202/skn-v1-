@@ -1,0 +1,11 @@
+ok   tie goes to the largest sender: AT-05-A3, AT-05-A5, AT-06-A3, X1-equality, X1-one-step-above
+ok   age limit 20: AT-03, AT-06-A4, AT-06-mixed
+ok   limit cut to 0.053: AT-01a, X1-equality
+ok   refresh at 24: AT-04, X2-refresh-A0, X2-refresh-A1, X2-refresh-A2, X2-refresh-A3, X2-refresh-A4, X2-refresh-A5
+ok   moves on an equal reading: AT-02b
+ok   wrong prefix: AT-03, AT-08a, X6-known-answer-frame
+ok   window reversed: AT-05-A3, AT-05-A5, AT-06-A4, AT-06-A3, AT-07a
+ok   refused agent keeps the state: AT-01b, AT-05-A3, AT-06-A3, X1-one-step-above
+ok   plain sum: X3-rounding
+ok   send step not checked: AT-08a
+10 faults, 0 not caught

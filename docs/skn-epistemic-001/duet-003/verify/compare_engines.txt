@@ -1,0 +1,2 @@
+as planned: 120 runs, trace equal 120, fitness equal 120, bytes equal 120, lines 388320
+no glitches: 120 runs, trace equal 120, fitness equal 120, bytes equal 120, lines 388320
