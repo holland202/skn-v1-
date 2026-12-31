@@ -1,0 +1,5 @@
+Traceback (most recent call last):
+  File "/workspace/scratch/32f2ee44239f/v7/1-skn-duet-007/attack/teeth_runner.py", line 4, in <module>
+    here, src = os.path.dirname(os.path.abspath(__file__)), sys.argv[1]
+                                                            ~~~~~~~~^^^
+IndexError: list index out of range

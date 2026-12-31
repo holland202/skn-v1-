@@ -1,0 +1,23 @@
+== engine folder: v6
+GOT THROUGH SecondMean                         audit_ok True  changed: f_bar
+GOT THROUGH EventsDecision                     audit_ok True  changed: allowed_true decisions refused_true
+GOT THROUGH EventsTruth                        audit_ok True  changed: allowed_true chosen_error chosen_true refused_true
+GOT THROUGH EventsClaim                        audit_ok True  changed: chosen_error
+GOT THROUGH EventsOffersAge                    audit_ok True  changed: quadrants
+caught      EventsDropped                      stopped with KeyError 21
+GOT THROUGH EventsOrigin                       audit_ok True  changed: chosen_glitched
+GOT THROUGH Bytes                              audit_ok True  changed: tx
+caught      StepSums                           audit_ok False  changed: f_bar step_means
+GOT THROUGH burn-in 19 in the settings         audit_ok True  changed: f_bar inflated_share
+GOT THROUGH glitch rate 0.10 in the settings   audit_ok True  changed: allowed_true chosen_error chosen_glitched chosen_true decisions f_bar inflated_share quadrants refused_true step_means trace
+GOT THROUGH limit 0.03 in the settings         audit_ok True  changed: allowed_true decisions f_bar inflated_share refused_true step_means trace
+GOT THROUGH config_dict without the burn-in    audit_ok True  (the record of the settings is incomplete)
+no change   sound writer                       exit 0
+GOT THROUGH writer adds 0.010 to every mean    exit 0
+GOT THROUGH writer changes one mean by 1e-15   exit 0
+GOT THROUGH writer leaves the last row out     exit 0
+GOT THROUGH writer swaps two rows              exit 0
+GOT THROUGH writer writes a row twice          exit 0
+GOT THROUGH writer rounds to six digits        exit 0
+GOT THROUGH writer gives A3 the name A5        exit 0
+18 of 20 faults got through

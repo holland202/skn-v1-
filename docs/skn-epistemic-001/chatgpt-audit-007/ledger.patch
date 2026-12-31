@@ -1,0 +1,49 @@
+--- a/run_dev.py
++++ b/run_dev.py
+@@ -16,7 +16,7 @@
+ 
+ 
+ def guard(seeds):
+-    if any(type(s) is not int or s not in DEV_SEEDS for s in seeds) or len(set(seeds)) != len(seeds):
++    if not seeds or any(type(s) is not int or s not in DEV_SEEDS for s in seeds) or len(set(seeds)) != len(seeds):
+         raise SystemExit("CONFIRMATION_ON_HOLD: only development seeds 0 to 19, each once")
+ 
+ 
+@@ -54,6 +54,8 @@
+ 
+ def settings(p_glitch):
+     """The run's settings and what is wrong with them. The checker has its own copy of Revision 1."""
++    if p_glitch is not None and not 0 <= p_glitch <= 1:
++        raise ValueError("INVALID_GLITCH_PROBABILITY")
+     cfg = REV1 if p_glitch is None else dataclasses.replace(REV1, p_glitch=p_glitch)
+     pinned = skn_audit.REVISION_1 | ({} if p_glitch is None else {"p_glitch": p_glitch})
+     return cfg, skn_audit.settings_text(pinned)
+--- a/skn_audit.py
++++ b/skn_audit.py
+@@ -197,17 +197,26 @@
+ 
+ def check_file(path, expected):
+     """Reads the finished ledger back, byte for byte. `expected` is one (seed, arm, line_sha of the rebuilt row) per run, in order. Returns what is wrong."""
++    if not expected:
++        return ["empty expected panel"]
+     lines, wrong = open(path, "rb").read().split(b"\n"), []
+     if lines.pop() != b"":
+         wrong.append("the file does not end with a line break")
+     if len(lines) != len(expected):
+         wrong.append(f"{len(lines)} rows instead of {len(expected)}")
+     for n, (line, (seed, arm, sha)) in enumerate(zip(lines, expected), 1):
++        if line[64:65] != b" ":
++            wrong.append(f"row {n}: invalid separator")
++            continue
+         stamp, body = line[:64], line[65:]
+         if hashlib.sha256(body).hexdigest().encode() != stamp:
+             wrong.append(f"row {n}: its own checksum is wrong")
+         elif stamp.decode() != sha:
+             wrong.append(f"row {n}: not the rebuilt row of seed {seed}, arm {arm}")
++        else:
++            obj = json.loads(body)
++            if text([obj.get("seed"), obj.get("arm")]) != text([seed, arm]):
++                wrong.append(f"row {n}: wrong identity")
+     return wrong
+ 
+ 
