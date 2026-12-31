@@ -1,0 +1,35 @@
+{"python": "3.12.16", "scipy": "1.17.0"}
+{"case": "ring", "variant": "intact", "observed": [32, 88, 4968, 6624], "expected_intact": [32, 88, 4968, 6624], "pass_check": true, "ns": 19014824}
+{"case": "ring", "variant": "sequential", "observed": "draw mismatch", "expected_intact": [32, 88, 4968, 6624], "pass_check": true, "ns": 16655}
+{"case": "ring", "variant": "victim sends", "observed": "edge mismatch", "expected_intact": [32, 88, 4968, 6624], "pass_check": true, "ns": 8923}
+{"case": "ring", "variant": "constant", "observed": "traffic mismatch", "expected_intact": [32, 88, 4968, 6624], "pass_check": true, "ns": 8944}
+{"case": "selection", "variant": "intact", "observed": [true, 1, 0.1], "expected_intact": [true, 1, 0.1], "pass_check": true, "ns": 45558}
+{"case": "selection", "variant": "arrival", "observed": "selection mismatch", "expected_intact": [true, 1, 0.1], "pass_check": true, "ns": 3144}
+{"case": "selection", "variant": "alternate", "observed": "selection mismatch", "expected_intact": [true, 1, 0.1], "pass_check": true, "ns": 4267}
+{"case": "frames", "variant": "intact", "observed": [7], "expected_intact": [7], "pass_check": true, "ns": 4847}
+{"case": "frames", "variant": "early", "observed": [], "expected_intact": [7], "pass_check": true, "ns": 1162}
+{"case": "frames", "variant": "no replay", "observed": [7, 7], "expected_intact": [7], "pass_check": true, "ns": 1312}
+{"case": "frames", "variant": "both", "observed": [7, 7], "expected_intact": [7], "pass_check": true, "ns": 1101}
+{"case": "NK", "variant": "intact", "observed": 64, "expected_intact": 64, "pass_check": true, "ns": 1388846}
+{"case": "NK", "variant": "skip", "observed": "wrong mean", "expected_intact": 64, "pass_check": true, "ns": 140972}
+{"case": "NK", "variant": "reverse", "observed": "wrong mean", "expected_intact": 64, "pass_check": true, "ns": 134021}
+{"case": "queries", "variant": "intact", "observed": [1, 1, 3200, 1920000], "expected_intact": [1, 1, 3200, 1920000], "pass_check": true, "ns": 119159}
+{"case": "queries", "variant": "double", "observed": [1, 2, 3201, 1920600], "expected_intact": [1, 1, 3200, 1920000], "pass_check": true, "ns": 107592}
+{"case": "queries", "variant": "missing", "observed": [0, 1, 3199, 1919400], "expected_intact": [1, 1, 3200, 1920000], "pass_check": true, "ns": 128393}
+{"case": "queries", "variant": "both", "observed": [0, 2, 3200, 1920000], "expected_intact": [1, 1, 3200, 1920000], "pass_check": true, "ns": 99089}
+{"case": "interval", "variant": "intact", "observed": "insufficient", "expected_intact": "insufficient", "pass_check": true, "ns": 1403027}
+{"case": "interval", "variant": "five", "observed": "support", "expected_intact": "insufficient", "pass_check": true, "ns": 666962}
+{"case": "interval", "variant": "one tail", "observed": "support", "expected_intact": "insufficient", "pass_check": true, "ns": 766451}
+{"case": "interval", "variant": "zero", "observed": "support", "expected_intact": "insufficient", "pass_check": true, "ns": 425459}
+{"case": "input", "variant": "intact", "observed": "insufficient", "expected_intact": "insufficient", "pass_check": true, "ns": 589295}
+{"case": "input", "variant": "missing", "observed": "invalid", "expected_intact": "insufficient", "pass_check": true, "ns": 16475}
+{"case": "input", "variant": "duplicate", "observed": "invalid", "expected_intact": "insufficient", "pass_check": true, "ns": 26670}
+{"case": "input", "variant": "nonfinite", "observed": "invalid", "expected_intact": "insufficient", "pass_check": true, "ns": 25168}
+{"case": "input", "variant": "constant", "observed": "invalid", "expected_intact": "insufficient", "pass_check": true, "ns": 190125}
+{"case": "direction", "variant": "intact", "observed": "support", "expected_intact": "support", "pass_check": true, "ns": 768744}
+{"case": "direction", "variant": "direction", "observed": "refute", "expected_intact": "support", "pass_check": true, "ns": 705309}
+{"case": "resume", "variant": "intact", "observed": 4, "expected_intact": 4, "pass_check": true, "ns": 165940}
+{"case": "resume", "variant": "duplicate", "observed": "diverged", "expected_intact": 4, "pass_check": true, "ns": 20361}
+{"case": "resume", "variant": "corrupt", "observed": "invalid checkpoint", "expected_intact": 4, "pass_check": true, "ns": 18418}
+{"case": "resume", "variant": "logging", "observed": "diverged", "expected_intact": 4, "pass_check": true, "ns": 19609}
+{"failures": []}
