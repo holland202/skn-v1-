@@ -32,7 +32,7 @@ def main(argv=None):
     f = Path(a.stage) / "independent.sealed"
     if f.exists(): final.stop("the independent run is there already")
     with ProcessPoolExecutor(a.workers) as pool: rows = list(pool.map(job, wanted))
-    final.check_rows(rows, wanted); f.write_bytes(final.seal(top, rows)); print(f"{len(rows)} worlds repeated with the independent engine. Nothing has been compared or shown.")
+    final.check_rows(rows, wanted); final.keep(f, final.seal(top, rows)); print(f"{len(rows)} worlds repeated with the independent engine. Nothing has been compared or shown.")
 
 
 if __name__ == "__main__": main()

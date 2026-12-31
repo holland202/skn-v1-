@@ -1,6 +1,6 @@
 # SKN-EPISTEMIC-001, Revision 2: whom should a newcomer believe?
 
-**Whether this plan is approved is decided by the file `APPROVAL.json` in this folder and by no sentence anywhere.** While that file is missing it is a proposal, and nothing may be run. 2026-12-31, second text. What changed since the first one: section 12.
+**Whether this plan is approved is decided by the file `APPROVAL.json` in this folder and by no sentence anywhere.** While that file is missing it is a proposal, and nothing may be run. 2026-12-31, third text. What changed since the first one: section 12.
 
 This file replaces Revision 1 for everything that is run from now on. Revision 1 stays in the record as superseded. Nobody has seen a result of any arm below. No mean of true values has been printed for any world under these rules, constructed worlds included.
 
@@ -101,10 +101,10 @@ CHANGING and RATE00 keep the small Gaussian error of every reading. RATE00 has n
 
 Seven questions, two measures, 14 primary answers. For each: one difference per world, 4,000 worlds in the order of their number, and a betting interval (Waudby-Smith and Ramdas, arXiv 2010.09686) with error a = 0.01 / 14, so 0.01 for all together.
 
-**The interval** (`interval2.py`). x_t = (difference + 1) / 2 for world number t - 1, n = number of worlds, L = ln(2 / a). mean_t = (1/2 + x_1 + ... + x_t) / (t + 1). v_t = (1/4 + sum over i up to t of (x_i - mean_i)^2) / (t + 1), and v_0 = 1/4. stake_t = sqrt(2 L / (n v_(t-1))), so it uses earlier worlds only.
-A mean m is too low if at any t the sum of ln(1 + min(stake, 0.9 / m) (x - m)) up to t reaches L, and too high if the sum of ln(1 - min(stake, 0.9 / (1 - m)) (x - m)) does. At m = 0 and m = 1, where the division has no value, the stake alone is used. The ends are found by 52 halvings and rounded outward, then turned back into differences.
+**The interval** (`interval2.py`). x_i = (difference + 1) / 2 for world number i - 1, n = number of worlds, L = ln(2 / a). mean_i = (1/2 + x_1 + ... + x_i) / (i + 1). v_i = (1/4 + the sum of (x_k - mean_k)^2 over k from 1 to i) / (i + 1), and v_0 = 1/4. stake_i = sqrt(2 L / (n v_(i-1))), so the stake on a world uses earlier worlds only.
+A mean m is too low if at any t from 1 to n the sum over i from 1 to t of ln(1 + min(stake_i, 0.9 / m) (x_i - m)) reaches L, and too high if at any t the sum over i from 1 to t of ln(1 - min(stake_i, 0.9 / (1 - m)) (x_i - m)) does. At m = 0 and m = 1, where the division has no value, stake_i alone is used. Each end is found by 52 halvings and rounded outward, to the rejected side of its last bracket, then turned back into a difference by 2m - 1.
 
-**Verdict** for the interval from low to high: BETTER if low > 0.005. WORSE if high < -0.005. NO RELEVANT DIFFERENCE if low > -0.005 and high < 0.005. UNDECIDED otherwise, also if an end lies exactly on 0.005 or -0.005. If every mean is rejected the answer is NO INTERVAL: it needs an explanation and never counts as a win.
+**Verdict.** First: if every mean is rejected, so that the lower end lies above the upper one, the answer is NO INTERVAL. It needs an explanation, never counts as a win and fails a control. Otherwise, for the interval from low to high: BETTER if low > 0.005. WORSE if high < -0.005. NO RELEVANT DIFFERENCE if low > -0.005 and high < 0.005. UNDECIDED otherwise, also if an end lies exactly on 0.005 or -0.005.
 0.005 is a choice and not a law: it is one thirteenth of the spread of random places (0.065). On made-up distributions the interval reached 0.0023 to 0.0033 to each side with 4,000 worlds. These widths are planning estimates that hang on the distribution. No true difference is guaranteed a clear verdict.
 
 The number of worlds is fixed. Nobody looks before all are finished, and nothing is added afterwards.
@@ -118,18 +118,19 @@ If one fails, the panel is NOT QUALIFIED. The primary answers are then printed f
 
 1. **Guesses.** All three AIs answer this plan and then lock a guess for each of the 14 answers: a number and a verdict. `forecasts/COMMITMENTS.json` holds the SHA-256 of the three files. Claude and ChatGPT locked theirs before they had seen another. Gemini sent its file openly after that.
    Changes to the text that leave the ten arms, the worlds, the questions and the measures alone leave the guesses standing. Anything else needs new ones.
-2. **Approval.** Chad Holland approves in words. `APPROVAL.json` then names him, the date (UTC) and the SHA-256 of the 15 files that `gate.py` lists: this plan, all programs of the run, ChatGPT's engine and the commitments. No file more and none fewer.
+2. **Approval.** Chad Holland approves in words. `APPROVAL.json` then names him, the date (UTC) and the SHA-256 of the 17 files that `gate.py` lists: this plan, all programs of the run, ChatGPT's engine, measures and scorer, and the commitments. No file more and none fewer. The file shows which bytes were approved. It cannot show who approved them: that is the merge on GitHub, which only Chad Holland does.
 3. **Lock.** The one commit on the main line of `main` of skn-v1- that brings `APPROVAL.json` in is the lock. Its time is the time GitHub gave the merge, in UTC seconds. `gate.py` reads both from the history and compares every file with that commit. A second commit that touches the file voids the run.
+   A history can be written by hand with any time in it. So the time counts only if GitHub's own public record of the pull request, fetched into `MERGE-RECORD.json`, names the same pull request and the same time to within 5 seconds, and if it lies neither before this plan or the approval nor in the future. The record is published with the results, and everybody can compare it with GitHub.
 4. **Worlds.** They come from a public random number that nobody can know at the time of the lock: drand quicknet (chain 52db9ba70e0cc0f6eaf7803dd07447a1f5477735fd3f661792ba94600c84e971, a round every 3 seconds since 1692803367), round floor((lock time + 1800 - 1692803367) / 3) + 2, the first one published more than 30 minutes after the lock.
-   `beacon.py` checks that the signature is the chain's own for exactly this round, before anything is derived from it. The randomness is the SHA-256 of the signature, written as 64 lower-case hex digits. If the service can't be reached, the same round is fetched later, never another one.
+   `beacon.py` checks that the signature is the chain's own for exactly this round, before anything is derived from it. The randomness is the SHA-256 of the 48 raw bytes of the signature, which is what drand publishes under that name, written as 64 lower-case hex digits. If the service can't be reached, the same round is fetched later, never another one.
    For j = 0 to 3999, world j gets the first 8 bytes (big-endian, unsigned) of SHA-256("SKN-EPISTEMIC-001 R2|" + randomness + "|" + j), j in decimal digits.
-5. **Run.** `final.py` makes all worlds. A second program rebuilds every run from the inputs, and one difference in any line stops everything. The results go into a closed folder in packed form. Every packed file carries the approval, the lock, the random number, its world numbers and seeds. An interrupted run goes on with the same worlds, after every file that is there
-   has passed the same checks. Nothing is shown. Whoever runs the programs could unpack the files. The plan forbids it, and no program can prevent it.
+5. **Run.** `final.py` makes all worlds. A second program rebuilds every run from the inputs, and one difference in any line stops everything. The results go into a closed folder in packed form. Every packed file carries the approval, the lock, the random number, its world numbers and seeds. An interrupted run goes on with the same worlds, but only after every file that is there
+   has passed the same checks and nothing else lies in the folder. Nothing is shown. Whoever runs the programs could unpack the files. The plan forbids it, and no program can prevent it.
 6. **Independent repeat.** ChatGPT's own engine and its own two measures, written from this file, repeat worlds 0 to 199 in all their environments and arms (`replicate.py`).
-7. **Release.** `release.py` opens the files only as a whole. Before that it checks: approval, lock and signature again; no file missing or too many; every world, seed, arm and number, and that each number is possible; the inputs of every world, made again; one world of every packed file, chosen by the public random number, run again; worlds 0 to 199 against ChatGPT's engine, trace and
-   both measures bit for bit. One failure and nothing is released.
+7. **Release.** `release.py` opens the files only as a whole. Before that it checks: approval, lock and signature again; no file missing or too many; every world, seed, arm and number, and that each number is possible; worlds 0 to 199 against ChatGPT's engine, trace and both measures bit for bit; and it makes **every** world again from its seed and runs all of it again.
+   One difference and nothing is released. The numbers hang on the public random number and the approved programs and on nothing else, so anybody can repeat this.
 8. **Opening the guesses.** After the release and before the report everybody hands in the file behind their SHA-256. `report.py` prints the guesses next to the answers. A file that is missing or different is printed as not opened.
-9. **Report.** Controls first, then the 14 answers, then description. A failed or strange result is published like any other.
+9. **Report.** `report.py` runs every world once more, so a results file from somewhere else passes only if all its numbers are right. Then two more programs work out all 16 intervals and their verdicts: `plan_scorer.py`, which reads the worlds and arms of each question out of the tables above, and ChatGPT's own scorer, written from this file. One difference in a word, or of more than 1e-9 in an end, and nothing is printed. Controls first, then the 14 answers, then description. A failed or strange result is published like any other.
 
 ## 9. Seen before the lock
 
@@ -177,7 +178,20 @@ The first text is kept as [PLAN-REV2-text1.md](PLAN-REV2-text1.md) (SHA-256 44c9
 | What happens to `look`, f and `stag` when an agent stays; B in its first step; how worlds are counted; ties; the interval in formulas; the coin of the null control | Gemini, ChatGPT |
 | The first text said that all three AIs know the practice means. Gemini does not | Gemini |
 
-Not taken up: more arms that would separate the two parts of C (ChatGPT). They would change the questions after the guesses were locked. That is a study of its own.
+**Third text, after the second reading on the same day.** The second text is kept as [PLAN-REV2-text2.md](PLAN-REV2-text2.md). Again no arm, world, question or measure changed. ChatGPT's own FIRST and TEAM agreed with ours in all 560 constructed runs at the first attempt.
+
+| What | Who found it |
+|---|---|
+| A changed number survived the release if its world was not in the sample that was run again. Now every world is run again, before the release and before the report | ChatGPT |
+| The report took a results file that `release.py` had never written, even without fingerprints of the inputs | ChatGPT |
+| A restart began new work before it had looked at all files that were there, and a packed file with extra bytes at its end passed | ChatGPT |
+| The time of the lock was read from the history alone, which can be written by hand | ChatGPT, Gemini |
+| One wrong sign in `report.py` could have turned WORSE into BETTER, and nothing would have noticed. Hence two more scorers | Gemini |
+| NO INTERVAL comes first, the stake carries the number of its world, raw bytes of the signature | Gemini |
+
+Not taken up: more arms that would separate the two parts of C (ChatGPT). They would change the questions after the guesses were locked. That is a study of its own. A check of GitHub's signature on the merge (Gemini) was replaced by GitHub's public record, which needs no key.
+
+**After this text** only a finding that could change one of the 14 answers stops the study. Everything else goes into the write-up as a known limit.
 
 ---
 *Provenance: Claude Opus 5.6 (Claude Duet, Anthropic) wrote the plan and the first engine. ChatGPT (OpenAI) and Gemini (Google) reviewed Revision 1 and proposed parts of this one: the interval's safe form (ChatGPT), the separation of choice and use, the wider cap and the second-highest claim (Gemini). Direction: Chad Holland. Human validation: not performed.*

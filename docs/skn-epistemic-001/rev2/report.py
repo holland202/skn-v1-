@@ -1,14 +1,19 @@
-"""Reads the released worlds and prints the answers.   python3 report.py --in RESULTS.jsonl [--forecasts DIR]
+"""Reads the released worlds and prints the answers.   python3 report.py --in RESULTS.jsonl [--forecasts DIR] [--workers 4]
+Before anything is printed, every world is run again from its seed, so a results file that release.py did not write passes only if every number in it is right. Then two more programs work out all
+intervals and verdicts: plan_scorer.py, wired from the text of the plan, and ChatGPT's independent/scorer.py. One difference and nothing is printed.
 Order: where the numbers come from, the two controls, the 14 primary answers (PLAN section 7) with the three forecasts, then description without a verdict."""
 import argparse
 import hashlib
 import json
 import statistics
+import sys
 from pathlib import Path
 
 import contrasts as c
 import final
 import gate
+import plan_scorer
+import release
 from interval2 import interval
 
 WHO = ("Claude", "ChatGPT", "Gemini")
@@ -55,6 +60,18 @@ def primary(rows):
     return out
 
 
+def second_opinions(rows, randomness, checks, answers):
+    """Both other scorers have to give the same 16 intervals (to 1e-9) and the same words."""
+    if (own := str(gate.HERE / "independent")) not in sys.path: sys.path.insert(0, own)
+    import scorer
+    mine = {name: (*(b or (None, None)), w) for name, b, w in checks} | {k: (*(b or (None, None)), w) for k, (_, b, w) in answers.items()}
+    for who, other in (("plan_scorer.py", plan_scorer.answers(rows, randomness)), ("independent/scorer.py", scorer.answers(rows, randomness))):
+        if set(other) != set(mine): raise ValueError(f"{who} gives other answers than the plan asks for")
+        for k, (low, high, w) in mine.items():
+            a, b, v = other[k]; ends = [(low, a), (high, b)]
+            if type(v) is not type(w) or v != w or any((x is None) != (y is None) or x is not None and not abs(x - y) <= 1e-9 for x, y in ends): raise ValueError(f"{who} disagrees about {k}")
+
+
 def forecasts(folder):
     """The guesses whose file has the SHA-256 that was locked. A file that is missing or different counts as not opened."""
     locked = json.loads((gate.HERE / "forecasts" / "COMMITMENTS.json").read_text(), object_pairs_hook=gate.unique)["sha256"]; out = {}
@@ -72,10 +89,10 @@ show = lambda b: "[no interval]" if b is None else f"[{b[0]:+.4f}, {b[1]:+.4f}]"
 
 
 def main(argv=None):
-    p = argparse.ArgumentParser(); p.add_argument("--in", dest="path", required=True); p.add_argument("--forecasts", default=str(gate.HERE / "forecasts")); a = p.parse_args(argv)
-    try: head, rows = load(a.path); checks = controls(rows, head["randomness"]); answers = primary(rows); guesses = forecasts(a.forecasts)
+    p = argparse.ArgumentParser(); p.add_argument("--in", dest="path", required=True); p.add_argument("--forecasts", default=str(gate.HERE / "forecasts")); p.add_argument("--workers", type=int, default=4); a = p.parse_args(argv)
+    try: head, rows = load(a.path); release.replay(rows, [(r["world"], r["seed"]) for r in rows], a.workers); checks = controls(rows, head["randomness"]); answers = primary(rows); second_opinions(rows, head["randomness"], checks, answers); guesses = forecasts(a.forecasts)
     except (ValueError, OSError, KeyError, TypeError) as why: final.stop(why)
-    print(f"{len(rows)} worlds, lock {head['lock']}, drand round {head['round']}, randomness {head['randomness']}\n\nCONTROLS (99 percent each)")
+    print(f"{len(rows)} worlds, lock {head['lock']}, drand round {head['round']}, randomness {head['randomness']}\nEvery world was run again for this report, and three scorers agree on every interval and verdict.\n\nCONTROLS (99 percent each)")
     for name, bounds, ok in checks: print(f"{name:17} {show(bounds)} {'as it has to be' if ok else 'FAILED'}")
     failed = [name for name, _, ok in checks if not ok]; empty = [k for k, v in answers.items() if v[1] is None]
     if failed: print(f"THIS PANEL IS NOT QUALIFIED: {' and '.join(failed)} failed. The answers below are printed for the record and support no conclusion.")

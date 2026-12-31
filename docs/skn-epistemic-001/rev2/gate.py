@@ -1,20 +1,24 @@
-"""May the final run start, and from which lock? (PLAN section 8)   python3 gate.py  |  python3 gate.py --draft DATE
+"""May the final run start, and from which lock? (PLAN section 8)   python3 gate.py  |  python3 gate.py --draft DATE  |  python3 gate.py --record
 
 Approval is a file, APPROVAL.json, and no sentence in a text: Chad Holland's name, a date, and the SHA-256 of every file in FILES, no more and no fewer. The lock is the one commit on main of
-skn-v1- that brought this file in, and its time is GitHub's time of the merge. Both are read from the history of the repository, so nobody can hand in a lock of their own."""
+skn-v1- that brought this file in. The history of a repository can be written by hand, so its time counts only if GitHub's own public record of the pull request says the same. --record fetches that record
+into MERGE-RECORD.json. What stays: these files show which bytes were approved and when they were merged. They cannot show who pressed the button."""
 import datetime
 import hashlib
 import json
 import re
 import subprocess
 import sys
+import urllib.request
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 REPOSITORY, BRANCH = r"(https://github\.com/|git@github\.com:)holland202/skn-v1-(\.git)?/?", "origin/main"
-FILES = ("PLAN-REV2.md", "tapes2.py", "engine2.py", "check2.py", "contrasts.py", "interval2.py", "beacon.py", "gate.py", "final.py", "replicate.py", "release.py", "report.py",
-         "independent/reference.py", "independent/endpoints.py", "forecasts/COMMITMENTS.json")
+FILES = ("PLAN-REV2.md", "tapes2.py", "engine2.py", "check2.py", "contrasts.py", "interval2.py", "beacon.py", "gate.py", "final.py", "replicate.py", "release.py", "report.py", "plan_scorer.py",
+         "independent/reference.py", "independent/endpoints.py", "independent/scorer.py", "forecasts/COMMITMENTS.json")
 PLANNED = datetime.date(2026, 12, 31)
+SOURCE = "https://api.github.com/search/issues?q=repo:holland202/skn-v1-+is:pr+is:merged&sort=updated&order=desc&per_page=50"
+SECONDS = 5                                     # GitHub writes the commit and the record within a second or so
 
 
 def digest(name): return hashlib.sha256((HERE / name).read_bytes()).hexdigest()
@@ -52,8 +56,35 @@ def git(*words):
     return r.stdout
 
 
-def lock():
-    """(commit, time in UTC seconds) of the one commit on main that brought the approval in. The approved files there are the ones in this folder."""
+def pull_request(commit):
+    """The number of the pull request that GitHub names in the merge."""
+    title = git("log", "-1", "--format=%s", commit).decode().strip(); m = re.match(r"Merge pull request #(\d+) from holland202/", title) or re.search(r"\(#(\d+)\)$", title)
+    if not m: raise ValueError("the lock commit is not the merge of a pull request")
+    return int(m[1])
+
+
+def recorded(number, time):
+    """GitHub's record has to name the same pull request and, but for a few seconds, the same time."""
+    path = HERE / "MERGE-RECORD.json"
+    if not path.is_file(): raise ValueError("there is no MERGE-RECORD.json, python3 gate.py --record fetches it")
+    try: doc = json.loads(path.read_text(encoding="utf8"), object_pairs_hook=unique); merged = datetime.datetime.strptime(doc["merged_at"], "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=datetime.timezone.utc)
+    except (KeyError, TypeError, ValueError): raise ValueError("MERGE-RECORD.json cannot be read") from None
+    if doc.get("url") != f"https://github.com/holland202/skn-v1-/pull/{number}" or doc.get("source") != SOURCE: raise ValueError("MERGE-RECORD.json belongs to another pull request")
+    if abs(merged.timestamp() - time) > SECONDS: raise ValueError("GitHub's record gives another time than the commit")
+
+
+def fetch():
+    number = pull_request(lock(check=False)[0])
+    with urllib.request.urlopen(urllib.request.Request(SOURCE, headers={"Accept": "application/vnd.github+json"}), timeout=60) as answer: items = json.load(answer)["items"]
+    found = [i for i in items if i["number"] == number]
+    if len(found) != 1: raise ValueError(f"GitHub's list does not show pull request {number}")
+    text = json.dumps({"source": SOURCE, "read_at": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "url": found[0]["html_url"], "merged_at": found[0]["pull_request"]["merged_at"]}, indent=1) + "\n"
+    with open(HERE / "MERGE-RECORD.json", "x", encoding="utf8") as f: f.write(text)
+    return text
+
+
+def lock(check=True):
+    """(commit, time in UTC seconds) of the one commit on main that brought the approval in. The approved files there are the ones in this folder, and GitHub's record confirms the time."""
     if not re.fullmatch(REPOSITORY, git("remote", "get-url", "origin").decode().strip()): raise ValueError("this is not a clone of holland202/skn-v1-")
     if git("rev-parse", "--is-shallow-repository").strip() != b"false": raise ValueError("the clone lacks the history, git fetch --unshallow first")
     commits = git("log", "--first-parent", "--format=%H %ct", BRANCH, "--", "APPROVAL.json").decode().split("\n")[:-1]
@@ -64,6 +95,9 @@ def lock():
     for name in FILES:                                                         # SHA-256 against the approval, and Git's own number against the commit
         raw = (HERE / name).read_bytes()
         if there.get(name) != hashlib.sha1(b"blob %d\0" % len(raw) + raw).hexdigest(): raise ValueError(f"{name} is not the file of the lock commit")
+    day = datetime.datetime.fromtimestamp(int(time), datetime.timezone.utc)
+    if day.date() < max(PLANNED, datetime.date.fromisoformat(json.loads((HERE / "APPROVAL.json").read_text())["date"])) or day > datetime.datetime.now(datetime.timezone.utc): raise ValueError("the lock is older than the plan or the approval, or lies in the future")
+    if check: recorded(pull_request(commit), int(time))
     return commit, int(time)
 
 
@@ -72,5 +106,8 @@ def draft(day): return json.dumps({"approved_by": "Chad Holland", "date": day, "
 
 if __name__ == "__main__":
     if sys.argv[1:2] == ["--draft"] and len(sys.argv) == 3: print(draft(sys.argv[2]), end=""); sys.exit()
-    try: print("APPROVED", approval(), "LOCK", *lock())
-    except ValueError as why: sys.exit(f"HOLD: {why}")
+    try:
+        approval()
+        if sys.argv[1:] == ["--record"]: print(fetch(), end="")
+        print("APPROVED", approval(), "LOCK", *lock())
+    except (ValueError, OSError) as why: sys.exit(f"HOLD: {why}")

@@ -61,6 +61,7 @@ def check_rows(rows, wanted):
     for r in rows:
         cells = {f"{env} {arm}" for env in envs(r["world"]) for arm in e.ARMS}
         if set(r) != {"world", "seed", "tape"} | cells: raise ValueError(f"world {r['world']}: arms missing or too many")
+        if type(r["tape"]) is not str or not re.fullmatch("[0-9a-f]{64}", r["tape"]): raise ValueError(f"world {r['world']}: no fingerprint of its inputs")
         for name in cells:
             sha, *numbers = r[name]
             if not re.fullmatch("[0-9a-f]{64}", sha) or len(numbers) != 2: raise ValueError(f"world {r['world']} {name}: wrong form")
@@ -76,8 +77,9 @@ def seal(head, rows):
 
 def unseal(raw, head, wanted):
     """The rows of one packed file, if it belongs to this panel and holds exactly these worlds. ValueError otherwise."""
-    try: top, body = zlib.decompress(raw).split(b"\n", 1)
+    try: z = zlib.decompressobj(); top, body = z.decompress(raw).split(b"\n", 1)
     except (zlib.error, ValueError): raise ValueError("a packed file is damaged") from None
+    if not z.eof or z.unused_data: raise ValueError("a packed file is damaged: too short or too long")
     if json.loads(top, object_pairs_hook=gate.unique) != dict(head, body=hashlib.sha256(body).hexdigest()): raise ValueError("a packed file belongs to another panel or was changed")
     rows = [json.loads(line, object_pairs_hook=gate.unique) for line in body.decode().splitlines()]
     check_rows(rows, wanted); return rows
@@ -86,6 +88,21 @@ def unseal(raw, head, wanted):
 def chunks(randomness):
     todo = list(enumerate(seeds(randomness)))
     return [(f"worlds_{k:04d}.sealed", todo[k:k + CHUNK]) for k in range(0, WORLDS, CHUNK)]
+
+
+def finished(stage, head, parts):
+    """Names of the packed files that are there. Every one is checked before any new work begins, and nothing else may lie in the folder but the independent run and the unfinished file of an interruption."""
+    names = dict(parts); there = {f.name for f in stage.iterdir()}; strange = there - {Path(n).with_suffix(end).name for n in (*names, "independent.sealed") for end in (".sealed", ".part")}
+    if strange: raise ValueError(f"the folder holds something else: {', '.join(sorted(strange))}")
+    for name in sorted(there & set(names)):
+        try: unseal((stage / name).read_bytes(), head, names[name])
+        except ValueError as why: raise ValueError(f"{name}: {why}") from None
+    return there & set(names)
+
+
+def keep(path, raw):
+    """A file is either whole or not there."""
+    t = path.with_suffix(".part"); t.write_bytes(raw); t.rename(path)
 
 
 def main(argv=None):
@@ -97,15 +114,12 @@ def main(argv=None):
         head = panel(a.signature); parts = chunks(head["randomness"])
     except ValueError as why: stop(why)
     stage = Path(a.stage); stage.mkdir(parents=True, exist_ok=True, mode=0o700); stage.chmod(0o700)
+    try: done = finished(stage, head, parts)
+    except ValueError as why: stop(why)
     with ProcessPoolExecutor(a.workers) as pool:
         for name, wanted in parts:
-            f = stage / name
-            if f.exists():                                                     # an interrupted run: what is there has to be this panel's, or nothing goes on
-                try: unseal(f.read_bytes(), head, wanted)
-                except ValueError as why: stop(f"{name}: {why}")
-                continue
-            rows = list(pool.map(job, wanted)); check_rows(rows, wanted)
-            t = f.with_suffix(".part"); t.write_bytes(seal(head, rows)); t.rename(f)
+            if name in done: continue                                          # an interrupted run
+            rows = list(pool.map(job, wanted)); check_rows(rows, wanted); keep(stage / name, seal(head, rows))
             if wanted[0][0] % 500 == 0: print(f"worlds {wanted[0][0]} to {wanted[-1][0]} finished, both programs agree", flush=True)
     print("ALL WORLDS FINISHED. Nothing has been shown. Next: replicate.py, then release.py")
 

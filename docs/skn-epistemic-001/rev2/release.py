@@ -1,23 +1,32 @@
 """Opens the packed results, once and only as a whole.   python3 release.py --signature HEX --stage DIR --out RESULTS.jsonl [--workers 4]
-Checked first: approval, lock, signature; every packed file belongs to this panel; no file too many or missing; every world, seed, arm and number; every world's inputs made again; one world of every
-packed file run again with both programs; worlds 0 to 199 against the independent engine, trace and both measures. Only then is anything written, and never over an existing file."""
+Checked first: approval, lock, signature; every packed file belongs to this panel; no file too many or missing; every world, seed, arm and number; worlds 0 to 199 against the independent engine, trace and
+both measures; and every single world made and run again from its seed. Only then is anything written, and never over an existing file."""
 import argparse
 import hashlib
 import json
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
+import engine2 as e
 import final
 import replicate
 import tapes2
 
 
-def tape(a): return tapes2.make_tape(a[1]).digest()
+def again(a):
+    """One world from its seed, by the first program alone. The numbers hang on the public random number and the approved programs and on nothing else, so a changed number cannot survive this."""
+    j, seed = a; tape = tapes2.make_tape(seed); row = {"world": j, "seed": seed, "tape": tape.digest()}
+    for env in final.envs(j):
+        for arm in e.ARMS: r = e.Run(tape, env, arm).run(); row[f"{env} {arm}"] = [r.digest(), r.newcomer_mean().hex(), r.team_mean().hex()]
+    return row
 
 
-def again(randomness, name, wanted):
-    """Which world of a packed file is run again: fixed by the public random number."""
-    return wanted[int.from_bytes(hashlib.sha256(f"{final.SPAN}AGAIN|{randomness}|{name}".encode()).digest()[:8], "big") % len(wanted)]
+def replay(rows, wanted, workers):
+    """Every world again. ValueError names the first one that differs."""
+    with ProcessPoolExecutor(workers) as pool:
+        for mine, row in zip(pool.map(again, wanted, chunksize=5), rows, strict=True):
+            if mine != row: raise ValueError(f"world {mine['world']} run again gives something else")
+            if row["world"] % 500 == 499: print(f"worlds up to {row['world']} run again, no difference", flush=True)
 
 
 def open_all(signature, stage, workers=4):
@@ -28,11 +37,7 @@ def open_all(signature, stage, workers=4):
     wanted = [w for _, part in parts for w in part]; final.check_rows(rows, wanted)
     other = final.unseal((stage / "independent.sealed").read_bytes(), replicate.head(head), wanted[: replicate.FIRST_WORLDS])
     if other != rows[: replicate.FIRST_WORLDS]: raise ValueError("the independent engine disagrees")
-    with ProcessPoolExecutor(workers) as pool:
-        if [r["tape"] for r in rows] != list(pool.map(tape, wanted, chunksize=20)): raise ValueError("the inputs of a world are not the ones its seed gives")
-        sample = [again(head["randomness"], name, part) for name, part in parts]
-        if [rows[j] for j, _ in sample] != list(pool.map(final.job, sample)): raise ValueError("a world run again gives something else")
-    return head, rows
+    replay(rows, wanted, workers); return head, rows
 
 
 def main(argv=None):
