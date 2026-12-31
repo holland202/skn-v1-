@@ -1,0 +1,4 @@
+the 20 development worlds, 100 worlds: at least one of six intervals misses in 1.12% of 1000000 panels (promised: at most 1%), standard error 0.011%
+the 20 development worlds, 400 worlds: at least one of six intervals misses in 1.01% of 250000 panels (promised: at most 1%), standard error 0.020%
+control, normal data with the same covariances, 100 worlds: at least one of six intervals misses in 0.94% of 1000000 panels (promised: at most 1%), standard error 0.010%
+control, normal data with the same covariances, 400 worlds: at least one of six intervals misses in 0.94% of 250000 panels (promised: at most 1%), standard error 0.019%

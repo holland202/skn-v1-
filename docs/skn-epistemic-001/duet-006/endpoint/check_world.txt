@@ -1,0 +1,23 @@
+Gemini's ramp world, A3 and A4: refusals 0, largest residual 0.0200, limit 0.0530
+primary engine: all 11 pass
+primary engine: all 6 pass
+seen by X9 | by X10 | in Gemini's ramp world | fault
+  0 of 11 | 6 of 6 | 12 of 12 | Gemini, cancelling: steps 19 and 20 in, 198 and 199 out
+  0 of 11 | 6 of 6 | 12 of 12 | Gemini, weights: steps 21 to 199 count more or less, same total
+  0 of 11 | 6 of 6 | 12 of 12 | Gemini, copies: a replacement step reports the step before it, except step 30
+  0 of 11 | 6 of 6 | 12 of 12 | Gemini, copies: a step with a shift reports the step before it, except 21, 31 and 200
+  0 of 11 | 1 of 6 |  2 of 12 | Gemini, A2 only: all 200 steps averaged
+  0 of 11 | 2 of 6 |  0 of 12 | Gemini, inside the mean: pending newcomers left out
+  0 of 11 | 6 of 6 |  7 of 12 | Gemini, inside the mean: positions from before the step
+  0 of 11 | 6 of 6 | 12 of 12 | Gemini, inside the mean: the best agent only
+  0 of 11 | 6 of 6 | 12 of 12 | Gemini, inside the mean: the worst agent only
+  0 of 11 | 6 of 6 | 12 of 12 | Gemini, inside the mean: slot 0 only
+  5 of 11 | 6 of 6 | 12 of 12 | Gemini, precision: running total in float32
+  5 of 11 | 6 of 6 | 12 of 12 | Gemini, precision: plain running total in float64
+  0 of 11 | 6 of 6 |  9 of 12 | mine: newcomers left out in their first step
+  0 of 11 | 2 of 6 |  0 of 12 | mine: pending newcomers count half
+  0 of 11 | 6 of 6 | 12 of 12 | mine: the median agent
+  0 of 11 | 6 of 6 | 12 of 12 | mine: slot 0 counted twice, slot 15 never
+  0 of 11 | 6 of 6 | 12 of 12 | mine: step 21 counted twice, step 22 never
+  1 of 11 | 1 of 6 |  2 of 12 | mine: A4 only, step 20 in and step 199 out
+18 faults. Seen by X9: 3. Seen by X10: 18. Seen in Gemini's ramp world: 16

@@ -1,0 +1,4 @@
+Duet: 1200 worlds, wrong weights 0 
+ChatGPT: 1200 worlds, wrong weights 0 
+Duet, broken: 200 worlds, wrong weights 180 [21, 22, 23, 24, 25, 26]
+ChatGPT, broken: 200 worlds, wrong weights 4 [19, 20, 198, 199]

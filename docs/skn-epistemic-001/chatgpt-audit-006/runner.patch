@@ -1,0 +1,30 @@
+--- a/run_dev.py
++++ b/run_dev.py
+@@ -31,11 +31,15 @@
+     except sp.HarnessError as err:               # rule R9: a void run stays in the ledger, with its reason and without a result
+         return dict(seed=seed, arm=arm, audit_ok=False, void=e.failure or str(err), tape=tape.digest())
+     want, meta = skn_audit.expected_trace(tape, arm, cfg)
+-    ok = (not skn_audit.wrong_fields(e.state_dict(), meta["record"]) and seen == meta["wire"] and meta["f_bar"] == e.f_bar() and meta["bytes"] == e.tx_bytes == e.rx_bytes
++    saved = e.state_dict()
++    expected = dict(meta["record"], version=3, mode="HONEST", config=sp.config_dict(cfg))
++    value, digest = e.f_bar(), e.trace_digest()
++    ok = (set(saved) == set(expected) and not skn_audit.wrong_fields(saved, expected)
++          and digest == expected["trace_sha"] and seen == meta["wire"] and meta["f_bar"] == value and meta["bytes"] == e.tx_bytes == e.rx_bytes
+           and set(e.sensor.calls.values()) == {1} and e.queries() == meta["queries"] == 3200)
+     slot_of = {i: i for i in range(cfg.m)} | {ev["inst"]: ev["slot"] for ev in e.events}
+     glitched = lambda c: tape.u_glitch[c.t_meas - 1][slot_of[c.orig]] < cfg.p_glitch
+-    row = dict(seed=seed, arm=arm, f_bar=e.f_bar(), audit_ok=ok, tape=tape.digest(), trace=e.trace_digest(), tx=e.tx_bytes, shifts=len(tape.shifts))
++    row = dict(seed=seed, arm=arm, f_bar=value, audit_ok=ok, tape=tape.digest(), trace=digest, tx=e.tx_bytes, shifts=len(tape.shifts))
+     chosen = [ev for ev in e.events if ev["best"] is not None]
+     row["decisions"] = {d: sum(ev["decision"] == d for ev in e.events) for d in {ev["decision"] for ev in e.events}}
+     row["chosen_glitched"] = sum(glitched(ev["best"]) for ev in chosen)
+@@ -59,6 +63,9 @@
+         if t > cfg.burn_in and p[5] != "-":
+             cells += 1; inflated += float.fromhex(p[5]) - w.truth(int(p[4])) > ACC
+     row["inflated_share"] = inflated / cells
++    row["audit_ok"] = bool(ok and row["f_bar"] == meta["f_bar"]
++                           and row["trace"] == expected["trace_sha"]
++                           and row["step_means"] == [float.fromhex(x) / cfg.m for x in expected["step_sums"]])
+     return row
+ 
+ 

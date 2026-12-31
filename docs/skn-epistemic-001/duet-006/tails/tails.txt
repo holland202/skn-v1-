@@ -1,0 +1,26 @@
+20 worlds, critical value np.float64(3.232609850788997), scorer 3.232609850789002, nominal miss per side 1 in 1200
+
+contrast | mean | sd | skewness | excess kurtosis | Shapiro p | corr(mean, sd) | BCa upper/lower width | acceleration | interval too high | too low (times nominal)
+P1 +A3 -A1 | +0.0091 | 0.0123 | +0.15 | +0.60 | 0.674 | +0.08 | 1.05 | +0.005 | 0.87 | 1.16
+      against the number of shifts r = -0.22, against A1's share of false high claims r = +0.00, largest world 2.1 sd out
+P2 +A3 -A2 | +0.0018 | 0.0104 | -0.07 | -0.66 | 0.792 | -0.07 | 0.96 | -0.003 | 1.14 | 1.00
+      against the number of shifts r = -0.15, against A1's share of false high claims r = +0.09, largest world 2.0 sd out
+P3 +A3 -A5 | -0.0068 | 0.0080 | -0.47 | +0.18 | 0.840 | -0.31 | 0.86 | -0.016 | 1.70 | 0.64
+      against the number of shifts r = -0.51, against A1's share of false high claims r = +0.11, largest world 2.2 sd out
+P4 +A4 -A3 | +0.0021 | 0.0020 | +1.06 | +2.19 | 0.223 | +0.52 | 1.38 | +0.037 | 0.28 | 2.83
+      against the number of shifts r = -0.07, against A1's share of false high claims r = +0.01, largest world 2.8 sd out
+P5 +A3 -A0 | +0.0014 | 0.0043 | +0.64 | -0.62 | 0.096 | +0.52 | 1.22 | +0.022 | 0.53 | 2.04
+      against the number of shifts r = -0.21, against A1's share of false high claims r = -0.05, largest world 2.2 sd out
+P6 +A4 -A3 -A2 +A1 | -0.0052 | 0.0123 | -0.59 | -0.13 | 0.524 | -0.43 | 0.85 | -0.020 | 1.87 | 0.54
+      against the number of shifts r = +0.08, against A1's share of false high claims r = +0.07, largest world 2.3 sd out
+
+How far can 20 worlds tell? The same numbers for normal data, 20 values, 95% range:
+  skewness -1.01 to +1.02
+  corr(mean, sd) -0.57 to +0.59, above 0.35 in 30% of normal samples
+
+Gemini's rule of thumb, n = 100, shifted gamma data with a known skewness. Times nominal, bad side | good side:
+  skewness 0.0: 0.97 | 0.96   (first-order formula adds 0.00)
+  skewness 0.5: 1.63 | 0.54   (first-order formula adds 0.47)
+  skewness 1.0: 2.73 | 0.34   (first-order formula adds 0.94)
+  skewness 2.0: 6.27 | 0.08   (first-order formula adds 1.88)
+  skewness 3.0: 11.74 | 0.02   (first-order formula adds 2.82)

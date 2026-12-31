@@ -1,0 +1,10 @@
+Engine audit_ok True mean delta 0.0 trace matches True
+WrongEndpoint audit_ok False mean delta 0.010000000000000009 trace matches True
+SecondRead audit_ok True mean delta 0.0 trace matches True
+WrongDigest audit_ok False mean delta 0.0 trace matches False
+WrongConfig audit_ok False mean delta 0.0 trace matches True
+mode wrong_fields []
+version wrong_fields []
+config wrong_fields []
+extra wrong_fields []
+tx wrong_fields ['tx']

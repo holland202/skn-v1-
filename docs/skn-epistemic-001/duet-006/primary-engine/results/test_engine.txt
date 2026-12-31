@@ -1,0 +1,221 @@
+# intact engine
+ok   36 full runs, watched by an observer in honest mode, raise no alarm
+ok   cases: adjacency: slot 0 hears exactly 1, 2, 14, 15
+ok   cases: highest claim among neighbours
+ok   cases: tie goes to the smallest sender
+ok   cases: age 15 is fresh
+ok   cases: age 16 is old
+ok   cases: A3 ignores age
+ok   cases: A4 with only old claims measures a blank state now
+ok   cases: wire value decides, below (W1)
+ok   cases: wire value decides, above (W2)
+ok   cases: zero claim, residual exactly at the limit
+ok   cases: zero claim, one step above the limit
+ok   cases: refused newcomer is pending with no value
+ok   cases: pending is measured on the next step, same state
+ok   cases: failed first climb keeps the claim and counts one
+ok   cases: equal reading does not move
+ok   cases: a glitched check refuses even a true claim
+ok   cases: a shared wrong reading is allowed and marked false by the audit
+ok   cases: two adjacent victims: six frames, 276 bytes each way
+ok   cases: arrival order does not matter
+ok   cases: locus reads itself and the next six, wrapped at 20
+ok   cases: index bit j is locus l + j
+ok   symmetry: slot rotation
+ok   symmetry: slot reflection
+ok   symmetry: locus rotation
+ok   symmetry: bit complement
+ok   symmetry: no noise, no shift: A3 equals A5
+ok   symmetry: same without an age limit: A1 = A2 and A3 = A4 = A5
+ok   symmetry: no turnover: six equal arms and no traffic
+ok   symmetry: total loss: every arm equals A0, sent but not received
+ok   auth: 100 forged frames refused, bytes still counted
+ok   auth: genuine frame accepted
+ok   auth: old frame replayed
+ok   auth: same sender twice counts once
+ok   auth: stranger refused
+ok   auth: state above 20 bits refused
+ok   auth: not-a-number refused
+ok   auth: measured in the future refused
+ok   auth: a forged duplicate does not block the real frame
+ok   auth: short frame refused
+ok   honest: FRAME_LENGTH stops an honest run at the first frame
+ok   honest: FRAME_LENGTH: a void run gives no result
+ok   honest: FRAME_LENGTH stops it as well while an observer looks on
+ok   honest: FRAME_LENGTH stops a run with losses
+ok   honest: FRAME_LENGTH is dropped under attack and the run ends
+ok   honest: HMAC_INVALID stops an honest run at the first frame
+ok   honest: HMAC_INVALID: a void run gives no result
+ok   honest: HMAC_INVALID stops it as well while an observer looks on
+ok   honest: HMAC_INVALID stops a run with losses
+ok   honest: HMAC_INVALID is dropped under attack and the run ends
+ok   honest: REPLAY_STEP_MISMATCH stops an honest run at the first frame
+ok   honest: REPLAY_STEP_MISMATCH: a void run gives no result
+ok   honest: REPLAY_STEP_MISMATCH stops it as well while an observer looks on
+ok   honest: REPLAY_STEP_MISMATCH stops a run with losses
+ok   honest: REPLAY_STEP_MISMATCH is dropped under attack and the run ends
+ok   honest: INVALID_NEIGHBOR_SENDER stops an honest run at the first frame
+ok   honest: INVALID_NEIGHBOR_SENDER: a void run gives no result
+ok   honest: INVALID_NEIGHBOR_SENDER stops it as well while an observer looks on
+ok   honest: INVALID_NEIGHBOR_SENDER stops a run with losses
+ok   honest: INVALID_NEIGHBOR_SENDER is dropped under attack and the run ends
+ok   honest: REPLAY_DUPLICATE_SENDER stops an honest run at the first frame
+ok   honest: REPLAY_DUPLICATE_SENDER: a void run gives no result
+ok   honest: REPLAY_DUPLICATE_SENDER stops it as well while an observer looks on
+ok   honest: REPLAY_DUPLICATE_SENDER stops a run with losses
+ok   honest: REPLAY_DUPLICATE_SENDER is dropped under attack and the run ends
+ok   honest: STATE_BITS_INVALID stops an honest run at the first frame
+ok   honest: STATE_BITS_INVALID: a void run gives no result
+ok   honest: STATE_BITS_INVALID stops it as well while an observer looks on
+ok   honest: STATE_BITS_INVALID stops a run with losses
+ok   honest: STATE_BITS_INVALID is dropped under attack and the run ends
+ok   honest: VALUE_INVALID stops an honest run at the first frame
+ok   honest: VALUE_INVALID: a void run gives no result
+ok   honest: VALUE_INVALID stops it as well while an observer looks on
+ok   honest: VALUE_INVALID stops a run with losses
+ok   honest: VALUE_INVALID is dropped under attack and the run ends
+ok   honest: MEASUREMENT_STEP_INVALID stops an honest run at the first frame
+ok   honest: MEASUREMENT_STEP_INVALID: a void run gives no result
+ok   honest: MEASUREMENT_STEP_INVALID stops it as well while an observer looks on
+ok   honest: MEASUREMENT_STEP_INVALID stops a run with losses
+ok   honest: MEASUREMENT_STEP_INVALID is dropped under attack and the run ends
+ok   honest: MEASURER_INVALID stops an honest run at the first frame
+ok   honest: MEASURER_INVALID: a void run gives no result
+ok   honest: MEASURER_INVALID stops it as well while an observer looks on
+ok   honest: MEASURER_INVALID stops a run with losses
+ok   honest: MEASURER_INVALID is dropped under attack and the run ends
+ok   honest: the intact engine is not stopped
+ok   honest: an observer changes nothing
+ok   honest: a channel is refused in an honest run
+ok   honest: an unknown mode is refused
+ok   honest: an unfinished run gives no result
+ok   honest: packets lost on the way do not stop a run
+ok   interruption: resumed run equals the unbroken run, all arms, five stops
+ok   interruption: one stop held a pending newcomer
+ok   interruption: the untouched checkpoint is accepted
+ok   interruption: checkpoint of another tape refused
+ok   interruption: checkpoint with other settings refused
+ok   interruption: a checkpoint is refused under attack
+ok   interruption: every edited value, missing field and extra field refused
+ok   interruption: intact log reads back
+ok   interruption: log cut by 27 bytes refused
+ok   interruption: edited log line refused
+ok   inputs: a changed input is refused on resume, 12 kinds
+ok   inputs: a running engine keeps its own inputs, 12 kinds
+ok   inputs: the engine's copy can't be written to
+ok   stored: short A0: every one of 103 changes seen, none on the intact record
+ok   stored: short A1: every one of 139 changes seen, none on the intact record
+ok   stored: short A2: every one of 139 changes seen, none on the intact record
+ok   stored: short A3: every one of 139 changes seen, none on the intact record
+ok   stored: short A4: every one of 139 changes seen, none on the intact record
+ok   stored: short A5: every one of 139 changes seen, none on the intact record
+ok   stored: tight A0: every one of 103 changes seen, none on the intact record
+ok   stored: tight A1: every one of 139 changes seen, none on the intact record
+ok   stored: tight A2: every one of 139 changes seen, none on the intact record
+ok   stored: tight A3: every one of 139 changes seen, none on the intact record
+ok   stored: tight A4: every one of 139 changes seen, none on the intact record
+ok   stored: tight A5: every one of 139 changes seen, none on the intact record
+ok   scorer: critical value 3.232609850789 within 1e-11
+ok   scorer: 24 verdicts just inside and outside each bound
+ok   scorer: signed mean and bounds reported
+ok   scorer: equality is inconclusive
+ok   scorer: record order does not matter
+ok   scorer: missing record refused
+ok   scorer: repeated record refused
+ok   scorer: 99 worlds refused
+ok   scorer: not-a-number refused
+ok   scorer: constant difference refused
+ok   coverage: every branch was reached  {'BLANK': 366, 'neighbour also replaced': 600, 'neighbour pending': 187, 'shift steps': 96, 'refresh steps': 332, 'ADOPT': 705, 'REFUSE_RESIDUAL': 540, 'ALLOW': 191, 'MEASURE': 366, 'EMPTY_POOL': 28}
+# planted faults in the engine
+ok   F01_no_residual_when_fresh  CASE a glitched check refuses even a true claim, CASE pending is measured on the next step, same state, CASE refused newcomer is pending with no value
+ok   F02_age_rule_inside_A3  CASE A3 ignores age
+ok   F03_verifier_always_allows  CASE a glitched check refuses even a true claim, CASE pending is measured on the next step, same state, CASE refused newcomer is pending with no value
+ok   F04_verifier_never_allows  CASE A3 ignores age, CASE a shared wrong reading is allowed and marked false by the audit, CASE wire value decides, below (W1), CASE zero claim, resid
+ok   F05_one_sided_residual  CASE wire value decides, above (W2), CASE zero claim, one step above the limit, ENDPOINT, STORED agents, STORED events, STORED log, STORED rx, STORED 
+ok   F06_second_query_on_allow  QUERY_CELL, QUERY_TOTAL, STORED calls, STORED log
+ok   F07_shadow_reading  CASE A3 ignores age, CASE a glitched check refuses even a true claim, CASE a shared wrong reading is allowed and marked false by the audit, CASE wire 
+ok   F08_climb_peeks_at_truth  ENDPOINT, LEAK, STORED agents, STORED events, STORED log, STORED rx, STORED step_sums, STORED trace, STORED tx, TRACE, TX, WIRE
+ok   F09_fixed_184_bytes  CASE two adjacent victims: six frames, 276 bytes each way, STORED tx, TX
+ok   F10_dead_agents_send  CASE two adjacent victims: six frames, 276 bytes each way, DEAD_SENDER, ENDPOINT, STORED agents, STORED events, STORED log, STORED rx, STORED step_sum
+ok   F11_pending_agents_send  CASE refused newcomer is pending with no value, ENDPOINT, STORED agents, STORED events, STORED log, STORED rx, STORED step_sums, STORED trace, STORED 
+ok   F12_wrong_ring_asymmetric  CASE A3 ignores age, CASE A4 with only old claims measures a blank state now, CASE a glitched check refuses even a true claim, CASE a shared wrong rea
+ok   F13_wrong_ring_symmetric  CASE A3 ignores age, CASE A4 with only old claims measures a blank state now, CASE a glitched check refuses even a true claim, CASE a shared wrong rea
+ok   F14_last_sender_wins_tie  CASE tie goes to the smallest sender, CASE zero claim, one step above the limit, CASE zero claim, residual exactly at the limit, STORED events, STORED
+ok   F15_lowest_claim_wins  CASE A3 ignores age, CASE a glitched check refuses even a true claim, CASE a shared wrong reading is allowed and marked false by the audit, CASE age 1
+ok   F16_age_limit_14  CASE age 15 is fresh, ENDPOINT, STORED agents, STORED events, STORED log, STORED step_sums, STORED trace, TRACE, WIRE
+ok   F17_age_ignored  CASE A4 with only old claims measures a blank state now, CASE age 16 is old, ENDPOINT, STORED agents, STORED events, STORED log, STORED rx, STORED ste
+ok   F18_refresh_at_24  ENDPOINT, STORED agents, STORED events, STORED log, STORED rx, STORED step_sums, STORED trace, STORED tx, TRACE, TX, WIRE
+ok   F19_no_refresh  ENDPOINT, STORED agents, STORED events, STORED log, STORED step_sums, STORED trace, TRACE, WIRE
+ok   F20_failed_first_climb_not_counted  CASE failed first climb keeps the claim and counts one, ENDPOINT, STORED agents, STORED events, STORED log, STORED step_sums, STORED trace, TRACE, WIR
+ok   F21_adopter_claims_measurement  CASE failed first climb keeps the claim and counts one, STORED agents, STORED events, STORED trace, TRACE, WIRE
+ok   F22_refused_agent_measures_at_once  CASE pending is measured on the next step, same state, CASE refused newcomer is pending with no value, ENDPOINT, QUERY_CELL, QUERY_TOTAL, STORED agent
+ok   F23_accept_equal_reading  CASE equal reading does not move
+ok   F24_burn_in_off_by_one  ENDPOINT
+ok   F38_pending_left_out_of_the_endpoint  ENDPOINT, LEAK, STORED step_sums
+ok   F39_last_step_left_out  ENDPOINT
+ok   F40_claims_in_the_endpoint  ENDPOINT, LEAK, STORED step_sums
+ok   F41_daily_sums_in_reverse  STORED step_sums
+ok   F42_offers_missing_in_the_record  CASE adjacency: slot 0 hears exactly 1, 2, 14, 15, STORED events
+ok   F43_truth_in_the_record_is_the_claim  STORED events
+ok   F44_sender_order_in_the_record  CASE adjacency: slot 0 hears exactly 1, 2, 14, 15, STORED events
+ok   F45_readings_logged_after_the_fact  STORED log
+ok   F25_fallback_from_wrong_step  ENDPOINT, STORED agents, STORED events, STORED log, STORED step_sums, STORED trace, TRACE, WIRE
+ok   F26_sequential_replacement  STOPPED HARNESS_ERROR MEASUREMENT_STEP_INVALID t=40 receiver=8
+ok   F27_refused_keeps_state  CASE refused newcomer is pending with no value, ENDPOINT, STORED agents, STORED events, STORED log, STORED rx, STORED step_sums, STORED trace, STORED 
+ok   F28_tape_consumed  ENDPOINT, STORED agents, STORED events, STORED log, STORED rx, STORED step_sums, STORED trace, STORED tx, TAPE_CHANGED, TRACE, TX, WIRE
+ok   F29_two_reads_one_hidden  QUERY_CELL, STORED log
+ok   F37_value_from_before_the_wire  CASE failed first climb keeps the claim and counts one, CASE wire value decides, above (W2), CASE wire value decides, below (W1), STORED agents, STORE
+ok   Land30  CASE locus reads itself and the next six, wrapped at 20, ENDPOINT, STORED agents, STORED events, STORED log, STORED rx, STORED step_sums, STORED trace
+ok   Land31  CASE index bit j is locus l + j, ENDPOINT, STORED agents, STORED events, STORED log, STORED step_sums, STORED trace, TRACE, WIRE
+ok   Land32  ENDPOINT, STORED agents, STORED events, STORED log, STORED rx, STORED step_sums, STORED trace, STORED tx, TRACE, TX, WIRE
+ok   Land33  ENDPOINT, STORED agents, STORED events, STORED log, STORED rx, STORED step_sums, STORED trace, STORED tx, TRACE, TX, WIRE
+ok   Land34  ENDPOINT, STORED agents, STORED events, STORED log, STORED rx, STORED step_sums, STORED trace, STORED tx, TRACE, TX, WIRE
+ok   Sense35  CASE A3 ignores age, CASE equal reading does not move, CASE wire value decides, below (W1), CASE zero claim, residual exactly at the limit, ENDPOINT, 
+ok   Sense36  CASE A3 ignores age, CASE a glitched check refuses even a true claim, CASE a shared wrong reading is allowed and marked false by the audit, CASE wire 
+# planted faults in the packet checks
+ok   P1_mac_not_checked  100 forged frames refused, bytes still counted; a forged duplicate does not block the real frame
+ok   P2_send_step_not_checked  old frame replayed
+ok   P3_duplicates_kept  same sender twice counts once
+ok   P4_strangers_kept  stranger refused
+ok   P5_duplicate_marked_before_mac  100 forged frames refused, bytes still counted; a forged duplicate does not block the real frame
+ok   P6_dropped_frames_not_counted  100 forged frames refused, bytes still counted
+ok   P7_payload_not_validated  state above 20 bits refused; not-a-number refused; measured in the future refused
+# planted faults in save and resume
+ok   K1_settings_not_bound  checkpoint with other settings refused; every edited value, missing field and extra field refused
+ok   K2_nothing_compared  every edited value, missing field and extra field refused
+ok   K3_only_the_trace_compared  every edited value, missing field and extra field refused
+ok   K4_endpoint_sums_not_compared  every edited value, missing field and extra field refused
+ok   K5_earlier_trace_forgotten  resumed run equals the unbroken run, all arms, five stops
+ok   K6_earlier_queries_forgotten  resumed run equals the unbroken run, all arms, five stops
+ok   K7_extra_fields_ignored  every edited value, missing field and extra field refused
+ok   K8_input_identity_taken_from_the_caller  checkpoint of another tape refused; every edited value, missing field and extra field refused; a changed input is refused on resume, 12 kinds
+ok   K9_runs_on_the_callers_tape  a running engine keeps its own inputs, 12 kinds; the engine's copy can't be written to
+ok   rule R9 on the intact engine
+ok   H1 honest run never stopped  36 alarms
+ok   H2 honest run stopped only at its end  36 alarms
+ok   H3 stops under attack as well  9 alarms
+ok   H4 an observer switches the rule off  9 alarms
+ok   H5 a lossy channel switches the rule off  9 alarms
+ok   H6 a void run still gives a result  9 alarms
+# pairs of faults that cancel in a reported total
+ok   query pair: total looks right, per-cell log does not  QUERY_CELL, STORED log
+ok   query faults alone
+ok   skipped shift with an open gate  ENDPOINT, STORED agents, STORED events, STORED log, STORED rx, STORED step_sums, STORED trace, STORED tx, TRACE, TX, WIRE
+# symmetry checks that are blind on their own
+ok   asymmetric ring: rotation misses it, reflection and adjacency catch it
+ok   symmetric wrong ring: both symmetries miss it, adjacency catches it
+ok   wrap at 19: complement misses it, locus rotation catches it
+# planted faults in the scorer
+ok   S1 five contrasts  signed mean and bounds reported; constant difference refused
+ok   S2 one-sided  24 verdicts just inside and outside each bound; signed mean and bounds reported; constant difference refused
+ok   S3 no family correction  24 verdicts just inside and outside each bound; signed mean and bounds reported; constant difference refused
+ok   S4 population variance  signed mean and bounds reported; constant difference refused
+ok   S5 difference reversed  24 verdicts just inside and outside each bound; signed mean and bounds reported
+ok   S6 threshold zero  24 verdicts just inside and outside each bound; equality is inconclusive
+ok   S7 inconclusive called refuted  24 verdicts just inside and outside each bound; equality is inconclusive
+ok   S8 sign and threshold both reversed  signed mean and bounds reported; equality is inconclusive
+ok   S9 paired by position  24 verdicts just inside and outside each bound; signed mean and bounds reported; record order does not matter
+ok   S10 equality counts  equality is inconclusive
+ok   S11 incomplete panel accepted  missing record refused; repeated record refused; 99 worlds refused
+
+45 engine faults, 7 packet faults, 9 save-and-resume faults, 11 scorer faults. FAILURES: 0
