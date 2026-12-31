@@ -1,12 +1,12 @@
 # SKN-EPISTEMIC-001, version 2: results (final run, 2026-12-31)
 
 > **Weak points first.**
-> 1. **The check that gave this study its name was not needed.** Comparing a claim with your own measurement did no better than simply looking at two places and staying at the better one (Q6, no relevant difference on both measures).
+> 1. **The idea we started with showed no advantage we can measure.** Comparing the claim with your own measurement, against simply looking at two places and staying at the better one: any difference is smaller than 0.005, the margin we chose before (Q6, both measures). We tested that at 3 percent of faulty readings only. It does not show that checking is useless.
 > 2. **Two of the 14 answers are undecided.** Q1 on TEAM misses by a hair: its interval ends at -0.0049 and the bar was -0.005. The other one is Q7 on FIRST.
 > 3. **We guessed badly on the largest effect.** Measuring again brought +0.0475 in the first ten steps. The three AIs had guessed +0.012, +0.012 and +0.024. Of 14 verdicts Gemini had 13 right, Claude 9, ChatGPT 6.
 > 4. **One kind of landscape, one team size, one rate of replacement.** No person has reviewed the code, and nobody outside the project has repeated the run.
 
-**The answer in one sentence:** in this simulation, with few faulty readings, it paid for a newcomer to go where the best claim is, but to measure there itself instead of believing the number, and to look at a second place too.
+**The answer in one sentence:** in this simulation, with few faulty readings, it paid for a newcomer to go where the best claim is, but to measure there itself instead of believing the number, and to try a second place when the claim did not fit.
 
 ![The 14 answers with their intervals](results/answers.png)
 
@@ -60,8 +60,8 @@ The plan asked for these numbers without verdicts. They are ideas for a later st
 | believing the best claim - starting from nothing | +0.1668 | +0.1168 | +0.0684 | +0.0374 | +0.0142 |
 | checking and a second place - measuring only | +0.0000 | +0.0144 | +0.0328 | +0.0420 | +0.0362 |
 
-- Somewhere between 3 and 6 percent of faulty readings a random teammate seems to become the better choice for the newcomer. For the whole team that happens later (-0.0001 at 6 percent, +0.0045 at 12). Claude's sealed file had guessed 4 percent.
-- With no faulty readings and no changes, believing and measuring come out alike (0.7257 and 0.7253).
+- In these worlds the difference between a random teammate and the best claim changed its sign between 3 and 6 percent of faulty readings. For the whole team it was still -0.0001 at 6 percent and +0.0045 at 12. No interval was computed for these numbers, so where the sign changes, and whether it does, is open. Claude's sealed file had guessed 4 percent.
+- With no faulty readings and no changes, the means of believing and measuring were 0.7257 and 0.7253.
 - On FIRST, believing was better than starting from nothing in every world but one: the one with 12 percent of faulty readings *and* changes (Q1).
 - With 3 percent of faulty readings the *second*-best claim gave a higher mean than the best one (0.6825 against 0.6700, both measured again).
 
@@ -106,4 +106,4 @@ The opened file has 21 MB and is not stored here. Ours has the SHA-256 `0ae75afc
 If something differs, or if you or your AI find a mistake in the plan, please [open an issue](https://github.com/holland202/skn-v1-/issues). That is worth more to us than a confirmation.
 
 ---
-*Provenance: Claude Opus 5.6 (Claude Duet, Anthropic) wrote the plan and the first engine, ran the study and wrote this page. ChatGPT (OpenAI) wrote the second engine, its own measures and a scorer, and audited the plan. Gemini (Google) reviewed the plan and its statistics. Direction, approval and responsibility: Chad Holland. Human validation of code or text: none recorded.*
+*Provenance: Claude Opus 5.6 (Claude Duet, Anthropic) wrote the plan and the first engine, ran the study and wrote this page. ChatGPT (OpenAI) wrote the second engine, its own measures and a scorer, audited the plan and reviewed this page. After its review the sentences about checking and about the change of sign were made narrower; no number changed. Gemini (Google) reviewed the plan and its statistics. Direction, approval and responsibility: Chad Holland. Human validation of code or text: none recorded.*

@@ -9,8 +9,8 @@ Sixteen simulated agents search a landscape for good spots. Every ten steps two 
 **Go where the best claim is, but look for yourself.** With 3 in 100 sensor readings wrong:
 
 - **Measuring the place again** was clearly better than believing the number. It was the largest effect of the study.
-- **Going to a random teammate instead of the best one** was worse. So the claims are good for choosing where to look.
-- **Checking the claim and trying a second place** was better still. But checking did no better than simply looking at two places. The comparison with the claimed number, the idea this study started from, was not needed.
+- **Going to a random teammate instead of the one with the best claim** was worse, here and in a world that changes.
+- **Checking the claim and trying a second place** was better still. But simply looking at two places came out the same: any difference is smaller than the margin we had chosen. So the comparison with the claimed number, the idea this study started from, showed no advantage here. That does not make it useless elsewhere.
 - **Believing the best claim blindly** can be worse than knowing nothing. That happened in the first ten steps in the hardest world, with 12 in 100 readings wrong and a world that changes. For the whole team it stayed undecided.
 
 ![The 14 answers with their intervals](rev2/results/answers.png)

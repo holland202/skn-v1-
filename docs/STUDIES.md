@@ -18,7 +18,7 @@ All of this is simulation, self-tested, without hardware. AI systems wrote and r
 | [K11](RESULTS_2026-12-28b.md) | What if they learn, the hub dies and the rules change? | Learning during the job lifts finds from 39% to 63%. Searchers that keep everything they learned and lose the hub just before the change end up worse than loners. 7 of 8 predictions held |
 | [Hub relay](../examples/hub-relay/) | Should a new task start with the last task's knowledge? | Not unchecked. Stale advice cost finds, a short check first removed most of that cost |
 | [SWARM-KNOWLEDGE-003](SWARM-KNOWLEDGE-003_PROPOSAL.md) | Does a handover make a newcomer useful sooner? | Proposal, not run |
-| [SKN-EPISTEMIC-001](skn-epistemic-001/) | Whom should a newcomer believe? | Go where the best claim is, but measure again and look at a second place. Checking the claim itself was not needed. 12 of [14 answers](skn-epistemic-001/rev2/RESULTS-REV2.md) are clear, 2 undecided |
+| [SKN-EPISTEMIC-001](skn-epistemic-001/) | Whom should a newcomer believe? | Go where the best claim is, but measure again, and try a second place if the claim does not fit. Always looking at two places came out the same. 12 of [14 answers](skn-epistemic-001/rev2/RESULTS-REV2.md) are clear, 2 undecided |
 
 ## Does it help to be different?
 
