@@ -1,0 +1,191 @@
+diff --git a/.github/workflows/handover-controls.yml b/.github/workflows/handover-controls.yml
+index 103fe5d..52feb31 100644
+--- a/.github/workflows/handover-controls.yml
++++ b/.github/workflows/handover-controls.yml
+@@ -29,16 +29,17 @@ jobs:
+       - uses: actions/setup-python@v5
+         with:
+           python-version: '3.12'
+-      - name: Handover controls (constructed fixtures and two already-used baseline maps)
++      - name: Handover controls (constructed fixtures and a few already-used maps)
+         run: |
+           python - <<'PY'
+           import unittest
+           suite = unittest.defaultTestLoader.loadTestsFromNames([
+               'test_handover', 'test_handover_phase', 'test_handover_runner',
+               'test_handover_strict', 'test_handover_spread', 'test_handover_calibration',
++              'test_handover_targets',
+           ])
+           result = unittest.TextTestRunner(verbosity=2).run(suite)
+-          if result.testsRun < 56 or result.skipped or not result.wasSuccessful():
++          if result.testsRun < 67 or result.skipped or not result.wasSuccessful():
+               raise SystemExit(1)
+           PY
+       - name: Packet mutation controls
+diff --git a/docs/SWARM-KNOWLEDGE-003_REGISTRATION_DRAFT.md b/docs/SWARM-KNOWLEDGE-003_REGISTRATION_DRAFT.md
+index 2cb4000..a08476e 100644
+--- a/docs/SWARM-KNOWLEDGE-003_REGISTRATION_DRAFT.md
++++ b/docs/SWARM-KNOWLEDGE-003_REGISTRATION_DRAFT.md
+@@ -28,7 +28,9 @@ Described only, without a verdict: VETERAN (the replaced walker's own memory), V
+ 
+ **Distinct newly explored cells after step 80**, measured across the whole team. Divide by 20 only to keep the original numerical prediction thresholds; call the result **coverage units**, not measured or expected target discoveries. Starting cells count as new until somebody enters them again, as in `search.py`. Actual target counts are secondary descriptive endpoints. The walkers cannot sense targets and the question explicitly concerns exploration; coverage avoids adding target-placement noise. On 256 previously used maps another comparison disagreed in sign between cells and targets on 58, so the distinction matters.
+ 
+-**Target calibration audit (not a gate on the primary coverage verdict):** in each layout separately, estimate found targets minus cells/20 for each of the five scored arms and each of the six paired contrasts. Use simultaneous approximate 99% percentile bootstrap intervals over the 22 estimates (Bonferroni two-sided tail 0.01/44; 100,000 resamples per layout, identical resamples across metrics). Equivalence requires the entire interval strictly within ±0.25 actual target, half the smaller practical contrast threshold; an interval wholly outside the margin is NON_EQUIVALENT; anything else is UNRESOLVED. This margin is a prospective analytical choice, not an observed result. Opposite biases across layouts cannot cancel. A coverage verdict is never a target-discovery verdict; report actual counts and audit separately. Even if all 22 pass, extrapolation beyond this simulator is not warranted. Historical pooled zero-inclusion `calibration()/judge()` retained only for replay; the registration uses `judge_coverage()`.
++**Why cells/20 is the expected number of targets, exactly.** The walkers never read the targets. The map wraps, and every shift of a target layout around it is as likely as the layout itself, for the uniform maps and the clustered ones. So each cell holds a target with chance 80 in 1,600, wherever it lies, and the cells that an arm explores hold cells/20 targets on average, for every arm and in both layouts. No margin and no sample is needed. `test_handover_targets.py` checks each step of this on the program itself, with four controls that must fail. It assumes only that Python's random numbers behave as random numbers do. It is a statement about the average in this simulator and never about a single map, and a coverage verdict stays a verdict about coverage.
++
++**Target calibration audit (reported, no gate).** `calibration_equivalence()` compares found targets with cells/20 for the five scored arms and the six contrasts, in each layout, with a margin of 0.25 target. **It is expected to read UNRESOLVED everywhere, because it can't pass at this size.** Published ring and full-sharing runs of `search.py` on 256 used maps give half widths of 0.73 to 0.95 target (uniform) and 1.14 to 1.51 (clustered) with 256 maps a layout. An interval that wide can't lie within 0.25 of zero. About 2,200 uniform and 5,400 clustered maps would be the least. So UNRESOLVED here says nothing against the measure, and only NON_EQUIVALENT would: then something in the program is broken. Actual target counts are reported beside the coverage. Historical pooled zero-inclusion `calibration()/judge()` retained only for replay; the registration uses `judge_coverage()`.
+ 
+ ## Predictions
+ 
+diff --git a/examples/eight-searchers/test_handover_calibration.py b/examples/eight-searchers/test_handover_calibration.py
+index 1c9179e..19834fe 100644
+--- a/examples/eight-searchers/test_handover_calibration.py
++++ b/examples/eight-searchers/test_handover_calibration.py
+@@ -38,6 +38,31 @@ class TestEquivalence(unittest.TestCase):
+         self.assertEqual(audit["uniform",("NONE",0)], (0,-1,1,"UNRESOLVED"))
+         self.assertEqual(audit["uniform","P1"], (0,0,0,"EQUIVALENT"))
+ 
++    def test_contrast_bias_takes_the_cells_away(self):
++        data, keys, per = rows(per=2, all=200)
++        for _, row in data:
++            for a in row:
++                row[a].update(targets=10, final_targets=19)
++            row["FULL",0].update(cells=240, targets=12, final_targets=21)
++        audit = hs.calibration_equivalence(data, keys, [], bootstrap_seed=5, per_stratum=per)
++        self.assertTrue(all(v == (0, 0, 0, "EQUIVALENT") for v in audit.values()), audit)
++
++    def test_a_bias_exactly_on_the_margin_is_not_equivalent(self):
++        data, keys, per = rows(per=2, all=195)
++        for _, row in data:
++            for a in row:
++                row[a].update(targets=10, final_targets=19)
++        audit = hs.calibration_equivalence(data, keys, [], bootstrap_seed=5, per_stratum=per)
++        self.assertEqual(audit["uniform",("NONE",0)], (.25, .25, .25, "NON_EQUIVALENT"))
++
++    def test_family_and_bootstrap_seeds(self):
++        data, keys, per = rows(per=2, all=200)
++        with patch.object(hs, "ceil", wraps=hs.ceil) as rank, patch.object(hs, "Random", wraps=hs.Random) as rng:
++            hs.judge_coverage(data, keys, [], bootstrap_seed=5, per_stratum=per)
++        self.assertEqual([call.args for call in rng.call_args_list], [(5,), (6,)])
++        lowest = {round(call.args[0], 6) for call in rank.call_args_list if call.args[0] < 1000}
++        self.assertEqual(lowest, {round(100000*.05/12, 6), round(100000*.01/44, 6)})  # six contrasts; 22 intervals, two sides
++
+     def test_invalid_pilot(self):
+         good = pilot_rows(lambda s: [100,100,100,100,100])
+         for bad in (good[:-1], good[:-1]+good[:1]):
+diff --git a/examples/eight-searchers/test_handover_targets.py b/examples/eight-searchers/test_handover_targets.py
+new file mode 100644
+index 0000000..40ec004
+--- /dev/null
++++ b/examples/eight-searchers/test_handover_targets.py
+@@ -0,0 +1,110 @@
++"""Why cells/20 is the expected number of targets, exactly and for every arm. No fresh study map is drawn here.
++
++1. The walkers never read the targets: other targets on the same map change no step.
++2. The map wraps, and every shift of a target layout is as likely as the layout itself. make_world draws the 80 targets,
++   or the 8 centres, evenly from all 1,600 cells and adds wrapped steps to them.
++3. Over all 1,600 shifts, 80 targets fall into any fixed set of n cells n*80/1600 = n/20 times on average.
++So for the cells that an arm explores, the expected number of targets is cells/20, in both layouts, with no margin.
++Assumes only that Python's random numbers behave as random numbers do. Usage: python3 test_handover_targets.py"""
++import inspect
++import types
++import unittest
++from fractions import Fraction
++from random import Random
++import handover_runner as hr
++from handover_runner import KNOWN_USED
++from test_handover_runner import fixture
++
++ARMS = (("NONE", 0), ("FULL", 0), ("NEAR", 100), ("RANDOM", 100), ("ROTATED", 100))
++MAPS = (0, 7, 128, 255, 10000, 10007, 10128, 10255)  # all in KNOWN_USED
++SHIFTS = ((1, 0), (0, 1), (13, 29), (39, 39))
++COUNTS = ("targets", "pre_targets", "final_targets")
++
++
++def shifted(cells, a, b):
++    return frozenset((z % 40 + a) % 40 + 40 * ((z // 40 + b) % 40) for z in cells)
++
++
++def walkers_ignore_targets(runner):
++    """The same map with three sets of targets: is everything but the target counts the same?"""
++    world, seen = fixture(), []
++    for targets in (world.targets, shifted(world.targets, 1, 0), frozenset(range(80))):
++        other = runner.World(world.requirements, world.start, targets, world.draws)
++        rows, prefix, history = runner.run_fixture(other, (11, 12), ARMS, True)
++        seen.append(({arm: {k: v for k, v in row.items() if k not in COUNTS} for arm, row in rows.items()}, prefix, history))
++    return seen[0] == seen[1] == seen[2]
++
++
++def layout_shifts(runner):
++    """Move what is drawn evenly from all 1,600 cells: do the targets move with it, and nothing else?"""
++    original = runner.Random
++    try:
++        for seed in MAPS:
++            runner.Random = original
++            plain = runner.make_world(seed)
++            for a, b in SHIFTS:
++                class Moved(Random):
++                    def sample(self, population, k):
++                        got = super().sample(population, k)
++                        return [z for g in got for z in shifted([g], a, b)] if len(population) == 1600 else got
++                runner.Random = Moved
++                moved = runner.make_world(seed)
++                if moved.targets != shifted(plain.targets, a, b) or (moved.requirements, moved.start, moved.draws) != (plain.requirements, plain.start, plain.draws):
++                    return False
++    finally:
++        runner.Random = original
++    return True
++
++
++def broken(old, new):
++    source = inspect.getsource(hr)
++    assert source.count(old) == 1, old
++    module = types.ModuleType("broken_runner")
++    module.__dict__["__name__"] = "broken_runner"
++    import sys
++    sys.modules["broken_runner"] = module  # dataclass looks its module up
++    exec(compile(source.replace(old, new), "broken_runner", "exec"), module.__dict__)
++    return module
++
++
++class TestExpectedTargets(unittest.TestCase):
++    def test_maps_are_used_ones(self):
++        self.assertLessEqual(set(MAPS), KNOWN_USED)
++
++    def test_walkers_never_read_the_targets(self):
++        self.assertTrue(walkers_ignore_targets(hr))
++
++    def test_every_shift_of_a_layout_is_equally_likely(self):
++        self.assertTrue(layout_shifts(hr))
++
++    def test_mean_over_all_shifts_is_cells_over_20(self):
++        world = fixture()
++        rows, prefix, history = hr.run_fixture(world, (11, 12), ARMS, True)
++        before = prefix[-1][0].visited
++        for seed in (0, 10000):
++            targets = hr.make_world(seed).targets
++            self.assertEqual(len(targets), 80)
++            for arm in ARMS:
++                after = history[arm][-1][0].visited - before
++                self.assertEqual(len(after), rows[arm]["cells"])
++                total = sum(len(shifted(targets, a, b) & after) for a in range(40) for b in range(40))
++                self.assertEqual(Fraction(total, 1600), Fraction(rows[arm]["cells"], 20))
++
++    def test_control_a_walker_that_senses_targets_is_noticed(self):
++        self.assertFalse(walkers_ignore_targets(broken(
++            "silent_tick(prev, world.requirements, world.draws[8*t:8*t+8])",
++            "silent_tick(prev, world.requirements, tuple((u+len(world.targets & snapshot.visited)/97)%1 for u in world.draws[8*t:8*t+8]))")))
++
++    def test_control_a_map_with_edges_is_noticed(self):
++        self.assertFalse(layout_shifts(broken("x = (z % 40 + round(r.gauss(0, 2))) % 40", "x = min(39, max(0, z % 40 + round(r.gauss(0, 2))))")))
++
++    def test_control_centres_away_from_the_edge_are_noticed(self):
++        self.assertFalse(layout_shifts(broken("centers = r.sample(cells, 8)", "centers = r.sample([z for z in cells if 5 <= z % 40 < 35], 8)")))
++
++    def test_control_an_unbroken_copy_passes(self):
++        copy = broken('"""Draft mission runner.', '"""Draft  mission runner.')
++        self.assertTrue(walkers_ignore_targets(copy) and layout_shifts(copy))
++
++
++if __name__ == "__main__":
++    unittest.main()

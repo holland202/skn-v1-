@@ -1,0 +1,24 @@
+diff --git a/docs/SWARM-KNOWLEDGE-003_REGISTRATION_DRAFT.md b/docs/SWARM-KNOWLEDGE-003_REGISTRATION_DRAFT.md
+index 265d006..4f368ff 100644
+--- a/docs/SWARM-KNOWLEDGE-003_REGISTRATION_DRAFT.md
++++ b/docs/SWARM-KNOWLEDGE-003_REGISTRATION_DRAFT.md
+@@ -60,7 +60,18 @@ Bootstrap seed: 20261230, proposed (no map number; the gate uses 20261231).
+ 
+ 256 uniform and 256 clustered. **Proposed: 7000 to 7255 and 17000 to 17255.** No file in skn-v1- or principia-artificialis names them as maps, on any branch, searched on 29 and 30 December. The used seeds below 70,000 are in [the list](SWARM-KNOWLEDGE-003_USED_SEEDS.txt), 2,039 whole numbers, SHA-256 `650d660842d0124abe373709b344343e66c53776634596193f1a4bfc5b89317c`. It holds every block in `KNOWN_USED`, and some numbers that belonged to other programs, to be safe. The first search missed 3003 to 3031 of SWARM-003, because its text gives them in a form the search didn't know. Reading the studies' programs found them. No map from this list runs before registration, not even as a test.
+ 
+-Is 512 enough? OPEN. The spread of these comparisons isn't known. `handover_spread.py` finds it on 256 used maps and prints nothing else: its output is the same whoever wins, and whichever way. Rule, set before the trial: 512 maps are enough if the half width is at most 0.5 for P1 and at most 0.25 for P3, half of each threshold. If not, the number of maps goes up before the freeze, and the thresholds stay. It runs handover arms, so it hasn't been run and waits for Chad Holland's yes.
++**512 maps are enough.** The spread of the comparisons wasn't known, so `handover_spread.py` measured it on 30 December, on 256 maps that were already used. It prints the spread and nothing else: its output is the same whichever arm does better. The rule was set before: the half width must be at most 0.5 for P1 and at most 0.25 for P3, half of each threshold.
++
++| Comparison | Spread, uniform | Spread, clustered | Half width at 512 maps |
++|---|---|---|---|
++| P1 | 1.05 | 1.09 | 0.125 |
++| P2 | 0.61 | 0.58 | 0.069 |
++| P3 | 1.10 | 0.88 | 0.116 |
++| P4 | 1.17 | 1.07 | 0.131 |
++| P5 (`direct`) | 1.06 | 1.04 | 0.122 |
++| D1 (`rotate_effect`) | 1.11 | 1.11 | 0.129 |
++
++In expected targets. A true gain within about 0.17 of a threshold for P1, or 0.15 for P3, still stays unresolved in more than one study of five. The number isn't lowered, because the gate needs these maps: it compares targets, which vary much more.
+ 
+ ## Stop rules
+ 

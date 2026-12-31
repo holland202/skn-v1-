@@ -1,0 +1,559 @@
+diff --git a/docs/SWARM-KNOWLEDGE-003_REGISTRATION_DRAFT.md b/docs/SWARM-KNOWLEDGE-003_REGISTRATION_DRAFT.md
+new file mode 100644
+index 0000000..a5e5926
+--- /dev/null
++++ b/docs/SWARM-KNOWLEDGE-003_REGISTRATION_DRAFT.md
+@@ -0,0 +1,88 @@
++# SWARM-KNOWLEDGE-003: registration (DRAFT)
++
++**Status:** DRAFT, 2026-12-29. Not registered, NOT RUN. It becomes a registration only when every field marked OPEN is filled in, Chad Holland has accepted it, and the commit that holds it is on `main` before the first map runs. It replaces the proposal and the review file, which stay as history.
++
++## Question
++
++Eight simulated searchers explore a map. After step 80 of 160, two are replaced by newcomers. **Does the team explore more when the newcomers get what the team has learned, and is a small nearby part of it enough?**
++
++## Set-up
++
++- **World:** `make_world` in `handover_runner.py`, the same maps as `search.py`. 40 x 40 cells, edges joined, 800 cells open to all, 400 for each of two classes, 80 targets.
++- **Steps 1 to 80:** `search.py` mode T. Every walker shares with its two ring neighbours, and no message is lost.
++- **Handover:** after the sharing of step 80, walkers 0 and 1 lose their memory and get a packet. Both packets come from the same frozen state. Position and class stay.
++- **Steps 81 to 160:** nobody shares anything. Movement draws are the same in every arm.
++- **Unit:** the map. All arms run on every map.
++
++| Arm | What a newcomer gets |
++|---|---|
++| NONE | nothing |
++| FULL | every fact the six others hold |
++| NEAR 100 | the 100 facts nearest to it |
++| RANDOM 100 | 100 facts drawn at random |
++| ROTATED 100 | the NEAR facts, turned by 90, 180 or 270 degrees around the newcomer: same number, kinds and distances, wrong places |
++
++Described only, without a verdict: VETERAN (the replaced walker's own memory), VISITED, MISPLACED, and budgets of 25, 50, 200 and 400.
++
++## Main measure (OPEN: Chad Holland accepts it)
++
++Cells that any of the eight walkers enters for the first time after step 80, divided by 20. Called **expected targets**, because each cell is a target with chance 80 in 1,600 and no walker can sense one. Starting cells count as new until somebody enters them again, as in `search.py`.
++
++It is an average over random target placement in this simulator. It says nothing about a single map: on 256 used maps, a comparison of two sharing rules had opposite signs for cells and targets on 58. The targets really found are reported beside it.
++
++**Gate:** for each of the five arms, targets found minus cells/20, averaged over all maps, must have an interval that contains 0 (family error 1%, `calibration`). If one doesn't, `judge` withholds every verdict. With 512 maps the half width is about 0.7 targets, and a bias of about 0.9 is noticed in four of five studies.
++
++## Predictions
++
++| ID | Prediction | Supported if the whole interval is | Refuted if the whole interval is |
++|---|---|---|---|
++| P1 | FULL beats NONE by at least 1 | at or above 1 | below 1 |
++| P2 | NEAR 100 keeps at least 70% of FULL's gain: (NEAR - NONE) - 0.7 x (FULL - NONE) | at or above 0 | below 0 |
++| P3 | NEAR 100 beats RANDOM 100 by at least 0.5 | at or above 0.5 | below 0.5 |
++| P4 | NEAR 100 beats ROTATED 100 | above 0 | at or below 0 |
++| P5 | NEAR 100 beats NONE | above 0 | at or below 0 |
++| D1 | ROTATED 100 against NONE | reported as positive, negative or unresolved | |
++
++Everything else is UNRESOLVED. P2 is UNRESOLVED unless P1 is supported. P5 is called `direct` and D1 `rotate_effect` in the code. The thresholds 1 and 0.5 are practical choices, made before any result.
++
++**How the answers read**
++- P1 refuted: a handover doesn't pay in this setting. The line ends, and nothing is said about making it cheaper.
++- P4 supported and P5 not: true facts beat wrong ones, but the handover isn't shown to help.
++- P5 supported and P4 not: a packet helps, but not shown to be because its places are right. About a quarter of ROTATED's facts are true anyway, so P4 is a strict test.
++
++## Statistics
++
++`judge` in `handover_score.py`. Bootstrap by map within each layout, 100,000 resamples, the same draws for all six comparisons, two-sided limits at 0.05/12, equal weight for both layouts. Rows are sorted by map number first. It is approximate: on published differences, a limit missed the truth in 0.20 to 0.53% of trials where 0.31% was meant (measured with eight comparisons).
++
++Bootstrap seed: OPEN (one number, not a map number; the gate uses that number plus 1).
++
++## Maps
++
++256 uniform and 256 clustered. **Proposed: 7000 to 7255 and 17000 to 17255 (OPEN).** No file in skn-v1- or principia-artificialis names them. The full list of used seeds is published with its checksum, as integers, and must hold every block in `KNOWN_USED`. No map from this list runs before registration, not even as a test.
++
++Is 512 enough? OPEN. The spread of these comparisons isn't known. A trial on used maps that prints only the spread, never a mean, would tell. It runs handover arms, so it needs Chad Holland's yes.
++
++## Stop rules
++
++- A gate inside the runner fails on any map: the study stops, the map is named, nothing is dropped or replaced.
++- The computer stops: `run_registered` goes on with the maps that have no file yet. Files made by other code, another Python or another study label are refused.
++- Nobody looks at a result before all 512 files are there. No arm, map or threshold changes after the first map.
++
++## Frozen before the first map (OPEN)
++
++| Field | Value |
++|---|---|
++| Commit | |
++| `store.code_hash()` | |
++| Python version | |
++| Study label | |
++| Used-seed list, SHA-256 | |
++| Reviewer who is neither ChatGPT nor Claude | |
++
++## Limits
++
++Rule-based walkers on a grid. No robots, no radio, no learning. Silence after step 80 is a choice that keeps the test clean, and real teams go on talking. No result here shows a saving of energy or bandwidth.
++
++---
++
++Question and arms: ChatGPT and Claude. Code: ChatGPT, with repairs by Claude. This draft: Claude. Human validation: none yet. Human editing: none yet. Responsible for the final version: Chad Holland.
+diff --git a/examples/eight-searchers/check_runner_mutations.py b/examples/eight-searchers/check_runner_mutations.py
+new file mode 100644
+index 0000000..43fae67
+--- /dev/null
++++ b/examples/eight-searchers/check_runner_mutations.py
+@@ -0,0 +1,96 @@
++"""Plant faults in handover_runner.py, handover_score.py and handover_store.py: test_handover_strict.py must see every one."""
++import subprocess
++import sys
++import tempfile
++from concurrent.futures import ThreadPoolExecutor
++from pathlib import Path
++
++HERE = Path(__file__).resolve().parent
++FILES = ("search.py", "handover.py", "handover_phase.py", "handover_runner.py", "handover_score.py", "handover_store.py",
++         "test_handover_runner.py", "test_handover_strict.py")
++R, S, T = ((HERE / f).read_text() for f in ("handover_runner.py", "handover_score.py", "handover_store.py"))
++M = [
++ ('R1 ring passes facts one way only', R, 'old[i] | old[(i-1)%8] | old[(i+1)%8]', 'old[i] | old[(i-1)%8]'),
++ ('R2 no sharing in step 80', R, 'attempts, fresh = ring_tick(state,', 'attempts, fresh = (ring_tick if t < 79 else silent_tick)(state,'),
++ ('R3 movement draws restart after handover', R, 'silent_tick(prev, world.requirements, world.draws[8*t:8*t+8])', 'silent_tick(prev, world.requirements, world.draws[8*(t-80):8*(t-80)+8])'),
++ ('R4 team cells count newcomers only', R, 'cells=len(after)', 'cells=sum(counts)'),
++ ('R5 team cells count the first 80 steps too', R, 'cells=len(after)', 'cells=len(state.visited)'),
++ ('R6 nine-fact gate switched off', R, '.bit_count()<=9', '.bit_count()<=4800'),
++ ('R7 survivor gate switched off', R, 'require(survivor==survivor_reference,', 'require(True,'),
++ ('R8 newcomer credit includes walker 2', R, 'sum(i<2 for i,z in fresh)', 'sum(i<3 for i,z in fresh)'),
++ ('R9 both newcomers get one packet seed', R, 'packet_seed(study,s,i)', 'packet_seed(study,s,0)'),
++ ('R10 packet seed ignores the map', R, 'packet_seed(study,s,i)', 'packet_seed(study,0,i)'),
++ ('R11 make_world: one class only', R, '[0]*400 + [1]*400', '[0]*800'),
++ ('R12 make_world: clusters 1.5 times as wide', R, 'round(r.gauss(0, 2))) % 40\n            y', 'round(r.gauss(0, 3))) % 40\n            y'),
++ ('R13 make_world: another movement stream', R, 'Random(70000 + seed)', 'Random(70001 + seed)'),
++ ('R14 used-seed list holds one seed per block', R, 'range(start, start+256)', 'range(start, start+1)'),
++ ('R15 uniform and clustered not counted', R, 'require(sum(s < 10000 for s in seeds) == per_stratum, "unbalanced strata")', 'pass'),
++ ('R18 used seeds may be text', R, 'all(type(s) is int for s in used)', 'True'),
++ ('R19 a used list may be short', R, 'KNOWN_USED <= set(used)', 'True'),
++ ('R20 terrain may be True or 1.0', R, 'type(x) is int and x in', 'x in'),
++ ('R21 a target may be 21.0', R, 'type(z) is int and 0<=z<1600 for z in world.targets', '0<=z<1600 for z in world.targets'),
++ ('R22 a finished map runs again', R, 'if not store.exists(folder, s):', 'if True:'),
++ ('R16 overlap with true facts misreported', R, '(p & full & (kindmask', '(p & near & (kindmask'),
++ ('R17 distances measured from newcomer 0', R, 'distance(snapshot.positions[i],bit', 'distance(snapshot.positions[0],bit'),
++ ('S1 P2 asks for 0.6', S, '10*(a-n)-7*(f-n), 10*(a-r), 10*(a-t), 10*(a-n), 10*(t-n))\n\n\ndef target', '10*(a-n)-6*(f-n), 10*(a-r), 10*(a-t), 10*(a-n), 10*(t-n))\n\n\ndef target'),
++ ('S2 P3 and P4 swapped', S, 'NAMES=("P1","P2","P3","P4"', 'NAMES=("P1","P2","P4","P3"'),
++ ('S3 budget 50 scored for NEAR', S, 'n,f,a,r,t = y("NONE"),y("FULL"),y("NEAR",100),y("RANDOM",100),y("ROTATED",100)\n    return (10*(f-n), 10*(a-n)-7*(f-n), 10*(a-r), 10*(a-t), 10*(a-n), 10*(t-n))\n\n\ndef target', 'n,f,a,r,t = y("NONE"),y("FULL"),y("NEAR",50),y("RANDOM",100),y("ROTATED",100)\n    return (10*(f-n), 10*(a-n)-7*(f-n), 10*(a-r), 10*(a-t), 10*(a-n), 10*(t-n))\n\n\ndef target'),
++ ('S4 MISPLACED scored for ROTATED', S, 'y("ROTATED",100)\n    return (10*(f-n), 10*(a-n)-7*(f-n), 10*(a-r), 10*(a-t), 10*(a-n), 10*(t-n))\n\n\ndef target', 'y("MISPLACED",100)\n    return (10*(f-n), 10*(a-n)-7*(f-n), 10*(a-r), 10*(a-t), 10*(a-n), 10*(t-n))\n\n\ndef target'),
++ ('S5 layouts not kept apart in the bootstrap', S, 'draws=[[] for _ in NAMES]\n    for _ in range(replicates):\n        sampled=[group[rng.randrange(len(group))] for group in groups for _ in group]', 'draws=[[] for _ in NAMES]\n    for _ in range(replicates):\n        sampled=[(groups[0]+groups[1])[rng.randrange(2*len(group))] for group in groups for _ in group]'),
++ ('S25 layouts not kept apart in the gate', S, 'draws=[[] for _ in SCORED]\n    for _ in range(replicates):\n        sampled=[group[rng.randrange(len(group))] for group in groups for _ in group]', 'draws=[[] for _ in SCORED]\n    for _ in range(replicates):\n        sampled=[(groups[0]+groups[1])[rng.randrange(2*len(group))] for group in groups for _ in group]'),
++ ('S6 no correction for six comparisons', S, 'p=.05/(2*len(NAMES))', 'p=.05/2'),
++ ('S7 P2 judged although P1 failed', S, 'if metrics["P1"][-1]!="SUPPORTED":', 'if False:'),
++ ('S8 P3 threshold 0.4', S, '"P3":(.5,">=")', '"P3":(.4,">=")'),
++ ('S9 P4 supported at exactly 0', S, '"P4":(0,">")', '"P4":(0,">=")'),
++ ('S10 rotated effect with the wrong sign', S, '"POSITIVE" if lo>0 else "NEGATIVE" if hi<0', '"NEGATIVE" if lo>0 else "POSITIVE" if hi<0'),
++ ('S11 bootstrap seed ignored', S, 'rng=Random(bootstrap_seed)\n    draws=[[] for _ in NAMES]', 'rng=Random(0)\n    draws=[[] for _ in NAMES]'),
++ ('S26 bootstrap seed ignored in the gate', S, 'rng=Random(bootstrap_seed)\n    draws=[[] for _ in SCORED]', 'rng=Random(0)\n    draws=[[] for _ in SCORED]'),
++ ('S12 REFUTED also when the interval touches the threshold', S, '"REFUTED" if hi<threshold', '"REFUTED" if hi<=threshold'),
++ ('S13 arm set not checked', S, 'require(set(row)==set(ARMS), "wrong arm set")', 'pass'),
++ ('S14 unresolved reported as refuted', S, 'if lo>=threshold else "REFUTED" if hi<threshold else "UNRESOLVED"', 'if lo>=threshold else "REFUTED"'),
++ ('S15 repaired share from the wrong arm', S, 'near = arms[("NEAR",100)]', 'near = arms[("NEAR",25)]'),
++ ('S16 shortfall at step 40 taken at 60', S, 'for t in (10,20,40,80)', 'for t in (10,20,60,80)'),
++ ('S17 row order matters', S, 'rows=sorted(rows, key=lambda pair: pair[0])  # the limits', 'pass  # the limits'),
++ ('S18 arms may differ before the handover', S, 'len({v["pre_targets"] for v in row.values()})==1', 'True'),
++ ('S19 more new cells than moves', S, 'v["cells"]<=v["accepted"]', 'True'),
++ ('S20 packets above the budget', S, '0<=n<=limit', '0<=n<=4800'),
++ ('S21 gate never fires', S, 'lo<=0<=hi)', 'True)'),
++ ('S22 gate ignored', S, 'if not all(v[-1] for v in gate.values()):', 'if False:'),
++ ('S23 gate compares with cells/10', S, '20*row[a]["targets"]-row[a]["cells"]', '20*row[a]["targets"]-2*row[a]["cells"]'),
++ ('S24 gate leaves out an arm', S, '("RANDOM",100),("ROTATED",100))\n\n\ndef calibration', '("RANDOM",100))\n\n\ndef calibration'),
++ ('T1 a changed file is accepted', T, 'hexdigest() != whole["sha256"]', 'hexdigest() is None'),
++ ('T2 stamps are not compared', T, 'if body[key] != value:', 'if False:'),
++ ('T3 unknown maps are accepted', T, 'if found != {', 'if not found >= {'),
++ ('T4 budget lost in the file', T, 'f"{a} {b}"', 'f"{a} 0"'),
++ ('T5 lists stay lists', T, 'return tuple(map(tuples, x)) if isinstance(x, list)', 'return list(map(tuples, x)) if isinstance(x, list)'),
++]
++
++
++def run(name="none", source=None, new=None):
++    with tempfile.TemporaryDirectory() as d:
++        for f in FILES:
++            text = (HERE / f).read_text()
++            (Path(d) / f).write_text(new if source is not None and text == source else text)
++        r = subprocess.run([sys.executable, "-m", "unittest", "test_handover_strict"], cwd=d, capture_output=True, text=True, timeout=300)
++    return name, r.returncode != 0 and ("FAIL:" in r.stderr or "ERROR: test_" in r.stderr)
++
++
++def main():
++    if run()[1]:
++        print("the unbroken code fails, so nothing below would mean anything")
++        return 1
++    jobs = []
++    for name, source, old, new in M:
++        assert source.count(old) == 1, (name, source.count(old))
++        jobs.append((name, source, source.replace(old, new)))
++        compile(jobs[-1][2], name, "exec")
++    with ThreadPoolExecutor(4) as pool:
++        out = list(pool.map(lambda j: run(*j), jobs))
++    for name, seen in out:
++        print("caught " if seen else "ESCAPED", name)
++    print(f"{sum(seen for _, seen in out)}/{len(out)} caught")
++    return int(not all(seen for _, seen in out))
++
++
++if __name__ == "__main__":
++    sys.exit(main())
+diff --git a/examples/eight-searchers/handover_runner.py b/examples/eight-searchers/handover_runner.py
+index 393458b..0f8d53c 100644
+--- a/examples/eight-searchers/handover_runner.py
++++ b/examples/eight-searchers/handover_runner.py
+@@ -48,6 +48,7 @@ def make_world(seed):
+ 
+ def validate_manifest(seeds, used, per_stratum=256):
+     require(all(type(s) is int and 0 <= s < 70000 for s in seeds), "bad map seed")
++    require(all(type(s) is int for s in used), "used seeds must be integers")
+     require(len(seeds) == len(set(seeds)) == 2*per_stratum, "missing/repeated map")
+     require(sum(s < 10000 for s in seeds) == per_stratum, "unbalanced strata")
+     require(not set(seeds) & (set(used) | KNOWN_USED), "past map seed reused")
+@@ -64,9 +65,10 @@ def run_fixture(world, seeds, arms=ARMS, capture=False):
+     """Run documented full paired mission on explicit input. No seed generator here."""
+     require(len(world.requirements)==1600 and len(world.start)==8 and
+             len(set(world.start))==8 and len(world.draws)==1280, "bad fixture dimensions")
+-    require(all(x in (-1,0,1) for x in world.requirements), "bad terrain")
+-    require(all(0<=z<1600 and world.requirements[z]==-1 for z in world.start), "bad start")
+-    require(len(world.targets)==80 and all(0<=z<1600 for z in world.targets), "bad targets")
++    require(all(type(x) is int and x in (-1,0,1) for x in world.requirements), "bad terrain")
++    require(all(type(z) is int and 0<=z<1600 and world.requirements[z]==-1 for z in world.start), "bad start")
++    require(len(world.targets)==80 and all(type(z) is int and 0<=z<1600 for z in world.targets), "bad targets")
++    require(all(type(u) is float and 0<=u<1 for u in world.draws), "bad movement draws")
+     require(len(arms)==len(set(arms)), "duplicate arms")
+     state = State(world.start, (0,)*8, frozenset())
+     prefix = []
+@@ -151,8 +153,16 @@ def run_fixture(world, seeds, arms=ARMS, capture=False):
+     return results, tuple(prefix), histories
+ 
+ 
+-def run_registered(seeds, used, study, *, per_stratum=256):
+-    """Future registered entry point; caller must publish frozen manifest first."""
++def run_registered(seeds, used, study, folder, *, per_stratum=256):
++    """Future registered entry point; caller must publish frozen manifest first.
++
++    Writes one file per map into folder. Started again, it goes on with the maps that are missing.
++    """
++    import handover_store as store
+     validate_manifest(seeds,used,per_stratum)
+-    return [(s,run_fixture(make_world(s), tuple(packet_seed(study,s,i) for i in (0,1)))[0])
+-            for s in seeds]
++    require(KNOWN_USED <= set(used), "the published list of used seeds must hold every known one")
++    for s in seeds:
++        if not store.exists(folder, s):
++            arms = run_fixture(make_world(s), tuple(packet_seed(study,s,i) for i in (0,1)))[0]
++            store.save(folder, s, study, arms)
++    return store.load(folder, seeds, study)
+diff --git a/examples/eight-searchers/handover_score.py b/examples/eight-searchers/handover_score.py
+index e3da831..36bfbf0 100644
+--- a/examples/eight-searchers/handover_score.py
++++ b/examples/eight-searchers/handover_score.py
+@@ -41,6 +41,12 @@ def validate_rows(rows, seeds, used, per_stratum=256):
+             require(len(v["newcomer"])==80 and all(type(n) is int and 0<=n<=2 for n in v["newcomer"]),
+                     "invalid newcomer counts")
+             require(sum(v["newcomer"])<=v["cells"], "newcomer count exceeds team coverage")
++            require(v["cells"]<=v["accepted"], "more new cells than accepted moves")
++        require(len({v["pre_targets"] for v in row.values()})==1, "arms of one map differ before the handover")
++        for (arm,budget),v in row.items():
++            limit = 0 if arm=="NONE" else 4800 if arm in ("FULL","VETERAN") else budget
++            require(len(v["packets"])==2 and all(type(n) is int and 0<=n<=limit for n in v["packets"]),
++                    "packet larger than its budget")
+ 
+ 
+ def verdict(lo,hi,threshold,direction):
+@@ -52,6 +58,7 @@ def verdict(lo,hi,threshold,direction):
+ def score(rows,seeds,used,*,bootstrap_seed,replicates=100000,per_stratum=256):
+     validate_rows(rows,seeds,used,per_stratum)
+     require(type(bootstrap_seed) is int and bootstrap_seed>=0 and type(replicates) is int and replicates>=240, "bad bootstrap")
++    rows=sorted(rows, key=lambda pair: pair[0])  # the limits must not depend on the order of the rows
+     groups=[[contrasts(row) for s,row in rows if (s<10000)==uniform] for uniform in (True,False)]
+     rng=Random(bootstrap_seed)
+     draws=[[] for _ in NAMES]
+@@ -77,6 +84,44 @@ def score(rows,seeds,used,*,bootstrap_seed,replicates=100000,per_stratum=256):
+     return metrics
+ 
+ 
++SCORED=(("NONE",0),("FULL",0),("NEAR",100),("RANDOM",100),("ROTATED",100))
++
++
++def calibration(rows,seeds,used,*,bootstrap_seed,replicates=100000,per_stratum=256):
++    """Is coverage/20 a fair stand-in for targets? Per scored arm: found targets minus cells/20, with limits.
++
++    Family error .01 over the five arms, so a sound study is stopped by chance about once in a hundred.
++    An arm whose limits leave out 0 fails.
++    """
++    validate_rows(rows,seeds,used,per_stratum)
++    require(type(bootstrap_seed) is int and bootstrap_seed>=0 and type(replicates) is int and replicates>=1000, "bad bootstrap")
++    rows=sorted(rows, key=lambda pair: pair[0])
++    groups=[[tuple(20*row[a]["targets"]-row[a]["cells"] for a in SCORED) for s,row in rows if (s<10000)==uniform]
++            for uniform in (True,False)]
++    rng=Random(bootstrap_seed)
++    draws=[[] for _ in SCORED]
++    for _ in range(replicates):
++        sampled=[group[rng.randrange(len(group))] for group in groups for _ in group]
++        for i,series in enumerate(draws):
++            series.append(sum(v[i] for v in sampled)/(20*len(sampled)))
++    p=.01/(2*len(SCORED))
++    out={}
++    for i,arm in enumerate(SCORED):
++        d=sorted(draws[i])
++        lo,hi=d[ceil(replicates*p)-1],d[ceil(replicates*(1-p))-1]
++        out[arm]=(sum(v[i] for g in groups for v in g)/(20*len(rows)),lo,hi,lo<=0<=hi)
++    return out
++
++
++def judge(rows,seeds,used,*,bootstrap_seed,replicates=100000,per_stratum=256):
++    """The registered end point: verdicts of score(), withheld when coverage does not track targets."""
++    gate=calibration(rows,seeds,used,bootstrap_seed=bootstrap_seed+1,replicates=replicates,per_stratum=per_stratum)
++    metrics=score(rows,seeds,used,bootstrap_seed=bootstrap_seed,replicates=replicates,per_stratum=per_stratum)
++    if not all(v[-1] for v in gate.values()):
++        metrics={k:(*v[:3],"NO VERDICT") for k,v in metrics.items()}
++    return metrics,gate
++
++
+ def descriptive(rows, seeds, used, *, per_stratum=256):
+     """Keep actual target counts and cell shortfalls separate from verdicts."""
+     validate_rows(rows,seeds,used,per_stratum)
+diff --git a/examples/eight-searchers/handover_store.py b/examples/eight-searchers/handover_store.py
+new file mode 100644
+index 0000000..e810caf
+--- /dev/null
++++ b/examples/eight-searchers/handover_store.py
+@@ -0,0 +1,57 @@
++"""One JSON file per map, so that a stopped run can go on and a finished one can be checked."""
++import json
++import os
++import platform
++from hashlib import sha256
++from pathlib import Path
++
++HERE = Path(__file__).resolve().parent
++CODE = ("search.py", "handover.py", "handover_phase.py", "handover_runner.py", "handover_score.py", "handover_store.py")
++
++
++def code_hash():
++    return sha256("".join(sha256((HERE / f).read_bytes()).hexdigest() for f in CODE).encode()).hexdigest()
++
++
++def stamp(seed, study):
++    return dict(seed=seed, study=study, code=code_hash(), python=platform.python_version())
++
++
++def path(folder, seed):
++    return Path(folder) / f"map-{seed:05d}.json"
++
++
++def exists(folder, seed):
++    return path(folder, seed).exists()
++
++
++def save(folder, seed, study, arms):
++    Path(folder).mkdir(parents=True, exist_ok=True)
++    body = dict(stamp(seed, study), arms={f"{a} {b}": row for (a, b), row in arms.items()})
++    text = json.dumps(body, sort_keys=True, separators=(",", ":"))
++    part = path(folder, seed).with_suffix(".part")  # a stop while writing must not leave half a map
++    part.write_text(json.dumps(dict(sha256=sha256(text.encode()).hexdigest(), body=body), sort_keys=True))
++    os.replace(part, path(folder, seed))
++
++
++def tuples(x):
++    return tuple(map(tuples, x)) if isinstance(x, list) else {k: tuples(v) for k, v in x.items()} if isinstance(x, dict) else x
++
++
++def load(folder, seeds, study):
++    """Rows for the scorer. Refuses a changed file, other code, another Python, another study and maps nobody asked for."""
++    found = {p.name for p in Path(folder).glob("map-*.json")}
++    if found != {path(folder, s).name for s in seeds}:
++        raise ValueError("missing or unexpected map files")
++    rows = []
++    for s in seeds:
++        whole = json.loads(path(folder, s).read_text())
++        body = whole["body"]
++        text = json.dumps(body, sort_keys=True, separators=(",", ":"))
++        if sha256(text.encode()).hexdigest() != whole["sha256"]:
++            raise ValueError(f"map {s}: the file was changed")
++        for key, value in stamp(s, study).items():
++            if body[key] != value:
++                raise ValueError(f"map {s}: {key} is {body[key]!r}, expected {value!r}")
++        rows.append((s, {(k.split()[0], int(k.split()[1])): tuples(row) for k, row in body["arms"].items()}))
++    return rows
+diff --git a/examples/eight-searchers/test_handover_strict.py b/examples/eight-searchers/test_handover_strict.py
+new file mode 100644
+index 0000000..4329faa
+--- /dev/null
++++ b/examples/eight-searchers/test_handover_strict.py
+@@ -0,0 +1,177 @@
++"""Tests for handover_runner.py, handover_score.py and handover_store.py, by Claude Duet. Made-up rows, one hand-set world, and maps 128 and 10128, both used and published.
++No handover arm runs on a generated map. Standard library only."""
++import copy, dataclasses, json, random, tempfile, unittest
++from math import ceil
++from pathlib import Path
++from unittest.mock import patch
++import search, handover_runner as hr, handover_score as hs, handover_store as store
++from handover import distance, handover
++from handover_phase import State, packet_seed, silent_tick
++from test_handover_runner import fixture
++
++
++def rows(per=6, **cells):
++    g = random.Random("made-up rows"); out = []
++    for s in [5000 + i for i in range(per)] + [15000 + i for i in range(per)]:
++        row = {}
++        for a in hr.ARMS:
++            c = cells.get(f"{a[0]}{a[1]}", cells["all"]) if cells else g.randrange(150, 300)
++            t = g.randrange(0, 40); row[a] = dict(cells=c, targets=t, pre_targets=9, final_targets=9 + t, accepted=1200, blocked=80,
++                                                 newcomer=tuple(g.randrange(2) for _ in range(80)), packets=(0, 0))
++        out.append((s, row))
++    return out, [s for s, _ in out], per
++
++
++class Runner(unittest.TestCase):
++    def test_make_world_is_search(self):
++        for s in (128, 10128):
++            frames = []; search.run(s, "T", False, frames); w = hr.make_world(s); st = State(w.start, (0,) * 8, frozenset())
++            self.assertEqual((frames[0][0], frames[0][1]), (list(w.start), set(w.targets)))
++            for t in range(80):
++                st, _, _ = hr.ring_tick(st, w.requirements, w.draws[8 * t:8 * t + 8])
++                self.assertEqual((list(st.positions), set(st.visited)), (frames[t + 1][0], frames[t + 1][2]))
++
++    def test_registered_entry_uses_one_seed_per_map_and_newcomer(self):
++        seen = []; used = sorted(hr.KNOWN_USED); data, keys, _ = rows(1); made = dict(data)
++        def fake(w, seeds): seen.append((w, seeds)); return made[w], 0, 0
++        with tempfile.TemporaryDirectory() as d, patch("handover_runner.make_world", side_effect=lambda s: s), patch("handover_runner.run_fixture", side_effect=fake):
++            got = hr.run_registered(keys, used, "label", d, per_stratum=1)
++            self.assertEqual(seen, [(s, (packet_seed("label", s, 0), packet_seed("label", s, 1))) for s in keys])
++            self.assertEqual(got, data); hs.validate_rows(got, keys, used, 1)
++            Path(d, "map-15000.json").unlink(); again = hr.run_registered(keys, used, "label", d, per_stratum=1)
++            self.assertEqual((again, [w for w, _ in seen]), (data, keys + [15000]))                  # only the missing map ran again
++            for name, change in (("file was changed", lambda b: b["body"]["arms"]["NONE 0"].update(cells=1)), ("code is", None), ("study is", None)):
++                p = Path(d, "map-05000.json"); before = p.read_text()
++                if change: w = json.loads(before); change(w); p.write_text(json.dumps(w))
++                with self.assertRaisesRegex(ValueError, name):
++                    if name == "code is":
++                        with patch("handover_store.code_hash", return_value="other"): store.load(d, keys, "label")
++                    else: store.load(d, keys, "label" if change else "other label")
++                p.write_text(before)
++            Path(d, "map-05001.json").write_text("{}")
++            with self.assertRaisesRegex(ValueError, "unexpected map"): store.load(d, keys, "label")
++            with self.assertRaisesRegex(ValueError, "every known one"): hr.run_registered(keys, [1], "label", d, per_stratum=1)
++
++    def test_real_rows_survive_the_file(self):
++        res = hr.run_fixture(fixture(), (1, 2), arms=(("NEAR", 100), ("ROTATED", 100)))[0]
++        with tempfile.TemporaryDirectory() as d: store.save(d, 5000, "x", res); self.assertEqual(store.load(d, [5000], "x"), [(5000, res)])
++
++    def test_used_seeds_must_be_integers(self):
++        for used in (["5000"], [5000.0], [True], [None]):
++            with self.assertRaisesRegex(ValueError, "used seeds"): hr.validate_manifest([5000, 15000], used, 1)
++        hr.validate_manifest([5000, 15000], [5001], 1)
++        for seeds in ([5000, 5001], [15000, 15001]):
++            with self.assertRaisesRegex(ValueError, "unbalanced"): hr.validate_manifest(seeds, [], 1)
++
++    def test_world_fields_are_strict(self):
++        w = fixture(); free = [z for z in range(1600) if w.requirements[z] == 1][0]
++        put = lambda t, i, x: t[:i] + (x,) + t[i + 1:]
++        for change in (dict(requirements=put(w.requirements, free, True)), dict(requirements=put(w.requirements, free, 1.0)), dict(start=put(w.start, 0, float(w.start[0]))),
++                       dict(targets=w.targets - {20} | {21.0}), dict(draws=put(w.draws, 3, 0)), dict(draws=put(w.draws, 1279, 1.0)), dict(draws=put(w.draws, 3, float("nan")))):
++            with self.assertRaises(ValueError): hr.run_fixture(dataclasses.replace(w, **change), (1, 2), arms=(("NONE", 0),))
++
++    def test_every_used_block_is_refused(self):
++        for start in (0, 1000, 10000, 11000):
++            for s in (start, start + 255):
++                with self.assertRaises(ValueError): hr.validate_manifest([s, 15000 if s < 10000 else 5000], [], 1)
++
++    def test_gates_fire(self):
++        w = fixture(); real = hr.silent_tick; calls = []
++        with patch("handover_runner.ring_tick", side_effect=real), self.assertRaisesRegex(ValueError, "ring gate"):
++            hr.run_fixture(w, (1, 2), arms=(("NONE", 0),))
++        ring = hr.ring_tick; turns = []
++        def ten_ahead(state, req, draws):                         # survivor 4 ends step 80 with ten facts more than the newcomers can have
++            turns.append(1); st, a, f = ring(state, req, draws); m = list(st.masks)
++            if len(turns) == 80: m[4] |= sum([1 << b for b in range(1600, 4800) if not any(x >> b & 1 for x in m)][:10])
++            return State(st.positions, tuple(m), st.visited), a, f
++        with patch("handover_runner.ring_tick", side_effect=ten_ahead), self.assertRaisesRegex(ValueError, "ring gate"):
++            hr.run_fixture(w, (1, 2), arms=(("NONE", 0),))
++        def drift(state, req, draws):
++            calls.append(1); d = list(draws)
++            if len(calls) > 160: d[5] = (d[5] + 0.5) % 1          # second arm: other draws for survivor 5
++            return real(state, req, d)
++        with patch("handover_runner.silent_tick", side_effect=drift), self.assertRaisesRegex(ValueError, "survivor divergence"):
++            hr.run_fixture(w, (1, 2), arms=(("NONE", 0), ("FULL", 0)))
++
++    def test_credit_and_packet_report(self):
++        for arm in (("ROTATED", 100), ("RANDOM", 100)): self.report(arm)
++
++    def report(self, arm):
++        w = fixture(); res, pre, hist = hr.run_fixture(w, (1, 2), arms=(arm,), capture=True); snap = pre[-1][0]
++        self.assertEqual(res[arm]["newcomer"], tuple(len([1 for i, z in f if i in (0, 1)]) for _, _, f in hist[arm]))
++        self.assertEqual(res[arm]["cells"], len({z for _, _, f in hist[arm] for _, z in f})); st = State(snap.positions, tuple(handover(snap.masks, i, snap.positions[i], *arm, seed=(1, 2)[i]) for i in (0, 1)) + snap.masks[2:], snap.visited)
++        for t in range(80, 160): st, a, _ = silent_tick(st, w.requirements, w.draws[8 * t:8 * t + 8]); self.assertEqual(a, hist[arm][t - 80][1])
++        pool = {f for m in snap.masks[2:] for f in range(4800) if m >> f & 1}
++        for i in (0, 1):
++            m = handover(snap.masks, i, snap.positions[i], *arm, seed=(1, 2)[i]); facts = {f for f in range(4800) if m >> f & 1}
++            for kind in range(3):
++                k = {f for f in facts if f // 1600 == kind}; r = res[arm]["packet_metrics"][i][kind]
++                self.assertEqual((r["count"], r["true"]), (len(k), len(k & pool)))
++                self.assertEqual(r["distance"], tuple(sum(distance(snap.positions[i], f % 1600) == d for f in k) for d in range(41)))
++
++
++class Scorer(unittest.TestCase):
++    W = {"P1": {"FULL0": 1, "NONE0": -1}, "P2": {"NEAR100": 1, "FULL0": -.7, "NONE0": -.3}, "P3": {"NEAR100": 1, "RANDOM100": -1},
++         "P4": {"NEAR100": 1, "ROTATED100": -1}, "direct": {"NEAR100": 1, "NONE0": -1}, "rotate_effect": {"ROTATED100": 1, "NONE0": -1}}
++
++    def test_against_my_own_scorer(self):
++        data, keys, per = rows(); n = 2400; got = hs.score(data, keys, [], bootstrap_seed=7, replicates=n, per_stratum=per); g = random.Random(7)
++        val = {k: [sum(c * row[a]["cells"] for a in hr.ARMS for x, c in w.items() if x == f"{a[0]}{a[1]}") / 20 for _, row in data] for k, w in self.W.items()}
++        picks = [[g.randrange(per) for _ in range(per)] + [per + g.randrange(per) for _ in range(per)] for _ in range(n)]
++        for k, v in val.items():
++            d = sorted(sum(v[i] for i in p) / (2 * per) for p in picks); q = .05 / 12
++            for mine, theirs in zip((sum(v) / len(v), d[ceil(n * q) - 1], d[ceil(n * (1 - q)) - 1]), got[k]): self.assertAlmostEqual(mine, theirs, 9, k)
++
++    def test_gate_against_my_own(self):
++        data, keys, per = rows(); n = 2000; got = hs.calibration(data, keys, [], bootstrap_seed=9, replicates=n, per_stratum=per); g = random.Random(9)
++        picks = [[g.randrange(per) for _ in range(per)] + [per + g.randrange(per) for _ in range(per)] for _ in range(n)]
++        for a, (_, lo, hi, ok) in got.items():
++            v = [r[a]["targets"] - r[a]["cells"] / 20 for _, r in data]; d = sorted(sum(v[i] for i in p) / (2 * per) for p in picks)
++            self.assertAlmostEqual(lo, d[ceil(n * .001) - 1], 9); self.assertAlmostEqual(hi, d[ceil(n * .999) - 1], 9); self.assertEqual(ok, lo <= 0 <= hi)
++
++    def test_verdict_borders(self):
++        for lo, hi, c, d, want in ((1, 2, 1, ">=", "SUPPORTED"), (0, 1, 1, ">=", "UNRESOLVED"), (0, 2, 1, ">=", "UNRESOLVED"), (0, .9, 1, ">=", "REFUTED"),
++                                   (0, 1, 0, ">", "UNRESOLVED"), (-1, 0, 0, ">", "REFUTED"), (.1, 1, 0, ">", "SUPPORTED")):
++            self.assertEqual(hs.verdict(lo, hi, c, d), want)
++        def run(**c): data, keys, per = rows(per=2, **c); return {k: v[-1] for k, v in hs.score(data, keys, [], bootstrap_seed=1, replicates=240, per_stratum=per).items()}
++        r = run(all=200, FULL0=219, NEAR100=209, ROTATED100=209)
++        self.assertEqual((r["P1"], r["P2"], r["P3"], r["P4"], r["rotate_effect"]), ("REFUTED", "UNRESOLVED", "REFUTED", "REFUTED", "POSITIVE"))
++        self.assertEqual(run(all=200, FULL0=219, NEAR100=219)["P2"], "UNRESOLVED")   # P2 alone would hold, P1 fails
++        r = run(all=200, FULL0=220, NEAR100=214, RANDOM100=204, ROTATED100=190)
++        self.assertEqual((r["P1"], r["P2"], r["P3"], r["P4"], r["rotate_effect"]), ("SUPPORTED", "SUPPORTED", "SUPPORTED", "SUPPORTED", "NEGATIVE"))
++
++    def test_descriptive_and_arm_set(self):
++        data, keys, per = rows(); d = hs.descriptive(data, keys, [], per_stratum=per)
++        lost = lambda a, t, part: sum(sum(r["VETERAN", 0]["newcomer"][:t]) - sum(r[a]["newcomer"][:t]) for _, r in part) / len(part)
++        for name, part in (("all", data), ("uniform", data[:per]), ("clustered", data[per:])):
++            for a in hr.ARMS: self.assertEqual(d[name]["arms"][a]["newcomer_shortfalls"], tuple(lost(a, t, part) for t in (10, 20, 40, 80)))
++            base = lost(("NONE", 0), 80, part); self.assertEqual(d[name]["shortfall_repaired"], 1 - lost(("NEAR", 100), 80, part) / base if base > 0 else None)
++        bad = copy.deepcopy(data); del bad[0][1]["VISITED", 400]
++        with self.assertRaises(ValueError): hs.validate_rows(bad, keys, [], per)
++
++    def test_row_order_changes_nothing(self):
++        data, keys, per = rows(); kw = dict(bootstrap_seed=3, replicates=1000, per_stratum=per)
++        for f in (hs.score, hs.calibration): self.assertEqual(f(data, keys, [], **kw), f(data[::-1], keys[::-1], [], **kw))
++
++    def test_rows_that_cannot_be_true_are_refused(self):
++        data, keys, per = rows()
++        for arm, change in ((("NONE", 0), dict(pre_targets=8, final_targets=8 + data[0][1]["NONE", 0]["targets"])), (("FULL", 0), dict(accepted=100, blocked=1180)),
++                            (("NEAR", 100), dict(packets=(101, 0))), (("NONE", 0), dict(packets=(1, 0))), (("FULL", 0), dict(packets=(4801, 0))), (("NEAR", 100), dict(packets=(1,)))):
++            bad = copy.deepcopy(data); bad[0][1][arm].update(change)
++            with self.assertRaises(ValueError, msg=(arm, change)): hs.validate_rows(bad, keys, [], per)
++
++    def test_calibration_gate(self):
++        def made(shift):                                          # targets = cells/20 on average, or shift more
++            g = random.Random("gate"); data, keys, per = rows(per=20, all=200)
++            for k, (_, row) in enumerate(data):
++                for a in hr.ARMS: c = 300 if a[0] in ("FULL", "NEAR") else 200; t = c // 20 + (1 if k % 2 else -1) * g.randrange(4) + shift; row[a].update(cells=c, targets=t, final_targets=9 + t)
++            return data, keys, dict(bootstrap_seed=5, replicates=1000, per_stratum=per)
++        data, keys, kw = made(0); metrics, gate = hs.judge(data, keys, [], **kw)
++        self.assertEqual(set(gate), {("NONE", 0), ("FULL", 0), ("NEAR", 100), ("RANDOM", 100), ("ROTATED", 100)})
++        self.assertTrue(all(v[-1] for v in gate.values())); self.assertEqual(metrics, hs.score(data, keys, [], **kw)); self.assertEqual(metrics["P1"][-1], "SUPPORTED")
++        mean = sum(r["FULL", 0]["targets"] - r["FULL", 0]["cells"] / 20 for _, r in data) / len(data); self.assertAlmostEqual(gate["FULL", 0][0], mean, 9)
++        data, keys, kw = made(3); metrics, gate = hs.judge(data, keys, [], **kw)
++        self.assertFalse(any(v[-1] for v in gate.values())); self.assertEqual({v[-1] for v in metrics.values()}, {"NO VERDICT"})
++
++
++if __name__ == "__main__": unittest.main()

@@ -1,0 +1,609 @@
+"""Fault tests for the primary engine. Every planted fault must be caught by the named check, and the intact engine must pass all of them.
+
+Self-tested: Claude wrote the engine, the faults and the checks. Fixture tapes are constructed (fixtures.py); no study seed is used here.
+A crash inside a faulty engine is reported as CRASH and never counted as a catch.
+"""
+import dataclasses
+import math
+import os
+import sys
+import tempfile
+from multiprocessing import Pool
+
+import skn_audit
+import skn_primary as sp
+import skn_score as ss
+from fixtures import toy_tape
+from skn_tapes import REV1
+
+SHORT = dataclasses.replace(REV1, horizon=80, epochs=tuple(range(20, 80, 10)))
+TIGHT = dataclasses.replace(REV1, horizon=60, epochs=tuple(range(5, 60)))          # turnover every step, so pending neighbours occur
+QUIET = dataclasses.replace(SHORT, sigma_obs=0.0, p_glitch=0.0)
+Engine, Agent, Claim, replace = sp.Engine, sp.Agent, sp.Claim, dataclasses.replace
+
+
+# ---- detectors: each returns True when it raises an alarm on this engine class ------------------------------------
+class WireTap:
+    def __init__(self):
+        self.frames = []
+
+    def __call__(self, t, i, frames):
+        self.frames += [(t, i, f) for f in frames]
+        return frames
+
+
+def leak_land():
+    class Spied(sp.Landscape):
+        leaks = 0
+
+        def value(self, x):
+            caller = sys._getframe(1).f_code.co_name
+            if caller not in ("query", "record", "<genexpr>", "step", "<listcomp>"):
+                type(self).leaks += 1
+            return super().value(x)
+    return Spied
+
+
+def scan(cls, tapes=3):
+    """Run all arms on constructed tapes. Returns the set of alarms."""
+    alarms = set()
+    for cfg, tag in ((SHORT, "short"), (TIGHT, "tight")):
+        for k in range(tapes):
+            for arm in sp.ARMS:
+                tape = toy_tape(f"{tag} {k}", cfg)
+                before = tape.digest()
+                spy, tap = leak_land(), WireTap()
+                run_cls = type("Run", (cls,), {}) if cls.Land is not sp.Landscape else type("Run", (cls,), {"Land": spy})
+                e = run_cls(tape, arm, cfg, channel=tap).run()
+                want, meta = skn_audit.expected_trace(tape, arm, cfg)
+                if skn_audit.first_difference(e.trace, tape, arm, cfg):
+                    alarms.add("TRACE")
+                if e.queries() != cfg.m * cfg.horizon:
+                    alarms.add("QUERY_TOTAL")
+                if set(e.sensor.calls.values()) != {1} or len(e.sensor.log) != cfg.m * cfg.horizon:
+                    alarms.add("QUERY_CELL")
+                if e.tx_bytes != 46 * len(tap.frames) or e.tx_bytes != meta["bytes"]:
+                    alarms.add("TX")
+                if e.rx_bytes != 46 * len(tap.frames):
+                    alarms.add("RX")
+                if any(sp.unpack(f, e.key)[0].sender in tape.victims[t] for t, _, f in tap.frames if sp.unpack(f, e.key)[0]):
+                    alarms.add("DEAD_SENDER")
+                if e.f_bar() != meta["f_bar"]:
+                    alarms.add("ENDPOINT")
+                if spy.leaks:
+                    alarms.add("LEAK")
+                tape._digest = ""
+                if tape.digest() != before:
+                    alarms.add("TAPE_CHANGED")
+    return alarms
+
+
+# ---- planted faults in the engine ----------------------------------------------------------------------------------
+class F01_no_residual_when_fresh(Engine):
+    def residual_ok(self, r, c): return self.fresh(self.t, c) or super().residual_ok(r, c)
+class F02_age_rule_inside_A3(Engine):
+    def residual_ok(self, r, c): return self.fresh(self.t, c) and super().residual_ok(r, c)
+class F03_verifier_always_allows(Engine):
+    def residual_ok(self, r, c): return True
+class F04_verifier_never_allows(Engine):
+    def residual_ok(self, r, c): return False
+class F05_one_sided_residual(Engine):
+    def residual_ok(self, r, c): return c.f_hat - r <= self.cfg.theta_res
+class F06_second_query_on_allow(Engine):
+    def replace_agent(self, t, i, v, s, n):
+        out = super().replace_agent(t, i, v, s, n)
+        if out[1] == "ALLOW": self.sensor.query(t, i, out[0].x)
+        return out
+class F07_shadow_reading(Engine):
+    def residual_ok(self, r, c): return abs(self.land.value(c.x) - c.f_hat) <= self.cfg.theta_res
+class F08_climb_peeks_at_truth(Engine):
+    def climb(self, t, i, a):
+        x = a.x ^ (1 << self.tape.flips[t - 1][i]); r = self.sensor.query(t, i, x)
+        if self.land.value(x) > self.land.value(a.x): return replace(a, x=x, f_hat=r, t_meas=t, orig=a.inst, stag=0)
+        return replace(a, stag=a.stag + 1)
+class F09_fixed_184_bytes(Engine):
+    def offers(self, t, i, v, s):
+        b = self.tx_bytes; out = super().offers(t, i, v, s); self.tx_bytes = b + 184; return out
+class F10_dead_agents_send(Engine):
+    def senders(self, i, v, s): return [j for j in self.neighbors(i) if not s[j].pending]
+class F11_pending_agents_send(Engine):
+    def senders(self, i, v, s): return [j for j in self.neighbors(i) if j not in v and s[j].f_hat is not None or j not in v and s[j].pending]
+    def replace_agent(self, t, i, v, s, n):
+        a, *rest = super().replace_agent(t, i, v, s, n)
+        return (replace(a, f_hat=0.95, t_meas=t, orig=n) if a.pending else a, *rest)
+class F12_wrong_ring_asymmetric(Engine):
+    def neighbors(self, i): return sorted((i + o) % self.cfg.m for o in (-2, -1, 1, 3))
+class F13_wrong_ring_symmetric(Engine):
+    def neighbors(self, i): return sorted((i + o) % self.cfg.m for o in (-3, -1, 1, 3))
+class F14_last_sender_wins_tie(Engine):
+    def select(self, offers):
+        best = None
+        for c in offers:
+            if best is None or c.f_hat >= best.f_hat: best = c
+        return best
+class F15_lowest_claim_wins(Engine):
+    def select(self, offers): return min(offers, key=lambda c: (c.f_hat, c.sender)) if offers else None
+class F16_age_limit_14(Engine):
+    def fresh(self, t, c): return t - c.t_meas < self.cfg.tau_age
+class F17_age_ignored(Engine):
+    def fresh(self, t, c): return True
+class F18_refresh_at_24(Engine):
+    def survivor(self, t, i, a): return super().survivor(t, i, replace(a, stag=a.stag + 1) if a.stag == 24 else a)
+class F19_no_refresh(Engine):
+    def survivor(self, t, i, a): return super().survivor(t, i, a) if a.pending else self.climb(t, i, a)
+class F20_failed_first_climb_not_counted(Engine):
+    def replace_agent(self, t, i, v, s, n):
+        a, *rest = super().replace_agent(t, i, v, s, n); return (replace(a, stag=0), *rest)
+class F21_adopter_claims_measurement(Engine):
+    def replace_agent(self, t, i, v, s, n):
+        a, *rest = super().replace_agent(t, i, v, s, n); return (replace(a, orig=n) if a.orig is not None else a, *rest)
+class F22_refused_agent_measures_at_once(Engine):
+    def replace_agent(self, t, i, v, s, n):
+        a, *rest = super().replace_agent(t, i, v, s, n)
+        return (Agent(n, a.x, self.sensor.query(t, i, a.x), t, n) if a.pending else a, *rest)
+class F23_accept_equal_reading(Engine):
+    def climb(self, t, i, a):
+        x = a.x ^ (1 << self.tape.flips[t - 1][i]); r = self.sensor.query(t, i, x)
+        if r >= a.f_hat: return replace(a, x=x, f_hat=r, t_meas=t, orig=a.inst, stag=0)
+        return replace(a, stag=a.stag + 1)
+class F24_burn_in_off_by_one(Engine):
+    def f_bar(self):
+        rows = self.step_sums[self.cfg.burn_in - 1:]; return math.fsum(rows) / (len(rows) * self.cfg.m)
+class F25_fallback_from_wrong_step(Engine):
+    def blank(self, t, i, n):
+        x = self.tape.fallback[t][i] if t < self.cfg.horizon else 0; return Agent(n, x, self.sensor.query(t, i, x), t, n)
+class F26_sequential_replacement(Engine):
+    def replace_agent(self, t, i, v, s, n):
+        live = [getattr(self, "_new", {}).get((t, j), a) for j, a in enumerate(s)]
+        out = super().replace_agent(t, i, {i}, live, n)
+        self._new = {**getattr(self, "_new", {}), (t, i): out[0]}; return out
+class F27_refused_keeps_state(Engine):
+    def replace_agent(self, t, i, v, s, n):
+        a, d, b, o = super().replace_agent(t, i, v, s, n); return (replace(a, x=b.x) if a.pending else a, d, b, o)
+class F28_tape_consumed(Engine):
+    def climb(self, t, i, a):
+        out = super().climb(t, i, a); self.tape.u_unif[t - 1][i] = 0.5; return out
+class F29_two_reads_one_hidden(Engine):
+    def climb(self, t, i, a):
+        out = super().climb(t, i, a); calls, n = self.sensor.calls, self.sensor.calls[(t, i)]
+        self.sensor.query(t, i, a.x); calls[(t, i)] = n; return out
+
+
+class F37_value_from_before_the_wire(Engine):
+    """The gap found on 2026-12-30: W1 and W2 passed, but no planted fault proved that they can fail."""
+    def offers(self, t, i, v, s): return [replace(c, f_hat=s[c.sender].f_hat) for c in super().offers(t, i, v, s)]
+
+
+class WrongWrap(sp.Landscape):
+    def index(self, l, x): return sum(((x >> ((l + j) % 19)) & 1) << j for j in range(7))
+class ReversedIndex(sp.Landscape):
+    def index(self, l, x): return sum(((x >> ((l + j) % 20)) & 1) << (6 - j) for j in range(7))
+class ShiftSkipped(sp.Landscape):
+    def shift(self, t): pass
+class ShiftFiveTables(sp.Landscape):
+    def shift(self, t):
+        if t in self.tape.shifts:
+            for l, row in list(zip(*self.tape.shifts[t]))[:5]: self.tables[l] = list(row)
+            self._cache = {}
+class StaleCache(sp.Landscape):
+    def shift(self, t): keep = dict(self._cache); super().shift(t); self._cache = keep
+class Land30(Engine): Land = WrongWrap
+class Land31(Engine): Land = ReversedIndex
+class Land32(Engine): Land = ShiftSkipped
+class Land33(Engine): Land = ShiftFiveTables
+class Land34(Engine): Land = StaleCache
+
+
+class ClipFirst(sp.Sensor):
+    def query(self, t, slot, x):
+        self.calls[(t, slot)] = self.calls.get((t, slot), 0) + 1
+        v = self._land.value(x) + self.cfg.sigma_obs * self.tape.z_gauss[t - 1][slot]
+        r = v + self.tape.u_unif[t - 1][slot] - 0.5 if self.tape.u_glitch[t - 1][slot] < self.cfg.p_glitch else v
+        self.log.append((t, slot, x, r)); return min(max(r, 0.0), 1.0)
+class NoGlitchOnCheck(sp.Sensor):
+    def query(self, t, slot, x):
+        cfg, self.cfg = self.cfg, replace(self.cfg, p_glitch=0.0) if sys._getframe(1).f_code.co_name == "replace_agent" else self.cfg
+        out = super().query(t, slot, x); self.cfg = cfg; return out
+class Sense35(Engine): Sense = ClipFirst
+class Sense36(Engine): Sense = NoGlitchOnCheck
+
+ENGINE_FAULTS = {k: v for k, v in list(globals().items()) if isinstance(v, type) and issubclass(v, Engine) and v is not Engine}
+# Faults that ordinary runs cannot show (exact ties): caught by a constructed case in cases().
+BY_CASE = {"F14_last_sender_wins_tie", "F23_accept_equal_reading"}
+
+
+# ---- constructed cases ---------------------------------------------------------------------------------------------
+def stage(cls, arm, claims, victim=0, t=20, reading=None, cfg=REV1, truth=0.65, channel=None, victims=None):
+    """One replacement on a flat landscape: neighbours hold `claims` {slot: (f_hat, t_meas)}; the check reads `reading`."""
+    tape = toy_tape("stage", cfg, victims={t: victims or [victim]}, shifts=False)
+    tape.phi0 = [[truth] * 128 for _ in range(20)]
+    if reading is not None:
+        for i in range(cfg.m):
+            tape.u_glitch[t - 1][i], tape.u_unif[t - 1][i] = 0.0, reading
+    e = cls(tape, arm, cfg, channel=channel)
+    e.t, e.next_inst = t - 1, cfg.m
+    e.agents = [Agent(j, 1000 + j, *claims.get(j, (0.1, t - 1)), j) for j in range(cfg.m)]
+    e.step()
+    return e
+
+
+THETA = REV1.theta_res
+F32 = skn_audit.to_f32(0.7)
+BASE = {14: (0.40, 18), 15: (0.50, 18), 1: (0.60, 18), 2: (0.80, 18), 3: (0.90, 18)}
+
+
+def last(e):
+    return e.events[-1]["decision"], None if e.events[-1]["best"] is None else e.events[-1]["best"].sender
+
+
+def cases(cls):
+    """Named yes/no checks on constructed input. The intact engine must return True for every one."""
+    c = {}
+    run = lambda arm, claims, **kw: stage(cls, arm, claims, **kw)
+    c["adjacency: slot 0 hears exactly 1, 2, 14, 15"] = [o.sender for o in run("A5", BASE).events[-1]["offers"]] == [1, 2, 14, 15]
+    c["highest claim among neighbours"] = last(run("A1", BASE)) == ("ADOPT", 2)
+    c["tie goes to the smallest sender"] = last(run("A5", {**BASE, 14: (0.80, 18)})) == ("MEASURE", 2)
+    c["age 15 is fresh"] = last(run("A2", {2: (0.8, 5), 1: (0.6, 18)})) == ("ADOPT", 2)
+    c["age 16 is old"] = last(run("A2", {2: (0.8, 4), 1: (0.6, 18)})) == ("ADOPT", 1)
+    c["A3 ignores age"] = last(run("A3", {2: (0.8, 4)}, reading=0.8)) == ("ALLOW", 2)
+    old = {j: (0.8, 2) for j in (1, 2, 14, 15)}
+    c["A4 with only old claims measures a blank state now"] = last(run("A4", old)) == ("EMPTY_POOL", None) and not run("A4", old).agents[0].pending
+    c["wire value decides, below (W1)"] = last(run("A3", {2: (0.7, 18)}, reading=F32 - THETA + 6e-9)) == ("ALLOW", 2)
+    c["wire value decides, above (W2)"] = last(run("A3", {2: (0.7, 18)}, reading=F32 + THETA + 6e-9)) == ("REFUSE_RESIDUAL", 2)
+    c["zero claim, residual exactly at the limit"] = last(run("A3", {j: (0.0, 18) for j in range(16)}, reading=THETA)) == ("ALLOW", 1)
+    c["zero claim, one step above the limit"] = last(run("A3", {j: (0.0, 18) for j in range(16)}, reading=math.nextafter(THETA, 1))) == ("REFUSE_RESIDUAL", 1)
+    r = run("A3", {2: (0.9, 18)}, reading=0.3); a = r.agents[0]
+    c["refused newcomer is pending with no value"] = (a.pending, a.f_hat, a.t_meas, a.x) == (True, None, None, r.tape.fallback[19][0])
+    r.step(); b = r.agents[0]
+    c["pending is measured on the next step, same state"] = (b.pending, b.x, b.t_meas, b.stag) == (False, a.x, 21, 0) and b.f_hat is not None
+    n = run("A1", {2: (0.9, 11)}, reading=0.1).agents[0]
+    c["failed first climb keeps the claim and counts one"] = (n.x, n.t_meas, n.orig, n.stag, n.f_hat) == (1002, 11, 2, 1, skn_audit.to_f32(0.9))
+    c["equal reading does not move"] = run("A1", {2: (0.5, 11)}, reading=0.5).agents[0].x == 1002
+    hidden = run("A3", {2: (0.85, 18)}, truth=0.85, reading=0.10)
+    c["a glitched check refuses even a true claim"] = last(hidden) == ("REFUSE_RESIDUAL", 2)
+    both = run("A3", {2: (0.95, 18)}, reading=0.95).events[-1]
+    c["a shared wrong reading is allowed and marked false by the audit"] = both["decision"] == "ALLOW" and abs(both["best"].f_hat - both["best_true"]) > 0.04
+    two = run("A5", {}, victims=[0, 1])
+    c["two adjacent victims: six frames, 276 bytes each way"] = (two.tx_bytes, two.rx_bytes) == (276, 276)
+    rev = lambda t, i, fr: fr[::-1]
+    c["arrival order does not matter"] = all(stage(cls, arm, BASE, channel=rev).trace == stage(cls, arm, BASE).trace for arm in sp.ARMS)
+    imp = True
+    for l in range(20):
+        tape = toy_tape("impulse", REV1); tape.phi0 = [[0.0] * 128 for _ in range(20)]; tape.phi0[l] = [0.0] + [1.0] * 127
+        land = cls.Land(tape, REV1)
+        imp &= all((land.value(1 << m) == 0.05) == (m in {(l + j) % 20 for j in range(7)}) for m in range(20))
+    tape = toy_tape("order", REV1); tape.phi0 = [[0.0] * 128 for _ in range(20)]; tape.phi0[0] = [u / 128 for u in range(128)]
+    c["locus reads itself and the next six, wrapped at 20"] = imp
+    c["index bit j is locus l + j"] = all(cls.Land(tape, REV1).value(1 << j) == (1 << j) / 128 / 20 for j in range(7))
+    return c
+
+
+def symmetry(cls):
+    """Whole-run invariances on constructed tapes. Returns {name: holds}."""
+    out, m = {}, 16
+
+    def moved(tape, p):
+        inv = [p.index(i) for i in range(m)]
+        g = lambda rows: [[row[inv[i]] for i in range(m)] for row in rows]
+        return dataclasses.replace(tape, u_glitch=g(tape.u_glitch), z_gauss=g(tape.z_gauss), u_unif=g(tape.u_unif), fallback=g(tape.fallback),
+                                   flips=g(tape.flips), init_states=[tape.init_states[inv[i]] for i in range(m)],
+                                   victims={t: sorted(p[v] for v in vs) for t, vs in tape.victims.items()}, _digest="")
+    base = toy_tape("symmetry", SHORT)
+    f = lambda tp, arm: cls(tp, arm, SHORT).run().f_bar()
+    rot, mirror = [(i + 5) % m for i in range(m)], [(m - i) % m for i in range(m)]
+    out["slot rotation"] = all(abs(f(base, a) - f(moved(base, rot), a)) == 0 for a in sp.ARMS)
+    out["slot reflection"] = all(abs(f(base, a) - f(moved(base, mirror), a)) == 0 for a in sp.ARMS)
+    r1 = lambda x: ((x << 1) | (x >> 19)) & 0xFFFFF
+    turned = dataclasses.replace(base, phi0=[base.phi0[(l - 1) % 20] for l in range(20)], fallback=[[r1(x) for x in r] for r in base.fallback],
+                                 init_states=[r1(x) for x in base.init_states], flips=[[(b + 1) % 20 for b in r] for r in base.flips],
+                                 shifts={t: tuple(zip(*sorted(((l + 1) % 20, tb) for l, tb in zip(*s)))) for t, s in base.shifts.items()}, _digest="")
+    out["locus rotation"] = all(f(base, a) == f(turned, a) for a in sp.ARMS)
+    comp = lambda rows: [row[::-1] for row in rows]
+    flipped = dataclasses.replace(base, phi0=comp(base.phi0), shifts={t: (s[0], comp(s[1])) for t, s in base.shifts.items()},
+                                  fallback=[[x ^ 0xFFFFF for x in r] for r in base.fallback], init_states=[x ^ 0xFFFFF for x in base.init_states], _digest="")
+    out["bit complement"] = all(f(base, a) == f(flipped, a) for a in sp.ARMS)
+    still = toy_tape("still", QUIET, shifts=False)
+    runs = {a: cls(still, a, QUIET).run().trace for a in sp.ARMS}
+    strip = lambda tr: [ln for ln in tr if ln[0] == "S"]
+    out["no noise, no shift: A3 equals A5"] = strip(runs["A3"]) == strip(runs["A5"])
+    ageless = dataclasses.replace(QUIET, tau_age=200)
+    runs = {a: strip(cls(still, a, ageless).run().trace) for a in sp.ARMS}
+    out["same without an age limit: A1 = A2 and A3 = A4 = A5"] = runs["A1"] == runs["A2"] and runs["A3"] == runs["A4"] == runs["A5"]
+    lone = toy_tape("lone", SHORT, victims={})
+    es = [cls(lone, a, SHORT).run() for a in sp.ARMS]
+    out["no turnover: six equal arms and no traffic"] = all(e.trace == es[0].trace and e.tx_bytes == 0 for e in es)
+    dark = [cls(base, a, SHORT, channel=lambda t, i, fr: []).run() for a in sp.ARMS]
+    out["total loss: every arm equals A0, sent but not received"] = (all(strip(e.trace) == strip(dark[0].trace) for e in dark)
+                                                                     and all(e.tx_bytes > 0 and e.rx_bytes == 0 for e in dark[1:]))
+    return out
+
+
+# ---- packets -------------------------------------------------------------------------------------------------------
+def auth(cls):
+    key, wrong = sp.swarm_key(7), sp.swarm_key(8)
+    e = _fresh(cls, key)
+    good = Claim(5, 0.6, 18, 20, 3, 1)
+    bait = [sp.pack(replace(good, f_hat=0.9999, sender=s), wrong) for s in (1, 2, 14, 15, 1)] * 10
+    flipped = []
+    for n in range(50):
+        raw = bytearray(sp.pack(good, key)); bit = (n * 37 + 5) % (46 * 8); raw[bit // 8] ^= 1 << (bit % 8); flipped.append(bytes(raw))
+    out = {}
+    out["100 forged frames refused, bytes still counted"] = e.receive(20, 0, bait + flipped) == [] and e.dropped == {"HMAC_INVALID": 100} and e.rx_bytes == 4600
+    ask = lambda *cl: cls.receive(_fresh(cls, key), 20, 0, [sp.pack(x, key) for x in cl])
+    out["genuine frame accepted"] = [x.x for x in ask(good)] == [5]
+    out["old frame replayed"] = ask(replace(good, send_step=10)) == []
+    out["same sender twice counts once"] = len(ask(good, replace(good, x=9))) == 1
+    out["stranger refused"] = ask(replace(good, sender=3)) == []
+    out["state above 20 bits refused"] = ask(replace(good, x=1 << 20)) == []
+    out["not-a-number refused"] = ask(replace(good, f_hat=float("nan"))) == [] and ask(replace(good, f_hat=1.5)) == []
+    out["measured in the future refused"] = ask(replace(good, t_meas=20)) == [] and ask(replace(good, t_meas=0)) == []
+    e2 = _fresh(cls, key)
+    out["a forged duplicate does not block the real frame"] = [x.x for x in e2.receive(20, 0, [sp.pack(replace(good, x=9), wrong), sp.pack(good, key)])] == [5]
+    e3 = _fresh(cls, key)
+    out["short frame refused"] = e3.receive(20, 0, [sp.pack(good, key)[:-1]]) == [] and e3.dropped == {"FRAME_LENGTH": 1}
+    return out
+
+
+def honest(cls):
+    """Rule R4 as split in Review 010: in an honest run a bad payload with a valid MAC stops the run. Any other refused frame stops it at the end."""
+    out = {}
+
+    def stops(change, name):
+        class Broken(cls):
+            def offers(self, t, i, v, s):
+                keep = sp.pack
+                sp.pack = lambda c, key: keep(change(c), key)
+                try: return super().offers(t, i, v, s)
+                finally: sp.pack = keep
+        try: Broken(toy_tape("honest", SHORT), "A3", SHORT).run(); return False
+        except sp.HarnessError as err: return name in str(err)
+    out["state above 20 bits stops an honest run"] = stops(lambda c: replace(c, x=c.x | 1 << 25), "STATE_BITS_INVALID")
+    out["value above 1 stops an honest run"] = stops(lambda c: replace(c, f_hat=1.25), "VALUE_INVALID")
+    out["measured now stops an honest run"] = stops(lambda c: replace(c, t_meas=c.send_step), "MEASUREMENT_STEP_INVALID")
+    out["measurer 255 stops an honest run"] = stops(lambda c: replace(c, orig=255), "MEASURER_INVALID")
+    out["an old send step stops an honest run at its end"] = stops(lambda c: replace(c, send_step=c.send_step - 1), "DROPPED_FRAMES")
+    try: out["the intact engine is not stopped"] = cls(toy_tape("honest", SHORT), "A3", SHORT).run().dropped == {}
+    except sp.HarnessError: out["the intact engine is not stopped"] = False
+    e = _fresh(cls, sp.swarm_key(7))
+    out["under attack the same frame is dropped and counted"] = e.receive(20, 0, [sp.pack(Claim(1 << 25, 0.6, 18, 20, 3, 1), e.key)]) == [] and e.dropped == {"STATE_BITS_INVALID": 1}
+    return out
+
+
+def _fresh(cls, key):
+    e = cls(toy_tape("auth", SHORT), "A1", SHORT, strict=False); e.key = key; return e
+
+
+class P1_mac_not_checked(Engine):
+    def receive(self, t, i, frames):
+        keep, sp.hmac.compare_digest = sp.hmac.compare_digest, lambda a, b: True
+        try: return super().receive(t, i, frames)
+        finally: sp.hmac.compare_digest = keep
+class P2_send_step_not_checked(Engine):
+    def refuse_payload(self, t, i, c, seen): return super().refuse_payload(t, i, replace(c, send_step=t), seen)
+class P3_duplicates_kept(Engine):
+    def refuse_payload(self, t, i, c, seen): return super().refuse_payload(t, i, c, set())
+class P4_strangers_kept(Engine):
+    def refuse_payload(self, t, i, c, seen): return super().refuse_payload(t, i, replace(c, sender=1) if c.sender not in seen else c, seen)
+class P5_duplicate_marked_before_mac(Engine):
+    def receive(self, t, i, frames):
+        seen, keep = set(), []
+        for f in frames:
+            s = f[13] if len(f) > 13 else None
+            if s not in seen: keep.append(f)
+            seen.add(s)
+        return super().receive(t, i, keep)
+class P6_dropped_frames_not_counted(Engine):
+    def receive(self, t, i, frames):
+        b, out = self.rx_bytes, super().receive(t, i, frames); self.rx_bytes = b + 46 * len(out); return out
+class P7_payload_not_validated(Engine):
+    def refuse_payload(self, t, i, c, seen): return super().refuse_payload(t, i, replace(c, x=0, f_hat=0.5, t_meas=1), seen)
+PACKET_FAULTS = {k: v for k, v in list(globals().items()) if isinstance(v, type) and issubclass(v, Engine) and k[0] == "P" and k[1].isdigit()}
+for k in PACKET_FAULTS: ENGINE_FAULTS.pop(k, None)
+
+
+# ---- interruption --------------------------------------------------------------------------------------------------
+def interruption(cls):
+    out, tape = {}, toy_tape("resume", SHORT)
+    ok = True
+    for arm in sp.ARMS:
+        full = cls(tape, arm, SHORT).run()
+        for stop in (1, 20, 21, 47):
+            a = cls(tape, arm, SHORT)
+            while a.t < stop: a.step()
+            with tempfile.TemporaryDirectory() as d:
+                p = os.path.join(d, "ck"); sp.write_ledger(p, [a.state_dict()]); state = sp.read_ledger(p)[0]
+            b = cls.resume(state, tape, SHORT).run()
+            ok &= a.trace + b.trace == full.trace and (b.f_bar(), b.tx_bytes) == (full.f_bar(), full.tx_bytes)
+            ok &= bool(state["agents"])
+    out["resumed run equals the unbroken run, all arms, four stops"] = ok
+    s = cls(tape, "A3", SHORT)
+    while s.t < 20 or not any(a.pending for a in s.agents):
+        s.step()
+        if s.t == SHORT.horizon: break
+    out["one stop held a pending newcomer"] = any(a.pending for a in s.agents)
+
+    def refuses(f, name):
+        try: f(); return False
+        except ValueError as err: return name in str(err)
+    st = s.state_dict()
+    for lost in ("stag", "pending"):
+        cut = {**st, "agents": [{k: v for k, v in a.items() if k != lost} for a in st["agents"]]}
+        out[f"checkpoint without {lost} refused"] = refuses(lambda: cls.resume(cut, tape, SHORT), "CHECKPOINT_FIELDS")
+    out["checkpoint of another tape refused"] = refuses(lambda: cls.resume(st, toy_tape("other", SHORT), SHORT), "CHECKPOINT_MISMATCH")
+    with tempfile.TemporaryDirectory() as d:
+        p = os.path.join(d, "log"); sp.write_ledger(p, [st, st]); raw = open(p, "rb").read()
+        out["intact log reads back"] = sp.read_ledger(p) == [st, st]
+        open(p, "wb").write(raw[:-27]); out["log cut by 27 bytes refused"] = refuses(lambda: sp.read_ledger(p), "LEDGER_CORRUPT_TAIL")
+        open(p, "wb").write(raw.replace(b'"stag":0', b'"stag":1', 1)); out["edited log line refused"] = refuses(lambda: sp.read_ledger(p), "LEDGER_CORRUPT_LINE")
+    return out
+
+
+# ---- compound faults: two faults that hide each other in the reported total ------------------------------------------
+class C1_a_unmetered_check(Engine):
+    def replace_agent(self, t, i, v, s, n):
+        out = super().replace_agent(t, i, v, s, n)
+        if out[1] in ("ALLOW", "MEASURE"): self.sensor.calls[(t, i)] -= 1
+        return out
+class C1_b_extra_read(Engine):
+    def replace_agent(self, t, i, v, s, n):
+        out = super().replace_agent(t, i, v, s, n)
+        if out[1] in ("ALLOW", "MEASURE"): self.sensor.query(t, i, out[0].x)
+        return out
+class C1_ab(C1_a_unmetered_check, C1_b_extra_read): pass
+class C2_a_flat_184(F09_fixed_184_bytes): pass
+class C4_a_allow_all(F03_verifier_always_allows): pass
+class C4_ab(F03_verifier_always_allows): Land = ShiftSkipped
+COMPOUND = {k: v for k, v in list(globals().items()) if isinstance(v, type) and k[0] == "C" and k[1:2].isdigit()}
+for k in COMPOUND: ENGINE_FAULTS.pop(k, None)
+
+
+# ---- scorer --------------------------------------------------------------------------------------------------------
+def pairs(mean, sd, n=100):
+    c = sd * math.sqrt((n - 1) / n)
+    return [mean + c] * (n // 2) + [mean - c] * (n // 2)
+
+
+def panel(d, pid):
+    """100 worlds in which contrast `pid` has difference vector d and every other arm value is a distinct ordinary number."""
+    out = []
+    for s, v in enumerate(d):
+        base = {a: 0.6 + 0.001 * ((s * 7 + n * 3) % 11) for n, a in enumerate(ss.ARMS)}
+        w = ss.PREDICTIONS[pid][0]
+        lead = next(a for a, x in w.items() if x == 1)
+        base[lead] += v - math.fsum(x * base[a] for a, x in w.items())
+        out += [(s, a, base[a]) for a in ss.ARMS]
+    return out
+
+
+def scorer_cases(m=ss):
+    t = m.t_quantile(1199 / 1200, 99)
+    half = t * 0.02 / 10
+    want = []
+    for pid, (w, th, dr) in ss.PREDICTIONS.items():
+        up, down = ("SUPPORTED", "REFUTED") if dr == "above" else ("REFUTED", "SUPPORTED")
+        want += [(pid, th + 1.02 * half, up), (pid, th - 1.02 * half, down), (pid, th + 0.98 * half, "INSUFFICIENT_EVIDENCE"), (pid, th - 0.98 * half, "INSUFFICIENT_EVIDENCE")]
+    got = {(pid, round(mean, 9)): m.score(panel(pairs(mean, 0.02), pid))[pid] for pid, mean, _ in want}
+    c = {"critical value 3.232609850789 within 1e-11": abs(t - 3.232609850788997) < 1e-11}
+    c["24 verdicts just inside and outside each bound"] = all(got[(p, round(x, 9))]["verdict"] == v for p, x, v in want)
+    c["signed mean and bounds reported"] = all(abs(got[(p, round(x, 9))]["mean"] - x) < 1e-12 and abs(got[(p, round(x, 9))]["low"] - (x - half)) < 1e-9 for p, x, _ in want)
+    c["equality is inconclusive"] = m.verdict(0.01, 0.02, 0.01, "above") == m.verdict(0.0, 0.01, 0.01, "below") == "INSUFFICIENT_EVIDENCE"
+    rec = panel(pairs(0.03, 0.02), "P1")
+
+    def refused(r):
+        try: m.score(r); return False
+        except ValueError: return True
+    c["record order does not matter"] = m.score(rec[::-1]) == m.score(rec) == m.score(sorted(rec, key=lambda r: (r[1], -r[0])))
+    c["missing record refused"] = refused(rec[1:])
+    c["repeated record refused"] = refused(rec + rec[:1])
+    c["99 worlds refused"] = refused([r for r in rec if r[0]])
+    c["not-a-number refused"] = refused([(0, "A0", float("nan"))] + rec[1:])
+    c["constant difference refused"] = refused([(s, a, 0.5) for s in range(100) for a in ss.ARMS])
+    return c
+
+
+def scorer_faults():
+    """Each entry swaps one thing in the scorer module and must turn at least one scorer case false."""
+    iv, vd, ct, tb = ss.interval, ss.verdict, ss.contrast, ss.table
+
+    def interval_with(**kw):
+        def f(d, k_fam=ss.K_FAM, alpha=ss.ALPHA):
+            n = len(d); mean = math.fsum(d) / n
+            sd = math.sqrt(math.fsum((v - mean) ** 2 for v in d) / (n - kw.get("ddof", 1)))
+            half = ss.t_quantile(1 - alpha / kw.get("k", k_fam) / kw.get("sides", 2), n - 1) * sd / math.sqrt(n)
+            return dict(n=n, mean=mean, sd=sd, half=half, low=mean - half, high=mean + half)
+        return f
+
+    def negate(d, *a, **k):
+        r = iv([-v for v in d], *a, **k); return r
+    return {
+        "S1 five contrasts": dict(interval=interval_with(k=5)), "S2 one-sided": dict(interval=interval_with(sides=1)),
+        "S3 no family correction": dict(interval=interval_with(k=1)), "S4 population variance": dict(interval=interval_with(ddof=0)),
+        "S5 difference reversed": dict(contrast=lambda r, w: [-v for v in ct(r, w)]),
+        "S6 threshold zero": dict(verdict=lambda lo, hi, th, d: vd(lo, hi, 0.0, d)),
+        "S7 inconclusive called refuted": dict(verdict=lambda lo, hi, th, d: "REFUTED" if vd(lo, hi, th, d)[0] == "I" else vd(lo, hi, th, d)),
+        "S8 sign and threshold both reversed": dict(interval=negate, verdict=lambda lo, hi, th, d: vd(lo, hi, -th, "below" if d == "above" else "above")),
+        "S9 paired by position": dict(contrast=lambda r, w: [math.fsum(x * list(r.values())[(n if x > 0 else n - 1)][a] for a, x in w.items()) for n in range(len(r))]),
+        "S10 equality counts": dict(verdict=lambda lo, hi, th, d: ("SUPPORTED" if lo >= th else "REFUTED" if hi <= th else "INSUFFICIENT_EVIDENCE") if d == "above" else
+                                    ("SUPPORTED" if hi <= th else "REFUTED" if lo >= th else "INSUFFICIENT_EVIDENCE")),
+        "S11 incomplete panel accepted": dict(table=lambda rec, n=100: {s: {a: next((v for q, b, v in rec if (q, b) == (s, a)), 0.6) for a in ss.ARMS} for s in {r[0] for r in rec}}),
+    }
+
+
+def probe(name):
+    """All alarms on one planted fault. A stop by the engine's own honest-run rule is a catch, any other exception is a crash."""
+    cls, hit = ENGINE_FAULTS[name], set()
+    try:
+        hit |= scan(cls, 2)
+        hit |= {"CASE " + k for k, good in cases(cls).items() if not good}
+    except sp.HarnessError as err: hit.add(f"STOPPED {err}")
+    except Exception as err: return name, hit, f"CRASH {type(err).__name__}: {err}"
+    return name, hit, ""
+
+
+# ---- run everything ------------------------------------------------------------------------------------------------
+def main():
+    failures = []
+
+    def show(name, good, note=""):
+        print(f"{'ok  ' if good else 'FAIL'} {name}{'  ' + note if note else ''}")
+        if not good: failures.append(name)
+    print("# intact engine")
+    alarms = scan(Engine); show("36 full runs raise no alarm", not alarms, str(sorted(alarms) or ""))
+    for part in (cases, symmetry, auth, honest, interruption):
+        for name, good in part(Engine).items(): show(f"{part.__name__}: {name}", good)
+    for name, good in scorer_cases().items(): show(f"scorer: {name}", good)
+    seen = {}
+    for cfg, tag in ((SHORT, "short"), (TIGHT, "tight")):
+        for k in range(3):
+            for arm in sp.ARMS:
+                tape = toy_tape(f"{tag} {k}", cfg); e = Engine(tape, arm, cfg).run()
+                for ev in e.events:
+                    seen[ev["decision"]] = seen.get(ev["decision"], 0) + 1
+                    near = [j for j in e.neighbors(ev["slot"]) if j in tape.victims[ev["t"]]]
+                    seen["neighbour also replaced"] = seen.get("neighbour also replaced", 0) + bool(near)
+                    seen["neighbour pending"] = seen.get("neighbour pending", 0) + (arm != "A0" and len(ev["offers"]) < 4 - len(near))
+                seen["shift steps"] = seen.get("shift steps", 0) + len(tape.shifts)
+                seen["refresh steps"] = seen.get("refresh steps", 0) + sum(ln.endswith(f" {cfg.w_stag} 0") for ln in e.trace)
+    show("coverage: every branch was reached", all(seen.get(k, 0) >= 5 for k in ("BLANK", "ADOPT", "ALLOW", "REFUSE_RESIDUAL", "MEASURE", "EMPTY_POOL",
+         "neighbour also replaced", "neighbour pending", "shift steps", "refresh steps")), str(seen))
+    print("# planted faults in the engine")
+    caught_by = {}
+    with Pool() as pool:
+        for name, hit, crash in pool.imap(probe, ENGINE_FAULTS):
+            caught_by[name] = hit
+            show(name, bool(hit) and not crash, crash or ", ".join(sorted(hit))[:150])
+    print("# planted faults in the packet checks")
+    for name, cls in PACKET_FAULTS.items():
+        try: hit = [k for k, good in auth(cls).items() if not good]
+        except Exception as err: show(name, False, f"CRASH {type(err).__name__}: {err}"); continue
+        show(name, bool(hit), "; ".join(hit)[:150])
+    class NeverStops(Engine):
+        def __init__(self, *a, **k): super().__init__(*a, **{**k, "strict": False})
+    hit = [k for k, good in honest(NeverStops).items() if not good]
+    show("H1 honest run never stopped", len(hit) == 5, "; ".join(hit)[:150])
+    print("# pairs of faults that cancel in a reported total")
+    ab = scan(C1_ab, 2)
+    show("query pair: total looks right, per-cell log does not", "QUERY_TOTAL" not in ab and "QUERY_CELL" in ab, ", ".join(sorted(ab)))
+    show("query faults alone", all("QUERY_TOTAL" in scan(c, 1) for c in (C1_a_unmetered_check, C1_b_extra_read)))
+    ab = scan(C4_ab, 2); show("skipped shift with an open gate", "TRACE" in ab, ", ".join(sorted(ab)))
+    print("# symmetry checks that are blind on their own")
+    s = symmetry(F12_wrong_ring_asymmetric); show("asymmetric ring: rotation misses it, reflection and adjacency catch it", s["slot rotation"] and not s["slot reflection"])
+    s, k = symmetry(F13_wrong_ring_symmetric), cases(F13_wrong_ring_symmetric)
+    show("symmetric wrong ring: both symmetries miss it, adjacency catches it", s["slot rotation"] and s["slot reflection"] and not k["adjacency: slot 0 hears exactly 1, 2, 14, 15"])
+    s = symmetry(Land30); show("wrap at 19: complement misses it, locus rotation catches it", s["bit complement"] and not s["locus rotation"])
+    print("# planted faults in the scorer")
+    for name, swap in scorer_faults().items():
+        keep = {k: getattr(ss, k) for k in swap}
+        for k, v in swap.items(): setattr(ss, k, v)
+        try: hit = [k for k, good in scorer_cases().items() if not good]
+        except Exception as err: hit = None; note = f"CRASH {type(err).__name__}: {err}"
+        finally:
+            for k, v in keep.items(): setattr(ss, k, v)
+        show(name, bool(hit), "; ".join(hit)[:120] if hit else note if hit is None else "")
+    print(f"\n{len(ENGINE_FAULTS)} engine faults, {len(PACKET_FAULTS)} packet faults, {len(scorer_faults())} scorer faults. FAILURES: {len(failures)}")
+    for f in failures: print("  -", f)
+    return 1 if failures else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

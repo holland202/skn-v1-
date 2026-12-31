@@ -1,0 +1,16 @@
+caught  R2 no sharing in step 80
+caught  R4 team cells count newcomers only
+PASSES  R6 nine-fact gate switched off
+PASSES  R8 newcomer credit includes walker 2
+PASSES  R10 packet seed ignores the map
+PASSES  R12 make_world: clusters 1.5 times as wide
+PASSES  R14 used-seed list holds one seed per block
+PASSES  R16 overlap with true facts misreported
+caught  S1 P2 asks for 0.6
+caught  S3 budget 50 scored for NEAR
+PASSES  S5 layouts not kept apart in the bootstrap
+PASSES  S7 P2 judged although P1 failed
+PASSES  S9 P4 supported at exactly 0
+PASSES  S11 bootstrap seed ignored
+PASSES  S13 arm set not checked
+PASSES  S15 repaired share from the wrong arm

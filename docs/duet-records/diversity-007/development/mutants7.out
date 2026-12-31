@@ -1,0 +1,41 @@
+no fault planted: nothing noticed, as it should be
+what a layout got wrong survives a mission hand, gates, known rows, second version
+own find lost when the report is lost      hand, gates, known rows, second version
+own arms learn from others                 hand, gates, known rows, second version
+shared arms do not learn from others       hand, gates, known rows, second version
+others weigh full in the nearness arm      known rows, second version
+reports are never lost                     hand, gates, known rows, second version
+loss threshold off by a factor             known rows, second version
+bursts use the ordinary link               known rows, second version
+bursts are single ticks                    hand, known rows, second version
+a cell can pay twice                       hand, gates, known rows, second version
+rates never change                         known rows, second version
+rates change one tick late                 known rows, second version
+hidden borders are not moved               hand, known rows, second version
+vertical cut ignored                       hand, known rows, second version
+blobs do not wrap                          known rows, second version
+told arm is told only half the borders     known rows, second version
+told arm is told the default borders       hand, gates, known rows, second version
+learner picks the worst layout             hand, known rows, second version
+learner scores after adding                hand, known rows, second version
+errors never fade                          known rows, second version
+memory never fades                         hand, known rows, second version
+fading per walker order                    known rows, second version
+nearness does not wrap                     hand, known rows, second version
+nearness reach halved                      hand, known rows, second version
+smoothing at one half                      hand, known rows, second version
+novelty forgotten                          known rows, second version
+straight bonus gone                        known rows, second version
+ties always go right                       known rows, second version
+exploring switched off                     known rows, second version
+walkers may turn back into own cells       known rows, second version
+visit reports not remembered               hand, gates, known rows, second version
+later walkers see earlier moves            hand, gates, known rows, second version
+two arms swapped                           hand, gates, known rows, second version
+own arm quietly shares                     gates, known rows, second version
+wrong strength                             known rows, second version
+finds counted from the chance              hand, known rows, second version
+last tick missing                          known rows, second version
+seed off by one                            known rows, second version
+one seed too many                          gates, known rows
+39 of 39 faults noticed; without the known rows and the second version: 22

@@ -1,0 +1,68 @@
+ok      nearness +9, learned +0: YES, by a useful amount: a shared memory beats the best sing
+ok      nearness +0, learned +9: YES, by a useful amount: a shared memory beats the best sing
+ok      nearness +2.5, learned +0: YES, but by less than the useful amount of 5 finds
+ok      nearness +0, learned +2.5: YES, but by less than the useful amount of 5 finds
+ok      nearness +5, learned +0: YES, but whether it reaches the useful amount of 5 finds is 
+ok      nearness +0, learned +0: NO useful advantage: neither shared memory is shown to be be
+ok      nearness -3, learned -3: NO: sharing outcomes does harm
+ok      nearness -3, learned +0: NO useful advantage: neither shared memory is shown to be be
+ok      nearness +3, learned +3 {'noise': 40.0, 'extra': {'all-told': 60, ('single', '0', 'all-one'): 60}}: NOT SETTLED: the intervals hold both nothing and a useful am
+ok      nearness +9, learned +9 {'extra': {'all-told': 0}}: NO VERDICT: a control failed, so the study could not have se
+ok      nearness +0, learned +0 {'extra': {('single', '0', 'all-one'): 0}}: NO VERDICT: a control failed, so the study could not have se
+ok      effects in other cells do not change the answer
+ok      a correct file passes every gate
+ok      refused: a row is missing
+ok      refused: a row appears twice
+ok      refused: a row twice, another missing
+ok      refused: a seed from outside
+ok      refused: a whole seed too many
+ok      refused: an unknown arm
+ok      refused: more finds than cells
+ok      refused: negative finds
+ok      refused: finds with a fraction
+ok      refused: finds as nan
+ok      refused: empty field
+ok      refused: leading zero
+ok      refused: expected as inf
+ok      refused: more expected than cells
+ok      refused: more lost than sent
+ok      refused: something arrives at total loss
+ok      refused: something lost at no loss
+ok      refused: a report missing at no loss
+ok      refused: an own arm learned from others
+ok      refused: a shared arm learned too little
+ok      refused: too many stored numbers
+ok      refused: too much work
+ok      refused: own and shared differ without messages
+ok      refused: told borders matter where there are none
+ok      refused: the blind arm depends on the borders
+ok      interval of 0 to 9 worked out by hand: 4.5 -+ 2.968
+ok      pairs are matched by seed, not by order
+ok      command --development 1000 3 good.csv gives 0
+ok      command --development 1000 3 bad.csv gives 2
+ok      command --development 1000 4 good.csv gives 2
+ok      command --development 1000 3 good.csv good.csv gives 2
+ok      command --registered good.csv gives 2
+ok      command --development 73400000 3 good.csv gives 4
+ok      command good.csv gives 2
+ok      command (empty) gives 2
+noticed statistics.stdev(d) / len(d)
+noticed 10 * statistics.stdev
+noticed m, m, m
+noticed d = [y[s] - x[s] for s in sorted(x)]
+noticed d = [a - b for a, b in zip(sorted(x.values(), reverse=True), y.values())]
+noticed if min(lows) > USEFUL
+noticed if min(lows) > 0
+noticed min(highs) < USEFUL else
+noticed if min(highs) < 0
+noticed if True: return 'NO
+noticed if False: return 'INVALID
+noticed 
+noticed 
+noticed USEFUL, TOUCH_LIMIT, WALKERS, STEPS = 3.1, 1.0
+noticed 'hidden', '0', 'all-near', 'own-near', 'above', 0)
+noticed 'guess', '30', 'all-learned', 'own-near', 'above', 0)
+noticed if not set(cell) >= wanted:
+noticed if False:
+noticed high > bound else 'REFUTED' if high < bound
+0 tests failed, 19 of 19 planted scorer faults noticed
