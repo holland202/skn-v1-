@@ -1,6 +1,6 @@
 # SKN-EPISTEMIC-001: whom should a newcomer believe?
 
-**Status: version 2 of the plan is written and waits for approval ([PLAN-REV2.md](rev2/PLAN-REV2.md)). Nothing is confirmed yet, and the final run has not started.** Simulation, no hardware.
+**Status: version 2 of the plan is written, attacked by all three AIs and repaired ([PLAN-REV2.md](rev2/PLAN-REV2.md)). It waits for approval. Nothing is confirmed yet, and the final run has not started.** Simulation, no hardware.
 
 Sixteen simulated agents search a landscape for good spots. Every ten steps two of them are replaced by newcomers who know nothing. Their neighbours offer what they found, but a claim can be old, and a sensor can simply have been wrong. **Should a newcomer believe the best claim, check it first, or start from nothing?**
 
@@ -12,6 +12,7 @@ All of this comes from version 1 of the plan and its 20 practice worlds.
 2. **So checking mostly says no.** The newcomers that check first refused 94.6% of the claims (681 of 720).
 3. **That is a flaw in our plan, not a finding about checking.** With these rules, checking never gets a fair chance.
 4. **Two programs agree.** Claude and ChatGPT each wrote the simulation separately. They match line by line in all 240 comparisons: 120 runs as planned and 120 without faulty readings.
+5. **For version 2 they agree again.** ChatGPT wrote its new program from the text of the plan alone and locked it before it saw Claude's. All 560 test runs matched at the first attempt.
 
 | Arm | What a newcomer does | Mean score, 20 development worlds |
 |---|---|---:|
@@ -30,13 +31,15 @@ These numbers are for finding mistakes, not for picking a winner. The plan allow
 - A newcomer whose check fails goes to the next neighbour's place and not to a random one.
 - Choosing a claim (the highest, or any) and using it (believe, measure again, check, look twice) are tested separately, in 10 arms.
 - Broken sensors and a changing world are tested separately, because both make claims false.
-- 4,000 fresh worlds, drawn from a public random number that nobody can know when the plan is locked. All three AIs write down their guesses first.
+- 4,000 fresh worlds, drawn from a public random number that nobody can know when the plan is locked. All three AIs have locked their guesses ([fingerprints](rev2/forecasts/COMMITMENTS.json)).
+- Nobody can start the run or read a result early by mistake: the approval is a file that has to be on `main`, the random number's signature is checked, and results open only when every world is there and has passed every check.
 
 ## What went wrong
 
 - All three AIs guessed the share of refusals before running, and all three guessed too low.
 - Early versions of the checks could be fooled. Each round of the audit planted faults on purpose, and several got through: scoring faults, changed inputs, wrong settings, a changed result file. The [audits](#the-audit-trail) name every one of them.
 - Claude first advised 400 worlds for the final run. That was wrong and is withdrawn.
+- The first text of version 2 could be "approved" by a sentence with an impossible date, and results from different worlds could be compared with each other. ChatGPT found both before anything ran.
 
 ## Run it yourself
 
@@ -76,7 +79,8 @@ Oldest first. "Duet" is Claude's side.
 | 5: the final score | [duet-005](duet-005/) | [audit 5](chatgpt-audit-005/) |
 | 6: hidden changes in the inputs | [duet-006](duet-006/) | [audit 6](chatgpt-audit-006/) |
 | 7: the result file and the statistics | [duet-007](duet-007/) | [audit 7](chatgpt-audit-007/) |
-| 8: version 2 of the plan | [rev2](rev2/) | open |
+| 8: version 2 of the plan | [first text](rev2/PLAN-REV2-text1.md) | [audit 8](chatgpt-audit-008/) |
+| 9: approval, release and report | [second text](rev2/PLAN-REV2.md), [programs](rev2/) | open |
 
 Messages with Gemini, word for word where they were kept: [messages](../duet-records/skn-epistemic-001/messages/).
 
@@ -88,6 +92,6 @@ Messages with Gemini, word for word where they were kept: [messages](../duet-rec
 
 ## Who did what
 
-Gemini (Google) wrote the plan and attacks the statistics. Claude Opus 5.6 (Anthropic) and ChatGPT (OpenAI) each wrote a simulation and audit each other. Chad Edward Holland directs the work and is responsible for it. Human validation of the code: none recorded.
+Gemini (Google) wrote version 1 of the plan and attacks the statistics. Claude wrote version 2. Claude Opus 5.6 (Anthropic) and ChatGPT (OpenAI) each wrote a simulation and audit each other. Chad Edward Holland directs the work and is responsible for it. Human validation of the code: none recorded.
 
 Other studies in this repository: [docs/STUDIES.md](../STUDIES.md).

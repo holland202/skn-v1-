@@ -1,0 +1,37 @@
+control passes gate.py:  | 
+control passes report.py:  | 
+seen   gate.py: if doc["approved_by"] != "Chad Holland" | AssertionError: accepted: ('somebody else',)
+seen   gate.py: if type(doc) is not dict or set(doc) != {"approved_by", "date", "files | AssertionError: accepted: ('other fields',)
+seen   gate.py: if len(dict(pairs)) != len(pairs) | AssertionError: accepted: ('twice',)
+seen   gate.py: set(doc["files"]) != set(FILES) | AssertionError: accepted: ('other files',)
+seen   gate.py:     if other: raise | AssertionError: accepted: ('not the approved version', 'PLAN-REV2.md')
+seen   gate.py: if not PLANNED <= day <= | AssertionError: accepted: ('date',)
+seen   gate.py: if len(commits) != 1 | AssertionError: accepted: ('2 commits',)
+seen   gate.py: if not re.fullmatch(REPOSITORY, | AssertionError: (('not a clone',), 'APPROVAL.json is not the file of the lock commit')
+seen   gate.py: if there.get(name) !=  | AssertionError: accepted: ('engine2.py is not the file of the lock commit',)
+seen   gate.py: "origin/main" | AssertionError: accepted: ('0 commits',)
+seen   beacon.py: != FQ12.one() | AssertionError: accepted: ()
+seen   beacon.py: if chain_name() != CHAIN | AssertionError: (('BEACON_KEY',), 'c_flag should be 1')
+seen   beacon.py: // PERIOD + 2 | AssertionError
+seen   final.py: if r.trace != lines or got != (digest, first, team) | AssertionError: accepted: ('two programs differ',)
+seen   final.py: [(r.get("world"), r.get("seed")) for r in rows] != list(wanted) | AssertionError
+seen   final.py: if set(r) != {"world", "seed", "tape"} | cells | AssertionError
+seen   final.py: if not math.isfinite(v) or not 0 <= v <= 1 or v.hex() != text | AssertionError
+seen   final.py: != dict(head, body=hashlib.sha256(body).hexdigest()) | AssertionError
+seen   final.py: try: unseal(f.read_bytes(), head, wanted) | AssertionError: accepted: ('STOPPED',)
+seen   final.py: stage.chmod(0o700) | AssertionError
+seen   release.py: if {f.name for f in stage.iterdir()} !=  | AssertionError: (('exactly the packed files',), "STOPPED: nothing is released: [Errno 2] N
+seen   release.py: if other != rows[: replicate.FIRST_WORLDS] | AssertionError
+seen   release.py: if [r["tape"] for r in rows] !=  | AssertionError
+seen   release.py: if [rows[j] for j, _ in sample] !=  | AssertionError
+seen   release.py: open(a.out, "x" | AssertionError: accepted: ('exists already',)
+seen   replicate.py: if f.exists(): final.stop | AssertionError: accepted: ('there already',)
+seen   report.py: if head != final.panel(head["signature"]) | AssertionError: accepted: ('another approval',)
+seen   report.py: if hashlib.sha256(body).hexdigest() != content | AssertionError: (('changed after the release',), 'worlds or seeds missing, twice, strange 
+seen   report.py: if hashlib.sha256(raw).hexdigest() != locked[who] | AssertionError
+seen   report.py: if not list(x) == list(y) == list(range(size(env))) | AssertionError: accepted: ('not every world',)
+seen   report.py: if failed: print | ValueError: substring not found
+seen   report.py: null[0] <= 0 <= null[1] | AssertionError
+seen   contrasts.py: if low > MARGIN | AssertionError
+seen   contrasts.py: if -MARGIN < low and high < MARGIN | AssertionError
+34 of 34 noticed
