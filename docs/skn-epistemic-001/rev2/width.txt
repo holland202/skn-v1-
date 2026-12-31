@@ -1,0 +1,18 @@
+SD 0.01 worlds 2000 cap 0.75 normal  half-width 0.0054
+SD 0.01 worlds 2000 cap 0.90 normal  half-width 0.0045
+SD 0.01 worlds 4000 cap 0.75 normal  half-width 0.0027
+SD 0.01 worlds 4000 cap 0.90 normal  half-width 0.0023
+SD 0.02 worlds 2000 cap 0.75 normal  half-width 0.0055
+SD 0.02 worlds 2000 cap 0.90 normal  half-width 0.0046
+SD 0.02 worlds 4000 cap 0.75 normal  half-width 0.0028
+SD 0.02 worlds 4000 cap 0.90 normal  half-width 0.0024
+SD 0.03 worlds 2000 cap 0.75 normal  half-width 0.0056
+SD 0.03 worlds 2000 cap 0.90 normal  half-width 0.0048
+SD 0.03 worlds 4000 cap 0.75 normal  half-width 0.0030
+SD 0.03 worlds 4000 cap 0.90 normal  half-width 0.0026
+SD 0.05 worlds 2000 cap 0.75 normal  half-width 0.0062
+SD 0.05 worlds 2000 cap 0.90 normal  half-width 0.0055
+SD 0.05 worlds 4000 cap 0.75 normal  half-width 0.0035
+SD 0.05 worlds 4000 cap 0.90 normal  half-width 0.0033
+SD 0.05 worlds 1000 cap 0.90 skewed  half-width 0.0099 | misses 0 of 1000
+SD 0.05 worlds 1000 cap 0.90 rare    half-width 0.0049 | misses 0 of 1000

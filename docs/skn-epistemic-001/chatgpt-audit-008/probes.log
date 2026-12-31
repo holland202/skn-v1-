@@ -1,0 +1,7 @@
+missing chunk refused
+duplicate seeds and no tape accepted True
+empty last chunk accepted True
+cross-world pairing True
+plan stopped before pulse
+incomplete lock and contradictory status reached pulse True
+empty control interval crashes True primary header already emitted True

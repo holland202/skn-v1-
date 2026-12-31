@@ -5,6 +5,9 @@
 > evidence chain. **DESIGN TARGET, NOT BUILT:** hardware, ROS2, flight software. **NOT PRODUCTION-READY:**
 > all of it. There is no hardware in this repository.
 
+> **Swarm research, all in simulation: [see every study and its result](docs/STUDIES.md).** Newest: [whom should a
+> newcomer believe?](docs/skn-epistemic-001/) Three AIs, two separate simulations, and the flaw they found in their own plan.
+
 **Headline (measured on a Galaxy S25, Termux):** one control step, including its evidence-chain commit,
 takes 0.047 ms. Signing a dock with post-quantum ML-DSA-65 takes 30.49 ms in pure Python (79.40 ms in an
 earlier run, so it varies). A tampered, wrong-key or replayed dock record is refused.

@@ -1,0 +1,8 @@
+{
+ "note": "SHA-256 of the three files with the guesses. Claude and ChatGPT locked theirs before they had seen another one. Gemini sent its guesses openly on 2026-12-31, after both; gemini.json holds them as they came.",
+ "sha256": {
+  "Claude": "f319c3d8d1e67df209bc5a8924a3e1c2a62a552adba452b20740417b151be21c",
+  "ChatGPT": "6b65f736b18f0b6cd82bec60b76facb78b8a36d8f1a52d2c797678333c7b2a6d",
+  "Gemini": "9d16ec23004d85fb51ef348a273a4fe30c4d096f231b673f0798061cbb77eb7e"
+ }
+}

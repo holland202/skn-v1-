@@ -1,0 +1,9 @@
+Gate control: there is no APPROVAL.json
+final accepts trailing packed bytes
+truncation refused
+replicate with torn file: STOPPED: the independent run is there already
+sampled alteration refused
+unsampled resealed alteration accepted
+report accepts self-consistent unissued file with null tape
+lock alone trusts local history and pre-plan commit time
+resume starts new work before checking damaged later file
