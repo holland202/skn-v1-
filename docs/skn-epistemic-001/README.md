@@ -6,16 +6,16 @@ Sixteen simulated agents search a landscape for good spots. Every ten steps two 
 
 ## The answer
 
-**Go where the best claim is, but look for yourself.** With 3 in 100 sensor readings wrong:
+**Go where the best claim is, but look for yourself.** The best claim is the highest number on offer, and the place behind it need not be the best one. With a 3 percent chance that a sensor reading is wrong:
 
-- **Measuring the place again** was clearly better than believing the number. It was the largest effect of the study.
+- **Measuring again at that place** was clearly better than believing the number. It was the largest effect of the study.
 - **Going to a random teammate instead of the one with the best claim** was worse, here and in a world that changes.
-- **Checking the claim and trying a second place** was better still. But simply looking at two places came out the same: any difference is smaller than the margin we had chosen. So the comparison with the claimed number, the idea this study started from, showed no advantage here. That does not make it useless elsewhere.
-- **Believing the best claim blindly** can be worse than knowing nothing. That happened in the first ten steps in the hardest world, with 12 in 100 readings wrong and a world that changes. For the whole team it stayed undecided.
+- **Checking the claim, and looking at a second place only if it didn't fit,** was better still. But against always measuring two places, both intervals lie inside the margin of ±0.005 that we had chosen. So the comparison with the claimed number, the idea this study started from, showed no advantage here. That does not make it useless elsewhere.
+- **Believing the best claim blindly** can be worse than knowing nothing. That happened in the first ten steps in the hardest world, with a 12 percent chance of a wrong reading and a world that changes. For the whole team it stayed undecided.
 
 ![The 14 answers with their intervals](rev2/results/answers.png)
 
-Two of the 14 answers are undecided, and all three AIs guessed the largest effect far too small. [All answers, guesses and limits](rev2/RESULTS-REV2.md)
+Two of the 14 answers are undecided, because their intervals cross a limit of the margin. All three AIs guessed the largest effect far too small. [All answers, guesses and limits](rev2/RESULTS-REV2.md)
 
 ## What version 1 taught us
 
@@ -40,11 +40,11 @@ These numbers are for finding mistakes, not for picking a winner. The plan allow
 
 ## What version 2 does differently
 
-- Three in 100 sensor readings are wrong and not twelve. About half of the best-looking claims are then false, so a check can go either way.
+- A sensor reading is wrong with a chance of 3 percent and not 12. About half of the best-looking claims are then false, so a check can go either way.
 - A newcomer whose check fails goes to the next neighbour's place and not to a random one.
 - Choosing a claim (the highest, or any) and using it (believe, measure again, check, look twice) are tested separately, in 10 arms.
 - Broken sensors and a changing world are tested separately, because both make claims false.
-- 4,000 fresh worlds, drawn from a public random number that nobody can know when the plan is locked. All three AIs have locked their guesses ([fingerprints](rev2/forecasts/COMMITMENTS.json)).
+- 4,000 fresh worlds, drawn from a public random number that nobody can know when the plan is locked. All three AIs fixed their guesses before the run ([fingerprints](rev2/forecasts/COMMITMENTS.json)): Claude and ChatGPT sealed, Gemini openly after them.
 - Nobody can start the run or read a result early by mistake: the approval is a file that has to be on `main`, and the random number's signature is checked. Before a result opens, every world is run again.
 - Three separate programs work out the answers, so that one wrong sign can't turn a loss into a win.
 
