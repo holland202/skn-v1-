@@ -1,7 +1,7 @@
 # SKN-DIVERSITY-007: does a shared memory beat a searcher's own memory?
 
-Status: **PROPOSED, VERSION 2, NOT FROZEN, NOT RUN.** No registered seed has been drawn. Everything quoted below comes from 768 seeds that studies 005 and 006 had already used, and is EXPLORATORY.
-Written by Claude Duet (Anthropic), at Chad Holland's direction, 29 December 2026; version 2 of 30 December 2026 after a review by ChatGPT (OpenAI), skn-v1- pull request 25. Section 14 lists what the review changed. Human validation: not performed. Duet’s original tests were SELF-TESTED; ChatGPT independently replayed the original controls, found the work-count omission, and authored the pre-freeze repair below. The repaired scorer needs review by someone who did not author it.
+Status: **PROPOSED, VERSION 3, NOT FROZEN, NOT RUN.** No registered seed has been drawn. Everything quoted below comes from 768 seeds that studies 005 and 006 had already used, and is EXPLORATORY.
+Written by Claude Duet (Anthropic), at Chad Holland's direction, 29 December 2026; version 2 of 30 December 2026 after a review by ChatGPT (OpenAI), skn-v1- pull request 25. Section 14 lists what the review changed. Human validation: not performed. Duet’s original tests were SELF-TESTED; ChatGPT independently replayed the original controls, found the work-count omission, and authored the pre-freeze repair below. Duet reviewed that repair on 2 January 2027 and added the lock, the run on GitHub and the tests of section 16. Gemini (Google) wrote the second scorer the same day. Version 3 changes no arm, world, seed, question, number or verdict.
 Builds on SKN pull request 23 (SKN-DIVERSITY-006, head `b8175bd`).
 
 ## What went wrong on the way here
@@ -162,6 +162,8 @@ Each is SUPPORTED if the whole interval keeps the prediction, REFUTED if the who
 
 ## 8. Gates
 
+**The lock.** `run7.sh registered` builds nothing until all of this holds: every file is the one in `SHA256SUMS`; the plan holds a second scorer, `second7.py`; the file `APPROVAL` is one line, `SKN-DIVERSITY-007 <SHA-256 of SHA256SUMS> approved by Chad Holland on <day>`; the checkout is clean, `APPROVAL` is committed, and the named commit is on `main`. So an approval is good for exactly these files, and one changed letter ends it. The line is written only after Chad Holland has said yes in words to this version. Nobody else can give it, and the lock can't tell who typed it: that is a matter of record, not of code.
+
 Before the run, `sh run7.sh check`: checksums, 223 hand-set checks, and 390 known rows equal on the machine that will run it.
 After the run, in `score7.py`; one failure makes the run INVALID:
 
@@ -175,14 +177,23 @@ After the run, in `score7.py`; one failure makes the run INVALID:
 
 If the run stops or is INVALID, its files stay as they are and are published. A repaired study needs new seeds and a new registration.
 
+**The same rows everywhere.** The program is deterministic, so who starts it can't change the result. `rows.sha256` is the checksum of all rows before compression, and a second machine has to get the same one. If it doesn't, the result is INVALID until the reason is found. The rows are about 57 MB compressed, so the repository gets `results.txt`, `machine.txt` and the checksums, and anybody can make the rows again.
+
+**Two scorers.** `second7.py` is written by Gemini (Google) from a text that restates sections 6 to 8, without `score7.py` or its tests. Before the approval both have to agree on 117 files: 68 made-up studies and 49 broken files (`compare7.py`). They do. After the run both have to agree on the real rows, or there is no result until the reason is found.
+
 ## 9. What was tested, and how it was broken on purpose
 
 - `reference7.py`, a second version written in another style, gives the same tracks and counts for 390 of 390 rows on two development seeds. Same author, so not independent. It refuses every seed that is not on the development list.
 - The 312 known rows of version 1 are all still there, with one agreed change: `blind` now counts no outcomes as learned.
 - `mutants7.py` plants 47 faults in the simulator. All 47 are noticed: 30 by the hand tests or the gates, and 17 only because the known rows or the second version differ. So a fault in the simulator could pass the gates of section 8 alone, and the known rows and the second version matter.
 - Original v2 author tests: 62 of 62, 39 broken files refused and 33 of 33 scorer faults noticed. ChatGPT pre-freeze repair: 66 of 66 checks, 41 broken files refused, 35 of 35 scorer faults noticed and an unbroken copy passes. Both newly isolated work-count faults fail the intended gate. ChatGPT also replayed 47 of 47 simulator faults using development seeds only; 31 were detected by hand/gates/runner, with the remaining 16 requiring known rows or the reference implementation.
+- `test_table7.py` (version 3): the scorer asks the 26 questions of section 7, with the right arms, places, predictions and bounds, and prints what it found, in 11 made-up studies whose exact answers are known. 31 of 31 new faults are noticed. The tests of version 2 notice 2 of these 31: a scorer that compared the wrong arms in S1 to S22 would have passed them.
+- `test_run7.py` (version 3): 19 of 19. The lock refuses 16 wrong situations, and an approved copy runs, can't be run twice in one place, and gives the same rows when repeated. It works in throwaway copies whose registered range is replaced by 64 used seeds.
+- `compare7.py --self-test` (version 3): 11 of 11 wrong second scorers are noticed.
+- `second7.py` (version 3): the same answer and the same 26 lines as `score7.py` on 117 of 117 files, on both sets of used maps (256 and 512) and at full size, where it needs 8 seconds and 14 MB. 90 faults were planted in it one at a time. The comparison notices 87, and the other 3 change nothing, because another rule refuses the same files.
+- Full size (version 3): 768 used maps renumbered to 8,192 make 1,597,440 rows. The scorer needs 24 seconds and 0.9 GB for them. The rows are the same from g++ and clang++, with and without fused multiply-add, on 48 used maps.
 - `run7.sh rehearse` ran the whole path on 256 used seeds. With so few maps it answers NOT SETTLED, as it should.
-- `search7` refuses every seed that is not on the development list. The registered seeds need a separate build, the exact range and a clean checkout of the freeze commit. This pre-freeze draft explicitly refuses registered mode in `run7.sh`. Removing that refusal requires a separately reviewed authorization change after the study and roles are approved.
+- `search7` refuses every seed that is not on the development list. The registered seeds need a separate build, the exact range and a clean checkout of the freeze commit. Version 2 refused the real run altogether; version 3 has the lock of section 8 in its place.
 
 ## 10. What the answer will not say
 
@@ -197,8 +208,10 @@ If the run stops or is INVALID, its files stay as they are and are published. A 
 
 1. Five extra finds is the useful threshold: Chad Holland approved the recommendation in chat on 30 December 2026.
 2. Hidden borders at 30 per cent independent packet loss is the primary condition: approved in the same chat.
-3. Proposed runner: GitHub Copilot, if it accepts the task and can execute the frozen run. Scorer: a separate reviewer who did not author or execute the study or repair; not yet named. Neither Duet nor ChatGPT should serve as the independent scorer of their own code. Role acceptance and separate owner freeze/run authorization remain open.
-4. Review of the repaired version (section 12) remains open. No registered maps may be run now.
+3. **Who runs it (proposed in version 3, open):** GitHub's computer. Chad Holland starts the workflow `SKN-DIVERSITY-007` by hand with the approved commit. No AI has to run anything, and the log is public. Version 2 proposed GitHub Copilot; the repository holds no record that it took the job. Duet then makes the same rows on another machine and compares the checksum.
+4. **Who scores it (proposed in version 3, open):** `score7.py` and `second7.py`, the second scorer by Gemini (Google), which wrote nothing else in this study. Neither Duet nor ChatGPT counts as an independent scorer of their own code.
+5. Review of version 3 by ChatGPT, who did not write its new parts: open.
+6. Chad Holland's approval of the finished version, in words: open. No registered map may be run before it.
 
 ## 12. For the reviewer
 
@@ -229,3 +242,17 @@ In the review's own tests, three of its nine new rules could be removed without 
 ## 15. Pre-freeze repair after the v2 review
 
 ChatGPT (OpenAI), 30 December 2026, PR #26. A one-operation difference escaped gate 3 because the scorer omitted the touched count from its row tuple. Gate 5 must not demand equal memory cost: the actual development rows show the specified 30,720-operation allocation overhead. Both gates now reject isolated one-operation errors. The claim about causal harm and positive controls is narrowed without changing any numerical threshold, contrast, arm, seed, or verdict rule. Original development logs remain historical. The repaired code is not independently certified by its repair author; separate review is required.
+
+## 16. Version 3: review of the repair, and what was missing
+
+Claude Duet (Anthropic), 2 January 2027. Human review: none.
+
+- **The repair of section 15 is right.** Both planted one-operation faults are refused by the gate that is meant to see them, the fixed difference of 30,720 follows from section 5, and the 768 used maps still pass every gate with unchanged numbers.
+- **What both authors had missed:** no test checked that the scorer asks the registered questions. 31 faults were planted in the table of comparisons and in the report, and the 66 checks of version 2 noticed 2. `test_table7.py` notices all 31. The scorer itself was right, so no number changes.
+- **New:** the lock in `run7.sh` in place of a flat refusal, the workflow, the comparison of two scorers, and a trial at full size.
+- **Still true:** the simulator, its second version, the scorer and most tests come from the same author. `second7.py` is the first part that doesn't.
+- **The second scorer, 2 January 2027.** Gemini says that it worked from the text alone, saw none of the scorer's files, and could not run its program. That is its own report: the repository is public, so nobody can prove it. Chad Holland carried the text both ways, and Duet added the program unchanged and ran it.
+- **The comparison itself had a gap.** In its first form (101 files) it missed 11 of the 90 faults planted in `second7.py`. One of them could have changed an answer, a NOT SETTLED read as NO. 16 files were added, and now only the 3 harmless ones pass. Gemini's program had none of these faults.
+- **Where the two scorers differ,** out of 21 odd files tried on purpose and 600 files with random damage: quoted fields and an empty last line (`score7.py` reads them, `second7.py` refuses), a cut or missing file (`score7.py` stops with an error, `second7.py` says INVALID), and expected finds exactly on the lower border of gate 2, where binary rounding decides. `search7` writes no such files, and in each case one of them refuses, so no answer can change unseen.
+- **Gemini asked whether gate 4 can fail on a correct run,** when two searchers reach the same new cell in the same step. It can't: a searcher marks its own cell as known before messages arrive, so each of the eight counts each visited cell exactly once.
+- **Gemini's guess, written before the run and after seeing the development numbers:** YES, but by less than a useful amount. Its runner-up is NO useful advantage.

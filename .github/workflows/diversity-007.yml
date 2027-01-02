@@ -1,0 +1,88 @@
+name: SKN-DIVERSITY-007
+
+# Tests on used maps with every change. The study itself runs only when it is started by hand with the approved commit,
+# and run7.sh refuses unless the file APPROVAL names exactly this plan and the commit is on main.
+on:
+  pull_request:
+    paths:
+      - 'research/diversity-007-v2/**'
+      - '.github/workflows/diversity-007.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'research/diversity-007-v2/**'
+      - '.github/workflows/diversity-007.yml'
+  workflow_dispatch:
+    inputs:
+      commit:
+        description: 'Approved commit on main, all 40 characters. Leave empty for the tests only.'
+        required: false
+        default: ''
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: research/diversity-007-v2
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Checksums, hand checks, known rows
+        run: sh run7.sh check
+      - name: The scorer, and faults planted in it
+        run: |
+          python3 test_table7.py
+          python3 test_score7.py
+      - name: The lock on the real run
+        run: python3 test_run7.py
+      - name: The comparison of two scorers
+        run: |
+          python3 compare7.py --self-test
+          if [ -f second7.py ]; then python3 compare7.py second7.py; fi
+
+  study:
+    needs: tests
+    if: github.event_name == 'workflow_dispatch' && inputs.commit != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        working-directory: research/diversity-007-v2
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Run the registered study
+        shell: bash
+        env:
+          COMMIT: ${{ inputs.commit }}
+        run: |
+          set -o pipefail
+          [[ "$COMMIT" =~ ^[0-9a-f]{40}$ ]] || { echo "refused: not a full commit id"; exit 4; }
+          git checkout --quiet --detach "$COMMIT"
+          PYTHONDONTWRITEBYTECODE=1 sh run7.sh registered "$COMMIT" | tee "$RUNNER_TEMP/out.txt"
+      - name: The second scorer on the same rows
+        shell: bash  # with this line a failure on the left of the pipe stops the job
+        run: python3 compare7.py second7.py --registered registered/part?.csv.gz | tee -a "$RUNNER_TEMP/out.txt"
+      - name: Show the answer on this page
+        if: always()
+        run: |
+          { echo '```'; cat "$RUNNER_TEMP/out.txt"; echo '```'; } >> "$GITHUB_STEP_SUMMARY" || true
+      - name: Keep everything, also after a failure
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: diversity-007-registered
+          path: research/diversity-007-v2/registered
+          retention-days: 90
