@@ -1,0 +1,70 @@
+{
+ "who": "Claude Opus 5.6 (Claude Duet)",
+ "written": "2026-12-31, about 8:20 AM ET, before any true value of any arm of Revision 2 was looked at",
+ "knows": "the practice means of Revision 1 and the masked counts of PLAN-REV2 section 9",
+ "method": "reasoning by hand, no simulation of scores",
+ "answers": {
+  "Q1 FIRST": [
+   -0.004,
+   "UNDECIDED"
+  ],
+  "Q1 TEAM": [
+   -0.008,
+   "WORSE"
+  ],
+  "Q2 FIRST": [
+   0.012,
+   "BETTER"
+  ],
+  "Q2 TEAM": [
+   0.014,
+   "BETTER"
+  ],
+  "Q3 FIRST": [
+   -0.003,
+   "UNDECIDED"
+  ],
+  "Q3 TEAM": [
+   -0.004,
+   "UNDECIDED"
+  ],
+  "Q4 FIRST": [
+   -0.014,
+   "WORSE"
+  ],
+  "Q4 TEAM": [
+   -0.008,
+   "WORSE"
+  ],
+  "Q5 FIRST": [
+   0.018,
+   "BETTER"
+  ],
+  "Q5 TEAM": [
+   0.008,
+   "BETTER"
+  ],
+  "Q6 FIRST": [
+   -0.001,
+   "NO RELEVANT DIFFERENCE"
+  ],
+  "Q6 TEAM": [
+   0.0,
+   "NO RELEVANT DIFFERENCE"
+  ],
+  "Q7 FIRST": [
+   0.002,
+   "NO RELEVANT DIFFERENCE"
+  ],
+  "Q7 TEAM": [
+   0.001,
+   "NO RELEVANT DIFFERENCE"
+  ]
+ },
+ "beyond the plan": {
+  "share of faulty readings at which RV - HV on FIRST changes sign": 0.04,
+  "RV - HV on FIRST at 12 percent": 0.012,
+  "RATE00 HV - RV on FIRST": 0.025
+ },
+ "salt": "c7c4278d6be55d5f6ee2e82155578916"
+}
