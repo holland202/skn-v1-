@@ -1,5 +1,5 @@
 """Do score7.py and a second scorer, written by somebody else from the text of REGISTRATION.md, give the same answers?
-Usage: python3 compare7.py SECOND.py                                   60 made-up studies and every broken file of test_score7.py
+Usage: python3 compare7.py SECOND.py                                   68 made-up studies, every broken file of test_score7.py and 8 more
        python3 compare7.py SECOND.py --development FIRST COUNT FILE...   rows of used maps
        python3 compare7.py SECOND.py --registered FILE...               the rows of the real run
        python3 compare7.py --self-test                                does this comparison notice a wrong second scorer?
@@ -38,6 +38,17 @@ def made_up(folder):
         if k % 4 == 3: effect[('hidden', '30', 'all-near')] = effect[('hidden', '30', 'own-near')] + (k // 4) % 15 - 5; effect[('hidden', '30', 'all-learned')] = effect[('hidden', '30', 'own-near')] + (k // 8) % 5 - 4
         yield 'study %d' % k, range(1000, 1000 + n), [write(folder, 'study%d.csv' % k, test_score7.made_up(n, effect, noise=rng.choice((0, 1, 3, 8)), seed=k))]
     for k, (name, rows) in enumerate(test_score7.broken(test_score7.made_up(4, test_score7.REAL))): yield 'broken: ' + name, range(1000, 1004), [write(folder, 'broken%d.csv' % k, rows)]
+    for k in range(8):  # one tested package stays below 5 and the other may not, so nothing is settled
+        few = {**test_score7.REAL, **dict(zip(('all-near', 'all-learned'), (4, -3) if k % 2 else (-3, 4)))}; yield 'half settled %d' % k, range(1000, 1012), [write(folder, 'half%d.csv' % k, test_score7.made_up(12, few, noise=3, seed=100 + k))]
+    for k, (name, want, new) in enumerate(ALONE):
+        rows = test_score7.made_up(4, test_score7.REAL); next(r for r in rows if all(r[h] == v for h, v in want.items())).update(new); yield 'one rule alone: ' + name, range(1000, 1004), [write(folder, 'alone%d.csv' % k, rows)]
+    good = open(write(folder, 'good.csv', test_score7.made_up(4, test_score7.REAL))).read()
+    for name, text in (('another header', good.replace('finds', 'found', 1)), ('a field too many', good.rstrip('\n') + ',1\n')):
+        path = os.path.join(folder, name.replace(' ', '') + '.csv'); open(path, 'w').write(text); yield 'one rule alone: ' + name, range(1000, 1004), [path]
+ALONE = [  # files that break one rule of section 8 and no other, so a scorer without that rule accepts them
+ ('more sent than steps', dict(condition='90', arm='blind'), dict(sent='1281')), ('numbers', dict(condition='90', arm='own-near'), dict(numbers='513', touched='1000000')),
+ ('an own arm learned too little', dict(condition='90', arm='own-near'), dict(learned='999')), ('not everything lost at total loss', dict(condition='100', arm='own-plain-2'), dict(lost='999')),
+ ('lost at no loss', dict(borders='hidden', condition='0', arm='own-near'), dict(unique='999', lost='1', heard='6992')), ('a plus sign', dict(condition='90', arm='own-near'), dict(finds='+280'))]
 MINE = {}
 def run(program, cases, loud=True):
     with ThreadPoolExecutor(min(4, os.cpu_count() or 1)) as pool: theirs = list(pool.map(lambda c: second(program, c[1], c[2]), cases))
@@ -58,7 +69,7 @@ for k, v in table.items(): print(k, *('%%+.6f' %% x for x in v[:3]), v[3])
 WRONG = [('the sign of one comparison', "if table: m, l, h, o = table['S4']; table['S4'] = (-m, -h, -l, o)"), ('a little less than 3.15', "table = {k: (m, m - (m - l) * 3.1 / 3.15, m + (h - m) * 3.1 / 3.15, o) for k, (m, l, h, o) in table.items()}"),
          ('one comparison left out', "table.pop('S22', 0)"), ('a broken file accepted', "code = 'NO_USEFUL' if code == 'INVALID' else code"), ('small and open mixed up', "code = {'YES_OPEN': 'YES_SMALL'}.get(code, code)"),
          ('controls not looked at', "code = {'NO_VERDICT': 'NO_USEFUL'}.get(code, code)"), ('unresolved called refuted', "table = {k: (*v[:3], v[3].replace('UNRESOLVED', 'REFUTED')) for k, v in table.items()}"),
-         ('worse and no use mixed up', "code = {'NO_BOTH_BELOW': 'NO_USEFUL'}.get(code, code)"), ('not settled called no', "code = {'NOT_SETTLED': 'NO_USEFUL'}.get(code, code)"), ('useful called small', "code = {'YES_USEFUL': 'YES_SMALL'}.get(code, code)")]
+         ('worse and no use mixed up', "code = {'NO_BOTH_BELOW': 'NO_USEFUL'}.get(code, code)"), ('not settled called no', "code = {'NOT_SETTLED': 'NO_USEFUL'}.get(code, code)"), ('one of two limits is enough for no', "code = 'NO_USEFUL' if code == 'NOT_SETTLED' and min(table['P1'][2], table['P2'][2]) < 5 else code"), ('useful called small', "code = {'YES_USEFUL': 'YES_SMALL'}.get(code, code)")]
 if __name__ == '__main__':
     argv = sys.argv[1:]
     if not argv: print(__doc__); sys.exit(2)
